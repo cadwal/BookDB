@@ -81,7 +81,8 @@ foreach ($package in $Path) {
         }
         continue
     }
-    $executable = $entries | Where-Object { $_ -match '(^|/)BookDB\.Desktop(\.exe)?$' } | Select-Object -First 1
+    # By case: an AppImage also holds BookDB.desktop, its menu entry, in another folder.
+    $executable = $entries | Where-Object { $_ -cmatch '(^|/)BookDB\.Desktop(\.exe)?$' } | Select-Object -First 1
     if (-not $executable) {
         "${package}: no BookDB.Desktop executable found"
         $failed = $true

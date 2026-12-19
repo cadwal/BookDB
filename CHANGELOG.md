@@ -7,13 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/semver-spec
 
 ## [Unreleased]
 
-## [4.2.0] - 2026-12-19
+## [4.2.1] - 2026-12-19
 
 **BookDB is on the Microsoft Store.** On Windows you can now install it from the [Microsoft Store](https://apps.microsoft.com/detail/9MZHP1JPZT8H), with a Start menu entry, a desktop shortcut and updates from the Store, and no terminal or runtime to install first. The Store version needs Windows 11; on Windows 10, use winget or a zip file. A Store install opens the same library and settings as a winget or zip install, so you can switch between them. Its desktop shortcut has the name the winget and zip builds use, `BookDB.lnk`, so installing from the Store replaces a shortcut made earlier from **Settings → Application access**, and uninstalling the Store app removes it. To get it back for a winget or zip install, use that button again. winget, the zip files, the AppImages and the DMGs are unchanged.
 
 **Readerware's *Full* display, tested at last.** I never used Readerware's *Full* display myself, so the fields that only it shows (subtitle, translator, illustrator, editor, dimensions, reading level and Lexile level) had never been tested against a real Readerware library before this release. 4.2 checks every column of a Readerware backup against a recorded test library, and brings across what earlier versions left behind or lost without a word: barcodes, user numbers, cover condition, sale details, signed copies, weights with their units, Lexile levels such as `710L`, the titles and contents of volumes and chapters, and your borrowers and loans. A value that still cannot be read is now named in the import report instead of disappearing.
 
 **What became of 4.1.** 4.0's notes promised the companion on Google Play in 4.1. 4.1 became an internal engineering release, never published on its own, and its work ships here: the companion is built for Google Play, its listing is approved, and from this release on every version goes to Play's closed test.
+
+**There is no 4.2.0.** It was built but never released: a fault in a release check kept the Linux packages out. 4.2.1 is the same BookDB with every package in place.
 
 **Still wanted: twelve testers, to get the companion onto Google Play.** Google lists an app from a personal developer account only after twelve people have been in its closed test for fourteen days in a row, and nobody has volunteered yet. If you have an Android phone and already run BookDB on a computer, helping is about ten minutes of work and then two weeks of forgetting about it. What it involves, and how to volunteer: [https://github.com/cadwal/BookDB/issues/1](https://github.com/cadwal/BookDB/issues/1)
 
@@ -276,7 +278,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/semver-spec
 - Multi-language UI: EN, SV, DE, ES, FR, NL, IT, PT-BR, PT-PT
 - Help system with per-screen contextual help
 
-[Unreleased]: https://github.com/cadwal/BookDB/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/cadwal/BookDB/compare/v4.2.1...HEAD
 [2.1.0]: https://github.com/cadwal/BookDB/releases/tag/v2.1.0
 [1.1.0]: https://github.com/cadwal/BookDB/releases/tag/v1.1.0
 [1.0.0]: https://github.com/cadwal/BookDB/releases/tag/v1.0.0
@@ -289,4 +291,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/semver-spec
 [3.1.0]: https://github.com/cadwal/BookDB/releases/tag/v3.1.0
 [4.0.0]: https://github.com/cadwal/BookDB/releases/tag/v4.0.0
 [4.0.1]: https://github.com/cadwal/BookDB/releases/tag/v4.0.1
-[4.2.0]: https://github.com/cadwal/BookDB/releases/tag/v4.2.0
+[4.2.1]: https://github.com/cadwal/BookDB/releases/tag/v4.2.1
