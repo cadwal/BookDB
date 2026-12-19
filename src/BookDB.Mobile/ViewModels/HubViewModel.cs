@@ -1,9 +1,7 @@
 using System;
 using BookDB.Mobile.Localization;
 using BookDB.Mobile.Staging;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Globalization;
 
 namespace BookDB.Mobile.ViewModels;
 
@@ -30,7 +28,8 @@ public sealed partial class HubViewModel : PageViewModel, IDisposable
     /// <summary>Nothing staged, nothing to offer — the batch row is simply absent until there is one.</summary>
     public bool HasBatch => BatchCount > 0;
 
-    public string BatchLine => string.Format(CultureInfo.CurrentCulture, Resources.Hub_BatchItems, BatchCount);
+    public string BatchLine =>
+        CountedText.Format(BatchCount, Resources.Hub_BatchItems_One, Resources.Hub_BatchItems_Other);
 
     [RelayCommand]
     private void Scan() => _navigator.NavigateTo(HubDestination.Scan);

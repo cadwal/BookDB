@@ -3,18 +3,19 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interfaces;
-using BookDB.Data.PostgreSQL;
 using BookDB.Data.Sqlite;
-using BookDB.Logic.Services;
-using BookDB.Models;
+using BookDB.Logic.Library;
+using BookDB.Logic.Lookups;
+using BookDB.Models.Configuration;
+using BookDB.Models.Results;
 using BookDB.Models.Entities;
 using BookDB.Models.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Data.PostgreSQL.Tests;
 
@@ -26,8 +27,8 @@ namespace BookDB.Data.PostgreSQL.Tests;
 public sealed class PostgresRestoreRoundTripTests : IClassFixture<PostgresTestDbFixture>, IDisposable
 {
     private readonly PostgresTestDbFixture _fixture;
-    private readonly string _sqlitePath = Path.Combine(Path.GetTempPath(), $"bookdb_restore_src_{Guid.NewGuid():N}.db");
-    private readonly string _workDir = Path.Combine(Path.GetTempPath(), $"bookdb_restore_pg_{Guid.NewGuid():N}");
+    private readonly string _sqlitePath = Path.Combine(TestTemp.Root, $"bookdb_restore_src_{Guid.NewGuid():N}.db");
+    private readonly string _workDir = Path.Combine(TestTemp.Root, $"bookdb_restore_pg_{Guid.NewGuid():N}");
 
     public PostgresRestoreRoundTripTests(PostgresTestDbFixture fixture)
     {
@@ -37,9 +38,7 @@ public sealed class PostgresRestoreRoundTripTests : IClassFixture<PostgresTestDb
 
     public void Dispose()
     {
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        try { File.Delete(_sqlitePath); } catch { /* best effort */ }
+        SqliteTestDatabase.Delete(_sqlitePath);
         try { Directory.Delete(_workDir, recursive: true); } catch { /* best effort */ }
     }
 
@@ -82,10 +81,12 @@ public sealed class PostgresRestoreRoundTripTests : IClassFixture<PostgresTestDb
         await db.SaveChangesAsync(ct);
 
         var book = new Book { Title = "A History of Computing", PublisherId = publisher.PublisherId, Added = BookAdded, Updated = BookAdded };
+        ReaderwareBookFields.Fill(book);
         db.Books.Add(book);
         await db.SaveChangesAsync(ct);
 
         db.BookContributors.Add(new BookContributor { BookId = book.BookId, PersonId = person.PersonId, ContributorRoleId = roleId });
+        VolumeAndChapterContents.Add(db, book.BookId, person.PersonId, roleId);
         db.BookCategories.Add(new BookCategory { BookId = book.BookId, CategoryId = categoryId });
         db.BookImages.Add(new BookImage { BookId = book.BookId, ImageData = CoverBytes, MimeType = "image/png", BookImageTypeId = imageTypeId, IsPrimary = true, Added = BookAdded });
         var borrower = new Borrower { StatusId = statusId, FirstName = "Grace" };
@@ -123,6 +124,8 @@ public sealed class PostgresRestoreRoundTripTests : IClassFixture<PostgresTestDb
         await using var db = await postgres.CreateDbContextAsync(ct);
         var book = await db.Books.SingleAsync(ct);
         Assert.Equal(BookAdded, book.Added);
+        await ReaderwareBookFields.AssertCarriedAsync(db, book, ct);
+        await VolumeAndChapterContents.AssertCarriedAsync(db, ct);
         var image = await db.BookImages.SingleAsync(ct);
         Assert.Equal(CoverBytes, image.ImageData);
 

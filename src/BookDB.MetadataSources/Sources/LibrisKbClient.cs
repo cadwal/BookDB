@@ -1,10 +1,11 @@
 // Libris KB implementation uses the Xsearch endpoint (Dublin Core JSON format).
 // The Libris XL /find endpoint was tested on 2026-03-24 and returned zero items
 // for ISBN queries. Xsearch reliably returns Dublin Core records with title, creator,
-// publisher (string or array), date, and language (3-letter MARC code e.g. "swe").
+// publisher, date, and language (3-letter MARC code e.g. "swe"). Any of its fields may arrive as an array
+// instead of a string (publisher ["Trosa : Cobolt", ""], date ["[2025]", "2025"]), so every one is read
+// through StringOrArrayConverter, or, for the creators, StringListConverter, which keeps them all.
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -12,7 +13,6 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Isbn;
-using BookDB.Models;
 using BookDB.Models.Metadata;
 
 namespace BookDB.MetadataSources.Sources;
@@ -43,18 +43,17 @@ public class LibrisKbClient : IMetadataSource
 
         // Creator is typically "LastName, FirstName, birth-death" — strip the dates and flip to display order
         var authors = new List<string>();
-        if (item.Creator is not null)
+        foreach (var creator in item.Creators ?? [])
         {
             // Remove trailing date ranges like ", 1962-" or ", 1903-1950"
-            var clean = System.Text.RegularExpressions.Regex.Replace(item.Creator, @",?\s*\d{4}-\d{0,4}\s*$", string.Empty).Trim();
+            var clean = System.Text.RegularExpressions.Regex.Replace(creator, @",?\s*\d{4}-\d{0,4}\s*$", string.Empty).Trim();
             clean = ToDisplayOrder(clean);
-            if (clean.Length > 0)
+            if (clean.Length > 0 && !authors.Contains(clean))
                 authors.Add(clean);
         }
 
         // Publisher can be "City : Publisher" — extract publisher name after colon if present
-        var rawPublisher = item.Publisher is string s ? s
-                         : item.PublisherArray?.FirstOrDefault();
+        var rawPublisher = item.Publisher;
         string? publisher = null;
         if (rawPublisher is not null)
         {
@@ -108,13 +107,13 @@ public class LibrisKbClient : IMetadataSource
         };
     }
 
-    private class LibrisXsearchRoot
+    private sealed class LibrisXsearchRoot
     {
         [JsonPropertyName("xsearch")]
         public LibrisXsearch? Xsearch { get; set; }
     }
 
-    private class LibrisXsearch
+    private sealed class LibrisXsearch
     {
         [JsonPropertyName("from")]
         public int From { get; set; }
@@ -129,67 +128,89 @@ public class LibrisKbClient : IMetadataSource
         public List<LibrisItem>? List { get; set; }
     }
 
-    private class LibrisItem
+    private sealed class LibrisItem
     {
         [JsonPropertyName("identifier")]
+        [JsonConverter(typeof(StringOrArrayConverter))]
         public string? Identifier { get; set; }
 
         [JsonPropertyName("title")]
+        [JsonConverter(typeof(StringOrArrayConverter))]
         public string? Title { get; set; }
 
         [JsonPropertyName("creator")]
-        public string? Creator { get; set; }
+        [JsonConverter(typeof(StringListConverter))]
+        public List<string>? Creators { get; set; }
 
         [JsonPropertyName("isbn")]
+        [JsonConverter(typeof(StringOrArrayConverter))]
         public string? Isbn { get; set; }
 
         [JsonPropertyName("type")]
+        [JsonConverter(typeof(StringOrArrayConverter))]
         public string? Type { get; set; }
 
-        // Publisher can be a string or an array in Xsearch responses
         [JsonPropertyName("publisher")]
         [JsonConverter(typeof(StringOrArrayConverter))]
         public string? Publisher { get; set; }
 
-        [JsonIgnore]
-        public List<string>? PublisherArray { get; set; }
-
         [JsonPropertyName("date")]
+        [JsonConverter(typeof(StringOrArrayConverter))]
         public string? Date { get; set; }
 
         [JsonPropertyName("language")]
+        [JsonConverter(typeof(StringOrArrayConverter))]
         public string? Language { get; set; }
     }
 
-    // Xsearch returns publisher as either a string or array depending on the record.
-    private class StringOrArrayConverter : JsonConverter<string?>
+    // A string, or the first non-empty string of an array; any other shape reads as absent rather than
+    // failing the whole record.
+    private sealed class StringOrArrayConverter : JsonConverter<string?>
     {
         public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             if (reader.TokenType == JsonTokenType.String)
                 return reader.GetString();
 
-            if (reader.TokenType == JsonTokenType.StartArray)
-            {
-                var values = new List<string>();
-                while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
-                {
-                    if (reader.TokenType == JsonTokenType.String)
-                        values.Add(reader.GetString() ?? string.Empty);
-                }
-                return values.Count > 0 ? values[0] : null;
-            }
-
-            reader.Skip();
-            return null;
+            var values = ReadStrings(ref reader);
+            return values.Count > 0 ? values[0] : null;
         }
 
-        public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options)
+        public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options) =>
+            throw new NotSupportedException();
+    }
+
+    // Every non-empty string of an array, or a lone string as a list of one; any other shape reads as none.
+    private sealed class StringListConverter : JsonConverter<List<string>>
+    {
+        public override List<string> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            ReadStrings(ref reader);
+
+        public override void Write(Utf8JsonWriter writer, List<string> value, JsonSerializerOptions options) =>
+            throw new NotSupportedException();
+    }
+
+    private static List<string> ReadStrings(ref Utf8JsonReader reader)
+    {
+        var values = new List<string>();
+        if (reader.TokenType == JsonTokenType.StartArray)
         {
-            if (value is null)
-                writer.WriteNullValue();
-            else
-                writer.WriteStringValue(value);
+            while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+                AddString(ref reader, values);
         }
+        else
+        {
+            AddString(ref reader, values);
+        }
+
+        return values;
+    }
+
+    private static void AddString(ref Utf8JsonReader reader, List<string> values)
+    {
+        if (reader.TokenType != JsonTokenType.String)
+            reader.Skip();
+        else if (reader.GetString() is { } value && !string.IsNullOrWhiteSpace(value))
+            values.Add(value);
     }
 }

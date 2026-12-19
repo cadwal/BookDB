@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BookDB.Mobile.ViewModels"
+             xmlns:res="using:BookDB.Mobile.Localization"
+             x:Class="BookDB.Mobile.Views.LicensesView"
+             x:DataType="vm:LicensesViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.paragraph">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,0,0,10"/>
+    </Style>
+    <Style Selector="TextBlock.paragraph.heading">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,16,0,10"/>
+    </Style>
+  </UserControl.Styles>
+
+  <!-- The virtualizing panel reads its viewport from the scroller above it, so only the paragraphs on screen
+       are laid out. Bottom padding gives the scroller slack, as on Settings. -->
+  <ScrollViewer>
+    <StackPanel Margin="24,24,24,56">
+      <TextBlock Text="{x:Static res:Resources.Licenses_Missing}"
+                 IsVisible="{Binding IsMissing}"
+                 TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,16"/>
+      <ItemsControl ItemsSource="{Binding Paragraphs}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:NoticeParagraph">
+            <TextBlock Classes="paragraph" Classes.heading="{Binding IsHeading}" Text="{Binding Text}"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

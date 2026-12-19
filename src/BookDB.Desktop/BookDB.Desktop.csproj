@@ -43,6 +43,7 @@
     <ProjectReference Include="..\BookDB.Security\BookDB.Security.csproj" />
     <ProjectReference Include="..\BookDB.Models\BookDB.Models.csproj" />
     <ProjectReference Include="..\BookDB.Help\BookDB.Help.csproj" />
+    <ProjectReference Include="..\BookDB.Text\BookDB.Text.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -68,5 +69,29 @@
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
   </ItemGroup>
+
+  <!-- Every package is built from the publish folder, so the licence and the notices placed here travel in
+       all of them. The notices name the packages whose files this publish carries, read from the publish
+       list itself, so a build-only or configuration-excluded package is not named. -->
+  <Target Name="PublishLicenceAndNotices" AfterTargets="ComputeResolvedFilesToPublishList">
+    <PropertyGroup>
+      <NoticesPackageList>$(IntermediateOutputPath)notices-packages.txt</NoticesPackageList>
+      <NoticesFile>$(IntermediateOutputPath)THIRD-PARTY-NOTICES.txt</NoticesFile>
+      <NoticesScript>$(MSBuildThisFileDirectory)..\..\scripts\collect-notices.ps1</NoticesScript>
+    </PropertyGroup>
+    <ItemGroup>
+      <NoticesPackage Include="@(ResolvedFileToPublish->'%(NuGetPackageId)&#9;%(NuGetPackageVersion)')"
+                      Condition="'%(ResolvedFileToPublish.NuGetPackageId)' != '' and '%(ResolvedFileToPublish.ReferenceSourceTarget)' != 'ProjectReference'" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(NoticesPackage)">
+      <Output TaskParameter="Filtered" ItemName="NoticesPackageDistinct" />
+    </RemoveDuplicates>
+    <WriteLinesToFile File="$(NoticesPackageList)" Lines="@(NoticesPackageDistinct)" Overwrite="true" />
+    <Exec Command="pwsh -NoProfile -NonInteractive -File &quot;$(NoticesScript)&quot; -PackageList &quot;$(NoticesPackageList)&quot; -PackageFolders &quot;$(NuGetPackageRoot);$(NetCoreTargetingPackRoot)&quot; -Output &quot;$(NoticesFile)&quot;" />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(NoticesFile)" RelativePath="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="$(MSBuildThisFileDirectory)..\..\LICENSE" RelativePath="LICENSE" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
 </Project>

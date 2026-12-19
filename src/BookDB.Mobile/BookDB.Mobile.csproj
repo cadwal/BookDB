@@ -14,6 +14,9 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Grpc.Net.Client" />
     <PackageReference Include="protobuf-net.Grpc" />
+    <!-- The companion log, on the desktop's own logging library. -->
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.File" />
     <!-- Sizing captured covers to the computer's capture settings before they are staged. -->
     <PackageReference Include="SkiaSharp" />
   </ItemGroup>
@@ -21,6 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\BookDB.Contracts\BookDB.Contracts.csproj" />
     <ProjectReference Include="..\BookDB.Isbn\BookDB.Isbn.csproj" />
+    <ProjectReference Include="..\BookDB.Text\BookDB.Text.csproj" />
   </ItemGroup>
 
 </Project>

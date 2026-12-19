@@ -1,4 +1,4 @@
-using BookDB.Models;
+using BookDB.Models.Results;
 
 namespace BookDB.Desktop.Localization;
 

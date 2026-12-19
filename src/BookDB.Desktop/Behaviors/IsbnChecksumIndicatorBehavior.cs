@@ -5,7 +5,6 @@ using Avalonia.Media;
 using Avalonia.Xaml.Interactivity;
 using BookDB.Desktop.Localization;
 using BookDB.Isbn;
-using BookDB.Models;
 
 namespace BookDB.Desktop.Behaviors;
 

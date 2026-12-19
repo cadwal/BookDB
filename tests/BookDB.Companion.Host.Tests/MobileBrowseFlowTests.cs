@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using BookDB.Companion.Host.Images;
 using BookDB.Contracts;
-using BookDB.Logic.Services;
-using BookDB.Mobile.Services;
+using BookDB.Logic.Companion;
+using BookDB.Mobile.Connection;
+using BookDB.Mobile.Platform;
+using BookDB.Mobile.Scanning;
 using BookDB.Mobile.ViewModels;
 using SkiaSharp;
 using Xunit;
@@ -170,6 +173,34 @@ public sealed class MobileBrowseFlowTests
         var photo = Assert.Single(detail.Images);
         using var decoded = SKBitmap.Decode(photo.Jpeg!);
         Assert.Equal(BookDetailViewModel.ImageLongEdgePx, decoded.Height);
+    }
+
+    [Fact]
+    public async Task TappingAnAuthorOnTheDetailListsThatPersonsBooksOverTheWire()
+    {
+        await using var harness = new CompanionHostHarness();
+        harness.Browse.Details[7] = new BrowseDetail(
+            7, "Kallocain", null, "Karin Boye", null, null, null, null, null, null, null, null, null, [])
+        {
+            AuthorRefs = [new BrowseAuthor(12, "Karin Boye")],
+        };
+        harness.Browse.Page = new BrowsePage([Book(7, "Kallocain"), Book(8, "Moln")], 2);
+        var connection = await ConnectedAsync(harness);
+
+        var tapped = new List<PersonRef>();
+        var detail = new BookDetailViewModel(connection, 7, "Kallocain", tapped.Add);
+        await detail.LoadCommand.ExecuteAsync(null);
+        Assert.Single(detail.Authors).OpenCommand.Execute(null);
+
+        var byAuthor = new BrowseViewModel(
+            connection, new FakeScanner(), new FakeDeviceSettings(), (_, _) => { }, _ => Task.CompletedTask,
+            Assert.Single(tapped));
+        await byAuthor.LoadCommand.ExecuteAsync(null);
+
+        var query = harness.Browse.Queries[^1];
+        Assert.Equal((12, "Karin Boye"), (query.AuthorId, query.Search));
+        Assert.Equal(["Kallocain", "Moln"], byAuthor.Results.Select(r => r.Title));
+        Assert.True(byAuthor.ShowsAuthor);
     }
 
     [Fact]

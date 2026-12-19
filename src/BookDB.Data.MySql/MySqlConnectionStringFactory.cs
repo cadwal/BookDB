@@ -1,6 +1,6 @@
 using System;
 using System.Text.RegularExpressions;
-using BookDB.Models;
+using BookDB.Models.Configuration;
 using MySqlConnector;
 
 namespace BookDB.Data.MySql;

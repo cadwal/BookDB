@@ -6,7 +6,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using BookDB.Desktop.Views;
+using BookDB.Desktop.Shell;
+using BookDB.Desktop.Startup;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 
@@ -34,7 +35,9 @@ public partial class App : Application
             return;
         }
 
-        _appHost = AppHost.Build();
+        var location = Program.DataLocation
+            ?? throw new InvalidOperationException("The data folder is resolved in Program.Main, before the app starts.");
+        _appHost = AppHost.Build(location);
         DataTemplates.Add(new ViewLocator(_appHost.Services));
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -43,19 +46,30 @@ public partial class App : Application
             // main window is shown would otherwise trigger an OnLastWindowClose shutdown).
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
 
-            // Exit is raised on the UI thread with the dispatcher still pumping, on every exit path —
-            // the one safe moment to tear down the DBus connection (see DBusShutdown).
-            desktop.Exit += (_, _) => Helpers.DBusShutdown.DisposeDefaultConnection();
+            // Exit is raised on the UI thread with the dispatcher still pumping, on every exit path and after the
+            // windows have closed — the moment to dispose the services no window can still reach, and the one
+            // safe moment to tear down the DBus connection (see DBusShutdown).
+            var appHost = _appHost;
+            desktop.Exit += (_, _) =>
+            {
+                appHost.DisposeAtExit();
+                DBusShutdown.DisposeDefaultConnection();
+            };
 
             // The classic desktop lifetime exposes no UnhandledException event (still true on Avalonia 12), so
             // Dispatcher.UIThread.UnhandledException is the UI-thread hook. Wired before StartAsync so the
             // handler is active during startup.
+            var windowService = _appHost.Services.GetRequiredService<Windows.IWindowService>();
+            var faultReporter = new UiThreadFaultReporter(location, windowService.ShowInfoAsync);
+            var exceptionHandler = new UiThreadExceptionHandler(
+                () => desktop.MainWindow is not null,
+                AppHost.TryReportConnectionLoss,
+                faultReporter.Report,
+                exception => AppHost.ReportStartupFailure(exception, location),
+                () => desktop.Shutdown(1));
             Dispatcher.UIThread.UnhandledException += (_, e) =>
             {
-                // A dropped remote DB connection from an unguarded interactive call is not fatal: surface it on
-                // the status indicator and keep running, rather than opening the crash log.
-                if (!AppHost.TryReportConnectionLoss(e.Exception))
-                    AppHost.HandleUnhandledException(e.Exception);
+                exceptionHandler.Handle(e.Exception);
                 e.Handled = true;   // prevent Avalonia from also crashing the process
             };
 
@@ -64,54 +78,38 @@ public partial class App : Application
             var splash = _appHost.Services.GetRequiredService<SplashWindow>();
             splash.Show();
 
-            var windowService = _appHost.Services.GetRequiredService<Services.IWindowService>();
-
             // Remote backend: verify the server is reachable before the host runs DbUp against it.
             if (_appHost.RequiresStartupConnectivityCheck)
             {
                 // The splash is Topmost so it floats over other apps during a normal launch; drop that while we
                 // show interactive recovery dialogs, or they would render behind it.
                 splash.Topmost = false;
-                var probe = await _appHost.ProbeConnectionAsync();
-                while (!probe.IsSuccess)
+                var connection = await StartupConnection.EstablishAsync(
+                    windowService,
+                    _appHost.Services.GetRequiredService<Windows.IApplicationRestartService>(),
+                    _appHost.ProbeConnectionAsync,
+                    splash);
+                if (connection == StartupConnectionOutcome.Restarting)
+                    return;   // the restart ends this process itself
+                if (connection == StartupConnectionOutcome.Quit)
                 {
-                    var outcome = await windowService.ShowStartupFailureDialogAsync(
-                        probe, _appHost.ProbeConnectionAsync, splash);
-                    if (outcome == ViewModels.StartupFailureOutcome.Proceed)
-                        break;
-                    if (outcome == ViewModels.StartupFailureOutcome.Quit)
-                    {
-                        splash.Close();
-                        desktop.Shutdown();
-                        return;
-                    }
-
-                    // Open settings: the user can fix the connection (Apply restarts the app) — otherwise re-probe.
-                    // Guard it: if opening settings throws, an unhandled exception here escapes this async-void
-                    // startup path and is swallowed as a connection loss, stranding the app with no window. Log
-                    // and loop back to the failure dialog instead, so recovery always stays reachable.
-                    try
-                    {
-                        await windowService.ShowSettingsAsync(splash);
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error(ex, "Opening settings from the startup-failure recovery flow failed");
-                    }
-                    probe = await _appHost.ProbeConnectionAsync();
+                    splash.Close();
+                    desktop.Shutdown();
+                    return;
                 }
             }
 
             var sw = Stopwatch.StartNew();
-            Views.MainWindow mainWindow;
+            Shell.MainWindow mainWindow;
             try
             {
                 mainWindow = await _appHost.StartAsync();
             }
-            catch
+            catch (Exception ex)
             {
-                splash.Close();   // never leave an orphaned splash behind; let the fatal-error flow run
-                throw;
+                splash.Close();
+                exceptionHandler.FailStartup(ex);
+                return;
             }
 
             // Minimum display time so the splash never flickers on a fast launch.
@@ -123,7 +121,7 @@ public partial class App : Application
             if (!await windowService.ShowConnectDialogAsync(splash))
             {
                 splash.Close();
-                await _appHost.ShutdownAsync();   // removes this client's heartbeat row; no backup (nothing changed)
+                await _appHost.ShutdownAsync(ShutdownLibraryWork.Nothing);   // removes this client's heartbeat row
                 desktop.Shutdown();
                 return;
             }
@@ -135,7 +133,7 @@ public partial class App : Application
             // A second launch signals this instance over the gate's pipe (off the UI thread); marshal the
             // window-raise back onto the UI thread.
             Program.InstanceGate?.SetActivationHandler(() =>
-                Dispatcher.UIThread.Post(() => Helpers.WindowActivator.BringToFront(mainWindow)));
+                Dispatcher.UIThread.Post(() => Shell.WindowActivator.BringToFront(mainWindow)));
 
             var shutdownInProgress = false;
             desktop.ShutdownRequested += async (_, args) =>

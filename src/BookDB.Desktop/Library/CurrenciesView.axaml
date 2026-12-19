@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:library="using:BookDB.Desktop.Library"
+             xmlns:books="using:BookDB.Desktop.Books"
+             xmlns:res="using:BookDB.Desktop.Localization"
+             x:Class="BookDB.Desktop.Library.CurrenciesView"
+             x:DataType="library:CurrenciesViewModel">
+
+  <Grid Margin="8" RowDefinitions="Auto,Auto,*,Auto,Auto">
+
+    <TextBlock Grid.Row="0"
+               Text="{x:Static res:Resources.Currencies_Intro}"
+               FontSize="12" Opacity="0.8" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+    <Grid Grid.Row="1" ColumnDefinitions="100,100,Auto" Margin="8,0,8,4">
+      <TextBlock Grid.Column="0" Text="{x:Static res:Resources.Currencies_Column_Currency}" FontSize="12" FontWeight="SemiBold"/>
+      <TextBlock Grid.Column="1" Text="{x:Static res:Resources.Currencies_Column_Books}" FontSize="12" FontWeight="SemiBold"/>
+      <TextBlock Grid.Column="2" Text="{x:Static res:Resources.Currencies_Column_ChangeTo}" FontSize="12" FontWeight="SemiBold"/>
+    </Grid>
+
+    <Border Grid.Row="2"
+            BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="4">
+      <Grid>
+        <TextBlock Text="{x:Static res:Resources.Currencies_None}"
+                   IsVisible="{Binding HasNoCurrencies}"
+                   FontSize="12" Opacity="0.6"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <ItemsControl Name="CurrencyRows" ItemsSource="{Binding Rows}" Margin="8,4">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="library:CurrencyRelabelRow">
+                <Grid ColumnDefinitions="100,100,Auto,Auto" Margin="0,2">
+                  <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Image Name="NotACodeMark" Source="{StaticResource Icon.IsbnWarning}"
+                           Width="14" Height="14" VerticalAlignment="Center"
+                           IsVisible="{Binding !IsCode}"
+                           ToolTip.Tip="{x:Static res:Resources.CurrencyBox_NotACode}"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding BookCountText}" VerticalAlignment="Center"/>
+                  <books:CurrencyBox Grid.Column="2" DataContext="{Binding ChangeTo}"/>
+                  <Button Grid.Column="3" Margin="8,0,0,0" VerticalAlignment="Center"
+                          Content="{x:Static res:Resources.Currencies_Change}"
+                          Command="{Binding ChangeCommand}"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <!-- Readerware wrote 0.00 into a price nobody entered; an import before 4.2 kept it as a price -->
+    <StackPanel Grid.Row="3" Spacing="6" Margin="0,16,0,0">
+      <TextBlock Text="{x:Static res:Resources.Currencies_ZeroPricesHeading}" FontSize="12" FontWeight="SemiBold"/>
+      <TextBlock Text="{Binding ZeroPricesText}" FontSize="12" TextWrapping="Wrap"/>
+      <Button HorizontalAlignment="Left"
+              Content="{x:Static res:Resources.Currencies_ClearZeroPrices}"
+              Command="{Binding ClearZeroPricesCommand}"/>
+    </StackPanel>
+
+    <SelectableTextBlock Grid.Row="4" Name="CurrencyStatus"
+                         Text="{Binding StatusText}"
+                         IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                         FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
+  </Grid>
+
+</UserControl>

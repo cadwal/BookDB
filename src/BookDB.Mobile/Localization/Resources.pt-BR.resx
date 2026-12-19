@@ -178,6 +178,30 @@
   <data name="Settings_AppVersion" xml:space="preserve">
     <value>Versão do aplicativo</value>
   </data>
+  <data name="Settings_Diagnostics" xml:space="preserve">
+    <value>Registrar como este telefone encontra e alcança o computador</value>
+  </data>
+  <data name="Settings_DiagnosticsCaption" xml:space="preserve">
+    <value>Mantém neste telefone um log de cada busca pelo computador, da resposta ou do silêncio que veio em seguida e de cada conexão. Nunca registra livros, fotos, códigos de emparelhamento, certificados ou chaves, e o log só sai do telefone quando você o compartilha.</value>
+  </data>
+  <data name="Settings_DiagnosticsNotSaved" xml:space="preserve">
+    <value>Não foi possível salvar a alteração neste telefone.</value>
+  </data>
+  <data name="Settings_DiagnosticsHeading" xml:space="preserve">
+    <value>Diagnóstico</value>
+  </data>
+  <data name="Settings_ShareLog" xml:space="preserve">
+    <value>Compartilhar log</value>
+  </data>
+  <data name="Settings_ShareLogFailed" xml:space="preserve">
+    <value>Não foi possível compartilhar o log.</value>
+  </data>
+  <data name="Licenses_Title" xml:space="preserve">
+    <value>Licenças de código aberto</value>
+  </data>
+  <data name="Licenses_Missing" xml:space="preserve">
+    <value>Alguns arquivos de licença estão faltando nesta compilação do app.</value>
+  </data>
   <data name="Settings_CheckConnection" xml:space="preserve">
     <value>Verificar conexão</value>
   </data>
@@ -223,6 +247,12 @@
   <data name="Scan_NothingRead" xml:space="preserve">
     <value>Nenhum código de barras foi lido.</value>
   </data>
+  <data name="Scan_ProductCode" xml:space="preserve">
+    <value>Este é um código de produto, não um ISBN. O ISBN é o código de barras que começa com 978 ou 979, geralmente na contracapa.</value>
+  </data>
+  <data name="Scan_TypedNotAnIsbn" xml:space="preserve">
+    <value>Isto não é um ISBN. Um ISBN tem 13 dígitos e começa com 978 ou 979, ou tem 10 caracteres. Verifique o número digitado.</value>
+  </data>
   <data name="Scan_Continuing" xml:space="preserve">
     <value>Continuando…</value>
   </data>
@@ -236,10 +266,25 @@
     <value>{0} · {1}</value>
   </data>
   <data name="Scan_AlreadyInBatch" xml:space="preserve">
-    <value>Já está no lote — escaneá-lo de novo prepara uma segunda cópia.</value>
+    <value>Já está no lote. Se você não desfizer, uma segunda cópia será adicionada.</value>
   </data>
   <data name="Scan_NotChecked" xml:space="preserve">
     <value>Não verificado — nenhum computador para consultar.</value>
+  </data>
+  <data name="Scan_NotFound" xml:space="preserve">
+    <value>Nenhuma fonte encontrou este ISBN</value>
+  </data>
+  <data name="Scan_NoAnswerInTime" xml:space="preserve">
+    <value>Não verificado — o computador não respondeu a tempo.</value>
+  </data>
+  <data name="Scan_Unreachable" xml:space="preserve">
+    <value>Não verificado — não foi possível contatar o computador. A verificação só funciona na sua rede doméstica ou por uma VPN até ela.</value>
+  </data>
+  <data name="Scan_KeyboardLetters" xml:space="preserve">
+    <value>ABC</value>
+  </data>
+  <data name="Scan_KeyboardDigits" xml:space="preserve">
+    <value>123</value>
   </data>
   <data name="Scan_UntitledBook" xml:space="preserve">
     <value>este livro</value>
@@ -261,9 +306,6 @@
   </data>
   <data name="Camera_Torch" xml:space="preserve">
     <value>Flash</value>
-  </data>
-  <data name="Camera_PermissionRationale" xml:space="preserve">
-    <value>O BookDB precisa da câmera para ler códigos de barras.</value>
   </data>
   <data name="Builder_IsbnLabel" xml:space="preserve">
     <value>ISBN {0}</value>
@@ -328,14 +370,11 @@
   <data name="Batch_IsbnTail" xml:space="preserve">
     <value>…{0}</value>
   </data>
-  <data name="Batch_PhotoCount" xml:space="preserve">
+  <data name="Batch_PhotoCount_One" xml:space="preserve">
+    <value>{0} foto</value>
+  </data>
+  <data name="Batch_PhotoCount_Other" xml:space="preserve">
     <value>{0} fotos</value>
-  </data>
-  <data name="Batch_PhotoCountOne" xml:space="preserve">
-    <value>1 foto</value>
-  </data>
-  <data name="Batch_NoPhotos" xml:space="preserve">
-    <value>Sem fotos</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
     <value>Editar</value>
@@ -352,11 +391,14 @@
   <data name="Batch_Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="Batch_Upload" xml:space="preserve">
+  <data name="Batch_Upload_One" xml:space="preserve">
+    <value>Enviar {0} item</value>
+  </data>
+  <data name="Batch_Upload_Other" xml:space="preserve">
     <value>Enviar {0} itens</value>
   </data>
   <data name="Batch_OfflineReason" xml:space="preserve">
-    <value>O computador não pode ser alcançado, então nada pode ser enviado ainda. O lote está seguro — ele espera aqui até você voltar à mesma rede.</value>
+    <value>O computador não pode ser alcançado, então nada pode ser enviado ainda. O envio só funciona na sua rede doméstica ou por uma VPN até ela; o lote está seguro e espera aqui até lá.</value>
   </data>
   <data name="Batch_Empty" xml:space="preserve">
     <value>Nada aguardando envio</value>
@@ -364,13 +406,19 @@
   <data name="Batch_EmptyHint" xml:space="preserve">
     <value>Digitalize o seu primeiro livro e ele aparecerá aqui.</value>
   </data>
-  <data name="Hub_BatchItems" xml:space="preserve">
+  <data name="Hub_BatchItems_One" xml:space="preserve">
+    <value>Lote · {0} item</value>
+  </data>
+  <data name="Hub_BatchItems_Other" xml:space="preserve">
     <value>Lote · {0} itens</value>
   </data>
   <data name="Upload_Title" xml:space="preserve">
     <value>Enviando</value>
   </data>
-  <data name="Upload_Running" xml:space="preserve">
+  <data name="Upload_Running_One" xml:space="preserve">
+    <value>Enviando {0} livro…</value>
+  </data>
+  <data name="Upload_Running_Other" xml:space="preserve">
     <value>Enviando {0} livros…</value>
   </data>
   <data name="Upload_Completed" xml:space="preserve">
@@ -380,7 +428,7 @@
     <value>A conexão caiu no meio do caminho. Nada foi perdido — o que não chegou continua no lote.</value>
   </data>
   <data name="Upload_Offline" xml:space="preserve">
-    <value>O computador não pode ser alcançado, então nada foi enviado. O lote está intacto.</value>
+    <value>O computador não pode ser alcançado, então nada foi enviado. O envio só funciona na sua rede doméstica ou por uma VPN até ela. O lote está intacto.</value>
   </data>
   <data name="Upload_NothingStaged" xml:space="preserve">
     <value>Não havia nada para enviar.</value>
@@ -457,7 +505,10 @@
   <data name="Browse_Untitled" xml:space="preserve">
     <value>Sem título</value>
   </data>
-  <data name="Browse_ResultCount" xml:space="preserve">
+  <data name="Browse_ResultCount_One" xml:space="preserve">
+    <value>{0} livro</value>
+  </data>
+  <data name="Browse_ResultCount_Other" xml:space="preserve">
     <value>{0} livros</value>
   </data>
   <data name="Browse_Empty" xml:space="preserve">
@@ -467,7 +518,7 @@
     <value>Tente menos palavras ou outra coleção.</value>
   </data>
   <data name="Browse_Offline" xml:space="preserve">
-    <value>Navegar exige seu computador. Verifique se ele está ligado e na mesma rede.</value>
+    <value>Navegar exige seu computador, então só funciona na sua rede doméstica ou por uma VPN até ela. Verifique se o computador está ligado.</value>
   </data>
   <data name="Browse_Retry" xml:space="preserve">
     <value>Tentar novamente</value>
@@ -486,6 +537,12 @@
   </data>
   <data name="Browse_ClearScan" xml:space="preserve">
     <value>Voltar a navegar</value>
+  </data>
+  <data name="Browse_ByAuthor" xml:space="preserve">
+    <value>Livros de {0}</value>
+  </data>
+  <data name="Browse_ShowAllBooks" xml:space="preserve">
+    <value>Mostrar todos os livros</value>
   </data>
   <data name="Browse_NothingRead" xml:space="preserve">
     <value>Nenhum código de barras foi lido.</value>

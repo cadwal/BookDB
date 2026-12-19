@@ -1,13 +1,11 @@
 using System;
 using System.Net;
-using System.Net.Http;
 using System.Threading.Tasks;
 using BookDB.MetadataSources.Services;
 using BookDB.MetadataSources.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 using Polly;
-using Polly.Retry;
 
 namespace BookDB.MetadataSources.Registration;
 
@@ -33,7 +31,7 @@ public static class MetadataSourcesExtensions
         services.AddHttpClient<GoogleBooksClient>(client =>
         {
             client.BaseAddress = new Uri("https://www.googleapis.com/books/v1/");
-            client.DefaultRequestHeaders.Add("User-Agent", "BookDB/1.0");
+            BookDbUserAgent.ApplyTo(client);
         })
         .AddResilienceHandler("google-books", builder =>
         {
@@ -66,19 +64,19 @@ public static class MetadataSourcesExtensions
         services.AddHttpClient<OpenLibraryClient>(client =>
         {
             client.BaseAddress = new Uri("https://openlibrary.org/");
-            client.DefaultRequestHeaders.Add("User-Agent", "BookDB/1.0 (bookdb@example.com)");
+            BookDbUserAgent.ApplyTo(client);
         }).AddStandardResilienceHandler(ConfigureResilience);
 
         services.AddHttpClient<LibrisKbClient>(client =>
         {
             client.BaseAddress = new Uri("https://libris.kb.se/");
-            client.DefaultRequestHeaders.Add("User-Agent", "BookDB/1.0");
+            BookDbUserAgent.ApplyTo(client);
         }).AddStandardResilienceHandler(ConfigureResilience);
 
         services.AddHttpClient<IsbnSearchOrgClient>(client =>
         {
             client.BaseAddress = new Uri("https://isbnsearch.org/");
-            client.DefaultRequestHeaders.Add("User-Agent", "BookDB/1.0");
+            BookDbUserAgent.ApplyTo(client);
         }).AddStandardResilienceHandler(ConfigureResilience);
 
         services.AddSingleton<IMetadataSource>(sp => sp.GetRequiredService<GoogleBooksClient>());

@@ -6,8 +6,8 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Contracts;
+using BookDB.Mobile.Connection;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Grpc.Core;
@@ -28,15 +28,18 @@ public sealed partial class BookDetailViewModel : PageViewModel, IDisposable
     private readonly IConnectionService _connection;
     private readonly int _bookId;
     private readonly string _fallbackTitle;
+    private readonly Action<PersonRef>? _openAuthor;
 
     private CancellationTokenSource? _pending;
 
-    public BookDetailViewModel(IConnectionService connection, int bookId, string fallbackTitle)
+    public BookDetailViewModel(
+        IConnectionService connection, int bookId, string fallbackTitle, Action<PersonRef>? openAuthor = null)
     {
         _connection = connection;
         _bookId = bookId;
         _fallbackTitle = fallbackTitle;
         _bookTitle = fallbackTitle;
+        _openAuthor = openAuthor;
     }
 
     /// <summary>The row's title stands in until the detail arrives, so the bar is never blank on the way in.</summary>
@@ -50,6 +53,12 @@ public sealed partial class BookDetailViewModel : PageViewModel, IDisposable
         _pending?.Dispose();
         _pending = null;
     }
+
+    /// <summary>The authors as links, shown in place of the Authors field. Empty when the computer predates
+    /// them, and the joined names are then an ordinary field.</summary>
+    public ObservableCollection<DetailAuthorViewModel> Authors { get; } = [];
+
+    public bool HasAuthorLinks => Authors.Count > 0;
 
     public ObservableCollection<DetailFieldViewModel> Fields { get; } = [];
 
@@ -148,8 +157,23 @@ public sealed partial class BookDetailViewModel : PageViewModel, IDisposable
         BookTitle = string.IsNullOrWhiteSpace(detail.Title) ? _fallbackTitle : detail.Title;
         Subtitle = detail.Subtitle;
 
+        Authors.Clear();
+        if (_openAuthor is not null)
+        {
+            foreach (var person in detail.AuthorRefs)
+            {
+                Authors.Add(new DetailAuthorViewModel(person, _openAuthor));
+            }
+        }
+
+        OnPropertyChanged(nameof(HasAuthorLinks));
+
         Fields.Clear();
-        Add(Resources.Detail_Field_Authors, detail.Authors);
+        if (!HasAuthorLinks)
+        {
+            Add(Resources.Detail_Field_Authors, detail.Authors);
+        }
+
         Add(Resources.Detail_Field_Series, detail.Series);
         Add(Resources.Detail_Field_Publisher, detail.Publisher);
         Add(Resources.Detail_Field_Published, detail.PubDate);

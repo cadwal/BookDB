@@ -95,17 +95,6 @@ namespace BookDB.Desktop.Localization
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to No filters available.
-        /// </summary>
-        public static string FilterPanel_EmptyState
-        {
-            get
-            {
-                return ResourceManager.GetString("FilterPanel_EmptyState", resourceCulture) ?? "No filters available";
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to No books to display.
         /// </summary>
         public static string BookList_EmptyState
@@ -314,15 +303,14 @@ namespace BookDB.Desktop.Localization
             }
         }
 
-        /// <summary>
-        ///   Looks up a localized string similar to Delete {0} books? {1} are on loan — their loan history will be removed too. This cannot be undone.
-        /// </summary>
-        public static string Delete_LoanedOut_Multiple_Message
+        public static string Delete_LoanedOut_Multiple_Message_One
         {
-            get
-            {
-                return ResourceManager.GetString("Delete_LoanedOut_Multiple_Message", resourceCulture) ?? "Delete {0} books? {1} are on loan — their loan history will be removed too. This cannot be undone.";
-            }
+            get { return ResourceManager.GetString("Delete_LoanedOut_Multiple_Message_One", resourceCulture) ?? "Delete {0} books? {1} is on loan — its loan history will be removed too. This cannot be undone."; }
+        }
+
+        public static string Delete_LoanedOut_Multiple_Message_Other
+        {
+            get { return ResourceManager.GetString("Delete_LoanedOut_Multiple_Message_Other", resourceCulture) ?? "Delete {0} books? {1} are on loan — their loan history will be removed too. This cannot be undone."; }
         }
 
         /// <summary>
@@ -344,6 +332,72 @@ namespace BookDB.Desktop.Localization
             get
             {
                 return ResourceManager.GetString("Error_ActionFailed_Message", resourceCulture) ?? "The action couldn't be completed. Check that the database is reachable, then try again. See the log for details.";
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The book couldn't be saved. Your changes are still here. Check that the database is reachable, then try saving again. See the log for details.
+        /// </summary>
+        public static string BookEdit_SaveFailed_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("BookEdit_SaveFailed_Message", resourceCulture) ?? "The book couldn't be saved. Your changes are still here. Check that the database is reachable, then try saving again. See the log for details.";
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The book wasn't saved, because another book in the library has the ISBN {0}. Your changes are still here. Change or clear the ISBN, then save again.
+        /// </summary>
+        public static string BookEdit_SaveFailed_DuplicateIsbn
+        {
+            get
+            {
+                return ResourceManager.GetString("BookEdit_SaveFailed_DuplicateIsbn", resourceCulture) ?? "The book wasn't saved, because another book in the library has the ISBN {0}. Your changes are still here. Change or clear the ISBN, then save again.";
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The book wasn't saved, because more than one image has been given the type {0}. Your changes are still here. Give one of them another type or remove it, then save again.
+        /// </summary>
+        public static string BookEdit_SaveRefused_ImageTypes
+        {
+            get
+            {
+                return ResourceManager.GetString("BookEdit_SaveRefused_ImageTypes", resourceCulture) ?? "The book wasn't saved, because more than one image has been given the type {0}. Your changes are still here. Give one of them another type or remove it, then save again.";
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The book was saved, but not all changes to its images were. They are still here. Check that the database is reachable, then try saving again. See the log for details.
+        /// </summary>
+        public static string BookEdit_SaveFailed_Images
+        {
+            get
+            {
+                return ResourceManager.GetString("BookEdit_SaveFailed_Images", resourceCulture) ?? "The book was saved, but not all changes to its images were. They are still here. Check that the database is reachable, then try saving again. See the log for details.";
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The book's details were saved, but not its contributors or categories. Your changes are still here. Check that the database is reachable, then try saving again. See the log for details.
+        /// </summary>
+        public static string BookEdit_SaveFailed_Partial
+        {
+            get
+            {
+                return ResourceManager.GetString("BookEdit_SaveFailed_Partial", resourceCulture) ?? "The book's details were saved, but not its contributors or categories. Your changes are still here. Check that the database is reachable, then try saving again. See the log for details.";
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The book couldn't be opened for editing. Check that the database is reachable, then try again. See the log for details.
+        /// </summary>
+        public static string BookEdit_OpenFailed
+        {
+            get
+            {
+                return ResourceManager.GetString("BookEdit_OpenFailed", resourceCulture) ?? "The book couldn't be opened for editing. Check that the database is reachable, then try again. See the log for details.";
             }
         }
 
@@ -458,14 +512,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Toolbar_Search_Clear", resourceCulture) ?? "Clear search"; }
         }
 
-        public static string BookList_NoResults
+        public static string BulkEdit_Apply_Button_One
         {
-            get { return ResourceManager.GetString("BookList_NoResults", resourceCulture) ?? "No books match your search. Try clearing filters or adjusting your search terms."; }
+            get { return ResourceManager.GetString("BulkEdit_Apply_Button_One", resourceCulture) ?? "Apply to {0} Book"; }
         }
 
-        public static string BulkEdit_Apply_Button
+        public static string BulkEdit_Apply_Button_Other
         {
-            get { return ResourceManager.GetString("BulkEdit_Apply_Button", resourceCulture) ?? "Apply to {0} Books"; }
+            get { return ResourceManager.GetString("BulkEdit_Apply_Button_Other", resourceCulture) ?? "Apply to {0} Books"; }
         }
 
         public static string BulkEdit_Cancel_Button
@@ -493,11 +547,6 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Cover_AttachUrl", resourceCulture) ?? "From URL..."; }
         }
 
-        public static string Cover_NoImage
-        {
-            get { return ResourceManager.GetString("Cover_NoImage", resourceCulture) ?? "No cover image"; }
-        }
-
         public static string Tab_BasicInfo
         {
             get { return ResourceManager.GetString("Tab_BasicInfo", resourceCulture) ?? "Basic Info"; }
@@ -511,11 +560,6 @@ namespace BookDB.Desktop.Localization
         public static string Tab_Acquisition
         {
             get { return ResourceManager.GetString("Tab_Acquisition", resourceCulture) ?? "Acquisition"; }
-        }
-
-        public static string Tab_Contributors
-        {
-            get { return ResourceManager.GetString("Tab_Contributors", resourceCulture) ?? "Contributors"; }
         }
 
         public static string Tab_ContributorsAdmin
@@ -553,21 +597,6 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("FullDetails_WindowTitle", resourceCulture) ?? "Book Details — {0}"; }
         }
 
-        public static string Error_SaveFailed
-        {
-            get { return ResourceManager.GetString("Error_SaveFailed", resourceCulture) ?? "Could not save changes. Check that the database is accessible and try again."; }
-        }
-
-        public static string Error_CoverLoadFailed
-        {
-            get { return ResourceManager.GetString("Error_CoverLoadFailed", resourceCulture) ?? "Could not load cover image. Re-attach using Browse or drag-and-drop."; }
-        }
-
-        public static string Error_SearchFailed
-        {
-            get { return ResourceManager.GetString("Error_SearchFailed", resourceCulture) ?? "Search failed. Try again or restart the application."; }
-        }
-
         public static string LookupWizard_Title
         {
             get { return ResourceManager.GetString("LookupWizard_Title", resourceCulture) ?? "Catalog by ISBN"; }
@@ -593,14 +622,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("LookupWizard_BrowseLink", resourceCulture) ?? "Browse..."; }
         }
 
-        public static string LookupWizard_IsbnCount
+        public static string LookupWizard_IsbnCount_One
         {
-            get { return ResourceManager.GetString("LookupWizard_IsbnCount", resourceCulture) ?? "{0} ISBN(s) ready"; }
+            get { return ResourceManager.GetString("LookupWizard_IsbnCount_One", resourceCulture) ?? "{0} ISBN ready"; }
         }
 
-        public static string LookupWizard_NoResults
+        public static string LookupWizard_IsbnCount_Other
         {
-            get { return ResourceManager.GetString("LookupWizard_NoResults", resourceCulture) ?? "No results found for this ISBN. Check the number and try again, or enter the book details manually."; }
+            get { return ResourceManager.GetString("LookupWizard_IsbnCount_Other", resourceCulture) ?? "{0} ISBNs ready"; }
         }
 
         public static string LookupWizard_ManualEntryButton
@@ -711,11 +740,6 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("BatchQueue_CompleteHeader", resourceCulture) ?? "Lookup complete"; }
         }
 
-        public static string BatchQueue_CurrentItem
-        {
-            get { return ResourceManager.GetString("BatchQueue_CurrentItem", resourceCulture) ?? "Currently looking up: {0}"; }
-        }
-
         public static string BatchQueue_ProgressCounts
         {
             get { return ResourceManager.GetString("BatchQueue_ProgressCounts", resourceCulture) ?? "{0} of {1}"; }
@@ -726,9 +750,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("BatchQueue_StatusComplete", resourceCulture) ?? "Batch complete"; }
         }
 
-        public static string BatchQueue_StatusProcessing
+        public static string BatchQueue_StatusProcessing_One
         {
-            get { return ResourceManager.GetString("BatchQueue_StatusProcessing", resourceCulture) ?? "Processing {0} source result(s)…"; }
+            get { return ResourceManager.GetString("BatchQueue_StatusProcessing_One", resourceCulture) ?? "Processing {0} source result…"; }
+        }
+
+        public static string BatchQueue_StatusProcessing_Other
+        {
+            get { return ResourceManager.GetString("BatchQueue_StatusProcessing_Other", resourceCulture) ?? "Processing {0} source results…"; }
         }
 
         public static string BatchQueue_StatusQuerying
@@ -774,31 +803,6 @@ namespace BookDB.Desktop.Localization
         public static string BatchQueue_StartReviewButton
         {
             get { return ResourceManager.GetString("BatchQueue_StartReviewButton", resourceCulture) ?? "Review Results"; }
-        }
-
-        public static string BatchQueue_Summary_Saved
-        {
-            get { return ResourceManager.GetString("BatchQueue_Summary_Saved", resourceCulture) ?? "Saved: {0}"; }
-        }
-
-        public static string BatchQueue_Summary_AutoAccepted
-        {
-            get { return ResourceManager.GetString("BatchQueue_Summary_AutoAccepted", resourceCulture) ?? "Auto-accepted: {0}"; }
-        }
-
-        public static string BatchQueue_Summary_NotFound
-        {
-            get { return ResourceManager.GetString("BatchQueue_Summary_NotFound", resourceCulture) ?? "Not found: {0}"; }
-        }
-
-        public static string BatchQueue_Summary_PendingReview
-        {
-            get { return ResourceManager.GetString("BatchQueue_Summary_PendingReview", resourceCulture) ?? "Pending review: {0}"; }
-        }
-
-        public static string BatchQueue_Summary_Skipped
-        {
-            get { return ResourceManager.GetString("BatchQueue_Summary_Skipped", resourceCulture) ?? "Skipped: {0}"; }
         }
 
         public static string BatchQueue_ShutdownWarning_Title
@@ -931,9 +935,29 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("StatusBar_BatchQueue_ToReview", resourceCulture) ?? "{0} to review"; }
         }
 
-        public static string StatusBar_BatchQueue_Failed
+        public static string StatusBar_BatchQueue_Failed_One
         {
-            get { return ResourceManager.GetString("StatusBar_BatchQueue_Failed", resourceCulture) ?? "{0} failed"; }
+            get { return ResourceManager.GetString("StatusBar_BatchQueue_Failed_One", resourceCulture) ?? "{0} failed"; }
+        }
+
+        public static string StatusBar_BatchQueue_Failed_Other
+        {
+            get { return ResourceManager.GetString("StatusBar_BatchQueue_Failed_Other", resourceCulture) ?? "{0} failed"; }
+        }
+
+        public static string StatusBar_NotIdentified_One
+        {
+            get { return ResourceManager.GetString("StatusBar_NotIdentified_One", resourceCulture) ?? "{0} book from the phone not identified"; }
+        }
+
+        public static string StatusBar_NotIdentified_Other
+        {
+            get { return ResourceManager.GetString("StatusBar_NotIdentified_Other", resourceCulture) ?? "{0} books from the phone not identified"; }
+        }
+
+        public static string NotIdentified_Title
+        {
+            get { return ResourceManager.GetString("NotIdentified_Title", resourceCulture) ?? "Not identified"; }
         }
 
         public static string StatusBar_BatchQueue_WithOutcome
@@ -966,21 +990,6 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Recatalog_SaveIsbn_Body", resourceCulture) ?? "Save ISBN {0} on \"{1}\"? If not, the ISBN is only used for this lookup."; }
         }
 
-        public static string EditForm_RecatalogButton
-        {
-            get { return ResourceManager.GetString("EditForm_RecatalogButton", resourceCulture) ?? "Re-catalog"; }
-        }
-
-        public static string CoverPopup_SourceOnly
-        {
-            get { return ResourceManager.GetString("CoverPopup_SourceOnly", resourceCulture) ?? "{0}"; }
-        }
-
-        public static string CoverPopup_WithMetadata
-        {
-            get { return ResourceManager.GetString("CoverPopup_WithMetadata", resourceCulture) ?? "{0} — {1}×{2} {3}"; }
-        }
-
         public static string Label_ISSN
         {
             get { return ResourceManager.GetString("Label_ISSN", resourceCulture) ?? "ISSN"; }
@@ -1009,6 +1018,46 @@ namespace BookDB.Desktop.Localization
         public static string Label_Weight
         {
             get { return ResourceManager.GetString("Label_Weight", resourceCulture) ?? "Weight"; }
+        }
+
+        public static string WeightUnit_Ounce
+        {
+            get { return ResourceManager.GetString("WeightUnit_Ounce", resourceCulture) ?? "ounces"; }
+        }
+
+        public static string WeightUnit_Pound
+        {
+            get { return ResourceManager.GetString("WeightUnit_Pound", resourceCulture) ?? "pounds"; }
+        }
+
+        public static string WeightUnit_Gram
+        {
+            get { return ResourceManager.GetString("WeightUnit_Gram", resourceCulture) ?? "grams"; }
+        }
+
+        public static string WeightUnit_Kilogram
+        {
+            get { return ResourceManager.GetString("WeightUnit_Kilogram", resourceCulture) ?? "kilograms"; }
+        }
+
+        public static string WeightUnit_Ounce_Symbol
+        {
+            get { return ResourceManager.GetString("WeightUnit_Ounce_Symbol", resourceCulture) ?? "oz"; }
+        }
+
+        public static string WeightUnit_Pound_Symbol
+        {
+            get { return ResourceManager.GetString("WeightUnit_Pound_Symbol", resourceCulture) ?? "lb"; }
+        }
+
+        public static string WeightUnit_Gram_Symbol
+        {
+            get { return ResourceManager.GetString("WeightUnit_Gram_Symbol", resourceCulture) ?? "g"; }
+        }
+
+        public static string WeightUnit_Kilogram_Symbol
+        {
+            get { return ResourceManager.GetString("WeightUnit_Kilogram_Symbol", resourceCulture) ?? "kg"; }
         }
 
         public static string Label_ItemValue
@@ -1054,11 +1103,6 @@ namespace BookDB.Desktop.Localization
         public static string ManageLookups_CancelMerge
         {
             get { return ResourceManager.GetString("ManageLookups_CancelMerge", resourceCulture) ?? "Cancel merge"; }
-        }
-
-        public static string ManageLookups_CannotDelete
-        {
-            get { return ResourceManager.GetString("ManageLookups_CannotDelete", resourceCulture) ?? "Cannot delete — used by {0} books"; }
         }
 
         public static string ManageLookups_ConfirmMerge
@@ -1188,11 +1232,6 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("ManageLookups_Gear_Series", resourceCulture) ?? "Manage series"; }
         }
 
-        public static string ManageLookups_KeepingThis
-        {
-            get { return ResourceManager.GetString("ManageLookups_KeepingThis", resourceCulture) ?? "Keeping this ✓"; }
-        }
-
         public static string ManageLookups_KeepThis
         {
             get { return ResourceManager.GetString("ManageLookups_KeepThis", resourceCulture) ?? "Keep this"; }
@@ -1205,7 +1244,7 @@ namespace BookDB.Desktop.Localization
 
         public static string ManageLookups_MergeConfirmBody
         {
-            get { return ResourceManager.GetString("ManageLookups_MergeConfirmBody", resourceCulture) ?? "The non-kept person's books will be reassigned to the kept person."; }
+            get { return ResourceManager.GetString("ManageLookups_MergeConfirmBody", resourceCulture) ?? "The non-kept person's books will be reassigned to the kept person. Details the kept person lacks are filled in from the other."; }
         }
 
         public static string ManageLookups_MergePickerConfirmHint
@@ -1238,9 +1277,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Person_Cleanup_ViewIgnored", resourceCulture) ?? "View ignored…"; }
         }
 
-        public static string Person_Cleanup_IgnoredCount
+        public static string Person_Cleanup_IgnoredCount_One
         {
-            get { return ResourceManager.GetString("Person_Cleanup_IgnoredCount", resourceCulture) ?? "{0} ignored"; }
+            get { return ResourceManager.GetString("Person_Cleanup_IgnoredCount_One", resourceCulture) ?? "{0} ignored"; }
+        }
+
+        public static string Person_Cleanup_IgnoredCount_Other
+        {
+            get { return ResourceManager.GetString("Person_Cleanup_IgnoredCount_Other", resourceCulture) ?? "{0} ignored"; }
         }
 
         public static string Person_Cleanup_IgnoredTitle
@@ -1296,6 +1340,11 @@ namespace BookDB.Desktop.Localization
         public static string Person_Cleanup_ErrorUnignoreFailed
         {
             get { return ResourceManager.GetString("Person_Cleanup_ErrorUnignoreFailed", resourceCulture) ?? "Could not restore the proposal."; }
+        }
+
+        public static string Person_Cleanup_SplitDetailsLost
+        {
+            get { return ResourceManager.GetString("Person_Cleanup_SplitDetailsLost", resourceCulture) ?? "Splitting deletes the biographical details stored for: {0}"; }
         }
 
         public static string ManageLookups_Scanning
@@ -1393,14 +1442,24 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("ManageLookups_Title", resourceCulture) ?? "Manage Lookups"; }
         }
 
-        public static string ManageLookups_UsedByBooks
+        public static string ManageLookups_UsedByBooks_One
         {
-            get { return ResourceManager.GetString("ManageLookups_UsedByBooks", resourceCulture) ?? "Used by {0} books"; }
+            get { return ResourceManager.GetString("ManageLookups_UsedByBooks_One", resourceCulture) ?? "Used by {0} book"; }
         }
 
-        public static string ManageLookups_UsedInBooks
+        public static string ManageLookups_UsedByBooks_Other
         {
-            get { return ResourceManager.GetString("ManageLookups_UsedInBooks", resourceCulture) ?? "Used in {0} books"; }
+            get { return ResourceManager.GetString("ManageLookups_UsedByBooks_Other", resourceCulture) ?? "Used by {0} books"; }
+        }
+
+        public static string ManageLookups_UsedInBooks_One
+        {
+            get { return ResourceManager.GetString("ManageLookups_UsedInBooks_One", resourceCulture) ?? "Used in {0} book"; }
+        }
+
+        public static string ManageLookups_UsedInBooks_Other
+        {
+            get { return ResourceManager.GetString("ManageLookups_UsedInBooks_Other", resourceCulture) ?? "Used in {0} books"; }
         }
 
         public static string ManageLookups_UseSuggested
@@ -1613,6 +1672,36 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("BookEditForm_Label_PurchaseDate", resourceCulture) ?? "Purchase Date"; }
         }
 
+        public static string BookEditForm_Label_Barcode
+        {
+            get { return ResourceManager.GetString("BookEditForm_Label_Barcode", resourceCulture) ?? "Barcode"; }
+        }
+
+        public static string BookEditForm_Label_UserNumber
+        {
+            get { return ResourceManager.GetString("BookEditForm_Label_UserNumber", resourceCulture) ?? "User Number"; }
+        }
+
+        public static string BookEditForm_Label_CoverCondition
+        {
+            get { return ResourceManager.GetString("BookEditForm_Label_CoverCondition", resourceCulture) ?? "Cover Condition"; }
+        }
+
+        public static string BookEditForm_Label_SalePrice
+        {
+            get { return ResourceManager.GetString("BookEditForm_Label_SalePrice", resourceCulture) ?? "Sale Price"; }
+        }
+
+        public static string BookEditForm_Label_SaleDate
+        {
+            get { return ResourceManager.GetString("BookEditForm_Label_SaleDate", resourceCulture) ?? "Sale Date"; }
+        }
+
+        public static string BookEditForm_Flag_BuyerWaiting
+        {
+            get { return ResourceManager.GetString("BookEditForm_Flag_BuyerWaiting", resourceCulture) ?? "Buyer Waiting"; }
+        }
+
         public static string BookEditForm_Label_PurchasePlace
         {
             get { return ResourceManager.GetString("BookEditForm_Label_PurchasePlace", resourceCulture) ?? "Purchase Place"; }
@@ -1681,11 +1770,6 @@ namespace BookDB.Desktop.Localization
         public static string BookEditForm_Tab_Images
         {
             get { return ResourceManager.GetString("BookEditForm_Tab_Images", resourceCulture) ?? "Images"; }
-        }
-
-        public static string BookEditForm_Watermark_Usd
-        {
-            get { return ResourceManager.GetString("BookEditForm_Watermark_Usd", resourceCulture) ?? "USD"; }
         }
 
         public static string BookImageType_BackCover
@@ -2063,41 +2147,6 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("BookList_Thumbnail_Badge_Text", resourceCulture) ?? "!"; }
         }
 
-        public static string Import_Ask_Body
-        {
-            get { return ResourceManager.GetString("Import_Ask_Body", resourceCulture) ?? "A book with the same ISBN already exists:\n\n\"{0}\"\n\nOverwrite it with the import data?"; }
-        }
-
-        public static string Import_Ask_Title
-        {
-            get { return ResourceManager.GetString("Import_Ask_Title", resourceCulture) ?? "Duplicate Book — Overwrite?"; }
-        }
-
-        public static string Import_Duplicate_Overwrite
-        {
-            get { return ResourceManager.GetString("Import_Duplicate_Overwrite", resourceCulture) ?? "Overwrite"; }
-        }
-
-        public static string Import_Duplicate_OverwriteAll
-        {
-            get { return ResourceManager.GetString("Import_Duplicate_OverwriteAll", resourceCulture) ?? "Overwrite all"; }
-        }
-
-        public static string Import_Duplicate_Skip
-        {
-            get { return ResourceManager.GetString("Import_Duplicate_Skip", resourceCulture) ?? "Skip"; }
-        }
-
-        public static string Import_Duplicate_SkipAll
-        {
-            get { return ResourceManager.GetString("Import_Duplicate_SkipAll", resourceCulture) ?? "Skip all"; }
-        }
-
-        public static string Import_Duplicate_CancelImport
-        {
-            get { return ResourceManager.GetString("Import_Duplicate_CancelImport", resourceCulture) ?? "Cancel import"; }
-        }
-
         public static string Import_BackButton
         {
             get { return ResourceManager.GetString("Import_BackButton", resourceCulture) ?? "Back"; }
@@ -2150,7 +2199,12 @@ namespace BookDB.Desktop.Localization
 
         public static string Import_Step1_PreviewFailed
         {
-            get { return ResourceManager.GetString("Import_Step1_PreviewFailed", resourceCulture) ?? "Preview failed: {0}"; }
+            get { return ResourceManager.GetString("Import_Step1_PreviewFailed", resourceCulture) ?? "The backup could not be read. The log has the details."; }
+        }
+
+        public static string Import_Step1_NoBookFile
+        {
+            get { return ResourceManager.GetString("Import_Step1_NoBookFile", resourceCulture) ?? "This is not a Readerware backup: it has no READERWARE file. Choose the backup's zip file, or the folder it was unpacked to."; }
         }
 
         public static string Import_Step1_FileLabel
@@ -2165,7 +2219,7 @@ namespace BookDB.Desktop.Localization
 
         public static string Import_Step1_HelpText
         {
-            get { return ResourceManager.GetString("Import_Step1_HelpText", resourceCulture) ?? "Select a .zip backup created by Readerware’s Backup feature, or the extracted backup folder."; }
+            get { return ResourceManager.GetString("Import_Step1_HelpText", resourceCulture) ?? "Select a .zip backup created by Readerware's Backup feature, or the extracted backup folder."; }
         }
 
         public static string Import_Step2_Analyzing
@@ -2203,14 +2257,29 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Import_Step2_Column_Title", resourceCulture) ?? "Title"; }
         }
 
-        public static string Import_Step2_WarningsHeader
+        public static string Import_Step2_WarningsHeader_One
         {
-            get { return ResourceManager.GetString("Import_Step2_WarningsHeader", resourceCulture) ?? "{0} item(s) flagged during analysis — click to view details"; }
+            get { return ResourceManager.GetString("Import_Step2_WarningsHeader_One", resourceCulture) ?? "{0} item flagged during analysis — click to view details"; }
         }
 
-        public static string Import_Step2_PotentialDuplicates
+        public static string Import_Step2_WarningsHeader_Other
         {
-            get { return ResourceManager.GetString("Import_Step2_PotentialDuplicates", resourceCulture) ?? "Potential duplicates:"; }
+            get { return ResourceManager.GetString("Import_Step2_WarningsHeader_Other", resourceCulture) ?? "{0} items flagged during analysis — click to view details"; }
+        }
+
+        public static string Import_Step2_AlreadyInLibrary
+        {
+            get { return ResourceManager.GetString("Import_Step2_AlreadyInLibrary", resourceCulture) ?? "Already in your library:"; }
+        }
+
+        public static string Import_Step2_Borrowers
+        {
+            get { return ResourceManager.GetString("Import_Step2_Borrowers", resourceCulture) ?? "Borrowers:"; }
+        }
+
+        public static string Import_Step2_Loans
+        {
+            get { return ResourceManager.GetString("Import_Step2_Loans", resourceCulture) ?? "Loans:"; }
         }
 
         public static string Import_Step2_TotalRecords
@@ -2243,9 +2312,24 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Import_Step3_ReviewLabel", resourceCulture) ?? "Review and confirm your import:"; }
         }
 
-        public static string Import_Step3_Summary
+        public static string Import_Step3_Summary_One
         {
-            get { return ResourceManager.GetString("Import_Step3_Summary", resourceCulture) ?? "Ready to import {0} records\nWith ISBN: {1}  |  Without ISBN: {2}\nPotential duplicates: {3}  |  With covers: {4}"; }
+            get { return ResourceManager.GetString("Import_Step3_Summary_One", resourceCulture) ?? "Ready to import {0} record\nWith ISBN: {1}  |  Without ISBN: {2}\nAlready in your library: {3}  |  With covers: {4}"; }
+        }
+
+        public static string Import_Step3_Summary_Other
+        {
+            get { return ResourceManager.GetString("Import_Step3_Summary_Other", resourceCulture) ?? "Ready to import {0} records\nWith ISBN: {1}  |  Without ISBN: {2}\nAlready in your library: {3}  |  With covers: {4}"; }
+        }
+
+        public static string Import_Step3_NewBooksHeading
+        {
+            get { return ResourceManager.GetString("Import_Step3_NewBooksHeading", resourceCulture) ?? "Books to be added: {0}"; }
+        }
+
+        public static string Import_Step3_NoNewBooks
+        {
+            get { return ResourceManager.GetString("Import_Step3_NoNewBooks", resourceCulture) ?? "No new books will be added."; }
         }
 
         public static string Import_Step4_CancelButton
@@ -2263,9 +2347,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Import_Step4_Importing", resourceCulture) ?? "Importing records..."; }
         }
 
-        public static string Import_Step4_Progress
+        public static string Import_Step4_Progress_One
         {
-            get { return ResourceManager.GetString("Import_Step4_Progress", resourceCulture) ?? "{0} of {1} records"; }
+            get { return ResourceManager.GetString("Import_Step4_Progress_One", resourceCulture) ?? "{0} of {1} record"; }
+        }
+
+        public static string Import_Step4_Progress_Other
+        {
+            get { return ResourceManager.GetString("Import_Step4_Progress_Other", resourceCulture) ?? "{0} of {1} records"; }
         }
 
         public static string Import_Step5_Cancelled
@@ -2273,14 +2362,214 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Import_Step5_Cancelled", resourceCulture) ?? "Import was cancelled. Partial records have been saved."; }
         }
 
+        public static string Import_Message_VersionFileMissing
+        {
+            get { return ResourceManager.GetString("Import_Message_VersionFileMissing", resourceCulture) ?? "The DBCATALOG40 file was not found: the backup may not be in Readerware 4.x format."; }
+        }
+
+        public static string Import_Message_BadCsvData
+        {
+            get { return ResourceManager.GetString("Import_Message_BadCsvData", resourceCulture) ?? "{0} has a malformed record, which may not have come across as it was written: {1}"; }
+        }
+
+        public static string Import_Message_RowSkipped
+        {
+            get { return ResourceManager.GetString("Import_Message_RowSkipped", resourceCulture) ?? "{0} (row {1} of the backup's book file) could not be read and was skipped. The log has the details."; }
+        }
+
+        public static string Import_Message_ImageDataTooShort
+        {
+            get { return ResourceManager.GetString("Import_Message_ImageDataTooShort", resourceCulture) ?? "{0}, row {1}: the image data is too short, so the image was skipped."; }
+        }
+
+        public static string Import_Message_ImageFormatUnrecognized
+        {
+            get { return ResourceManager.GetString("Import_Message_ImageFormatUnrecognized", resourceCulture) ?? "{0}, row {1}: the image format is not recognized, so the image was skipped."; }
+        }
+
+        public static string Import_Message_ImageDataInvalid
+        {
+            get { return ResourceManager.GetString("Import_Message_ImageDataInvalid", resourceCulture) ?? "{0}, row {1}: the image data is not valid, so the image was skipped. The log has the details."; }
+        }
+
+        public static string Import_Message_BatchFailed
+        {
+            get { return ResourceManager.GetString("Import_Message_BatchFailed", resourceCulture) ?? "Batch {0} failed, so some of its books may not have been imported. The log has the details."; }
+        }
+
+        public static string Import_Message_VolumesAndChaptersFailed
+        {
+            get { return ResourceManager.GetString("Import_Message_VolumesAndChaptersFailed", resourceCulture) ?? "The volumes and chapters could not be imported. The log has the details."; }
+        }
+
+        public static string Import_Message_CoverImageFailed
+        {
+            get { return ResourceManager.GetString("Import_Message_CoverImageFailed", resourceCulture) ?? "The cover images of '{0}' could not be saved. The log has the details."; }
+        }
+
+        public static string Import_Message_ThumbnailImageFailed
+        {
+            get { return ResourceManager.GetString("Import_Message_ThumbnailImageFailed", resourceCulture) ?? "The thumbnail images of '{0}' could not be saved. The log has the details."; }
+        }
+
+        public static string Import_Message_BookFailed
+        {
+            get { return ResourceManager.GetString("Import_Message_BookFailed", resourceCulture) ?? "'{0}' could not be imported. The log has the details."; }
+        }
+
+        public static string Startup_UpgradeFailed
+        {
+            get { return ResourceManager.GetString("Startup_UpgradeFailed", resourceCulture) ?? "BookDB could not update the library to this version and needs to close. It tries again the next time BookDB starts.\n\nWhat went wrong: {0}"; }
+        }
+
+        public static string Startup_UpgradeFailedWithCopy
+        {
+            get { return ResourceManager.GetString("Startup_UpgradeFailedWithCopy", resourceCulture) ?? "BookDB could not update the library to this version and needs to close. A copy of the library from just before the update is saved at:\n{0}\n\nWhat went wrong: {1}"; }
+        }
+
+        public static string Startup_UpgradeCopyNotWritten
+        {
+            get { return ResourceManager.GetString("Startup_UpgradeCopyNotWritten", resourceCulture) ?? "BookDB could not save a copy of the library before updating it, so it did not update the library, and the library is unchanged. Make sure this folder can be written to and has free space, then start BookDB again:\n{0}\n\nWhat went wrong: {1}"; }
+        }
+
+        public static string Crash_Note_UnknownCause
+        {
+            get { return ResourceManager.GetString("Crash_Note_UnknownCause", resourceCulture) ?? "(unknown)"; }
+        }
+
+        public static string BatchQueue_StopWarning_Body
+        {
+            get { return ResourceManager.GetString("BatchQueue_StopWarning_Body", resourceCulture) ?? "A batch lookup is still running and will be stopped. Continue?"; }
+        }
+
+        public static string BatchQueue_StopWarning_Stop
+        {
+            get { return ResourceManager.GetString("BatchQueue_StopWarning_Stop", resourceCulture) ?? "Stop the Lookup"; }
+        }
+
+        public static string Settings_Import_ExistingBooks
+        {
+            get { return ResourceManager.GetString("Settings_Import_ExistingBooks", resourceCulture) ?? "Books already in your library"; }
+        }
+
+        public static string Crash_Note_WithLog
+        {
+            get { return ResourceManager.GetString("Crash_Note_WithLog", resourceCulture) ?? "BookDB ran into an unexpected error and needs to close.\n\nThe details have been written to the log:\n{0}\n\nWhat went wrong: {1}"; }
+        }
+
+        public static string Crash_Note_WithoutLog
+        {
+            get { return ResourceManager.GetString("Crash_Note_WithoutLog", resourceCulture) ?? "BookDB ran into an unexpected error and needs to close.\n\nNo log could be written to:\n{0}\n\nThe full details follow.\n\n{1}"; }
+        }
+
+        public static string Error_UnexpectedFault_Message
+        {
+            get { return ResourceManager.GetString("Error_UnexpectedFault_Message", resourceCulture) ?? "That action failed because of an unexpected error. BookDB is still running. The details are in the log:\n{0}"; }
+        }
+
+        public static string Import_Message_UnmappedValue
+        {
+            get { return ResourceManager.GetString("Import_Message_UnmappedValue", resourceCulture) ?? "{0}: {1} holds “{2}”, which the import does not bring across."; }
+        }
+
+        public static string Import_Message_UnknownColumn
+        {
+            get { return ResourceManager.GetString("Import_Message_UnknownColumn", resourceCulture) ?? "The backup has a column the import does not know, {0}, so its values were not imported."; }
+        }
+
+        public static string Import_Message_UnreadableValue
+        {
+            get { return ResourceManager.GetString("Import_Message_UnreadableValue", resourceCulture) ?? "{0}: {1} holds “{2}”, which the import cannot read, so it was not brought across."; }
+        }
+
+        public static string Import_Message_BorrowerStatusUnknown
+        {
+            get { return ResourceManager.GetString("Import_Message_BorrowerStatusUnknown", resourceCulture) ?? "{0}: the status “{1}” is not one BookDB has, so the borrower came across active."; }
+        }
+
+        public static string Import_Message_KeyNamesNothing
+        {
+            get { return ResourceManager.GetString("Import_Message_KeyNamesNothing", resourceCulture) ?? "{0}: {1} refers to row {2}, which the backup does not have, so nothing was brought across from it."; }
+        }
+
+        public static string Import_Message_LoanBookMissing
+        {
+            get { return ResourceManager.GetString("Import_Message_LoanBookMissing", resourceCulture) ?? "The loan of {0} to {1} was not brought across, because the book was not imported."; }
+        }
+
+        public static string Import_Message_LoanBorrowerMissing
+        {
+            get { return ResourceManager.GetString("Import_Message_LoanBorrowerMissing", resourceCulture) ?? "The loan of {0} was not brought across, because the backup has no borrower in row {1}."; }
+        }
+
+        public static string Import_Message_MoreThanOneCopyOut
+        {
+            get { return ResourceManager.GetString("Import_Message_MoreThanOneCopyOut", resourceCulture) ?? "{0} has more than one copy out on loan. Every loan came across."; }
+        }
+
+        public static string Import_Message_VolumesKept
+        {
+            get { return ResourceManager.GetString("Import_Message_VolumesKept", resourceCulture) ?? "{0} already has volumes, so it keeps its own. The backup's volumes and chapters for it were not imported."; }
+        }
+
+        public static string Import_Message_IsbnRepeated
+        {
+            get { return ResourceManager.GetString("Import_Message_IsbnRepeated", resourceCulture) ?? "{0}: an earlier book in the backup has the same ISBN, {1}. A library holds one book for each ISBN, so this one is not added as a book of its own."; }
+        }
+
+        public static string Import_Message_FiledUnderLibraryName
+        {
+            get { return ResourceManager.GetString("Import_Message_FiledUnderLibraryName", resourceCulture) ?? "\"{0}\" from the backup is filed as the library's \"{1}\": the database takes the two as one name."; }
+        }
+
+        public static string Import_Message_BorrowersFailed
+        {
+            get { return ResourceManager.GetString("Import_Message_BorrowersFailed", resourceCulture) ?? "The borrowers and their loans could not be imported. The log has the details."; }
+        }
+
+        public static string Import_Message_LoansFailed
+        {
+            get { return ResourceManager.GetString("Import_Message_LoansFailed", resourceCulture) ?? "The borrowers were imported, but the loans could not be. The log has the details."; }
+        }
+
+        public static string Import_Message_ImportFailed
+        {
+            get { return ResourceManager.GetString("Import_Message_ImportFailed", resourceCulture) ?? "The import stopped because of an unexpected error. The log has the details."; }
+        }
+
         public static string Import_Step5_ErrorsLabel
         {
             get { return ResourceManager.GetString("Import_Step5_ErrorsLabel", resourceCulture) ?? "Errors:"; }
         }
 
+        public static string Import_Step5_NotesLabel
+        {
+            get { return ResourceManager.GetString("Import_Step5_NotesLabel", resourceCulture) ?? "Notes:"; }
+        }
+
         public static string Import_Step5_FlaggedNoIsbn
         {
             get { return ResourceManager.GetString("Import_Step5_FlaggedNoIsbn", resourceCulture) ?? "Flagged (no ISBN):"; }
+        }
+
+        public static string Import_Step5_BorrowersAdded
+        {
+            get { return ResourceManager.GetString("Import_Step5_BorrowersAdded", resourceCulture) ?? "Borrowers added:"; }
+        }
+
+        public static string Import_Step5_BorrowersAlreadyPresent
+        {
+            get { return ResourceManager.GetString("Import_Step5_BorrowersAlreadyPresent", resourceCulture) ?? "Borrowers already in the library:"; }
+        }
+
+        public static string Import_Step5_LoansAdded
+        {
+            get { return ResourceManager.GetString("Import_Step5_LoansAdded", resourceCulture) ?? "Loans added:"; }
+        }
+
+        public static string Import_Step5_LoansAlreadyPresent
+        {
+            get { return ResourceManager.GetString("Import_Step5_LoansAlreadyPresent", resourceCulture) ?? "Loans already in the library:"; }
         }
 
         public static string Import_Step5_Heading
@@ -2531,16 +2820,6 @@ namespace BookDB.Desktop.Localization
         public static string Menu_AdvancedSearch
         {
             get { return ResourceManager.GetString("Menu_AdvancedSearch", resourceCulture) ?? "_Advanced Search..."; }
-        }
-
-        public static string Menu_BackupCsv
-        {
-            get { return ResourceManager.GetString("Menu_BackupCsv", resourceCulture) ?? "Backup (CSV Archive)..."; }
-        }
-
-        public static string Menu_BackupSqlite
-        {
-            get { return ResourceManager.GetString("Menu_BackupSqlite", resourceCulture) ?? "Backup (SQLite)..."; }
         }
 
         public static string Menu_BulkEdit
@@ -3048,9 +3327,9 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Print_Footer_PageFormat", resourceCulture) ?? "Page {0} of {1}"; }
         }
 
-        public static string Print_ScopeSummary_Multiple
+        public static string Print_ScopeSummary_Other
         {
-            get { return ResourceManager.GetString("Print_ScopeSummary_Multiple", resourceCulture) ?? "Printing {0} books from current filter."; }
+            get { return ResourceManager.GetString("Print_ScopeSummary_Other", resourceCulture) ?? "Printing {0} books from current filter."; }
         }
 
         public static string Print_ScopeSummary_None
@@ -3058,9 +3337,9 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Print_ScopeSummary_None", resourceCulture) ?? "No books match the current filter. Nothing to print."; }
         }
 
-        public static string Print_ScopeSummary_Single
+        public static string Print_ScopeSummary_One
         {
-            get { return ResourceManager.GetString("Print_ScopeSummary_Single", resourceCulture) ?? "Printing {0} book from current filter."; }
+            get { return ResourceManager.GetString("Print_ScopeSummary_One", resourceCulture) ?? "Printing {0} book from current filter."; }
         }
 
         public static string Print_Status_Querying
@@ -3068,9 +3347,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Print_Status_Querying", resourceCulture) ?? "Querying books…"; }
         }
 
-        public static string Print_Status_GeneratingPdf
+        public static string Print_Status_GeneratingPdf_One
         {
-            get { return ResourceManager.GetString("Print_Status_GeneratingPdf", resourceCulture) ?? "Generating PDF for {0:N0} books…"; }
+            get { return ResourceManager.GetString("Print_Status_GeneratingPdf_One", resourceCulture) ?? "Generating PDF for {0:N0} book…"; }
+        }
+
+        public static string Print_Status_GeneratingPdf_Other
+        {
+            get { return ResourceManager.GetString("Print_Status_GeneratingPdf_Other", resourceCulture) ?? "Generating PDF for {0:N0} books…"; }
         }
 
         public static string Print_StandardPresetDisplayName
@@ -3151,11 +3435,6 @@ namespace BookDB.Desktop.Localization
         public static string Settings_Advanced_Browse
         {
             get { return ResourceManager.GetString("Settings_Advanced_Browse", resourceCulture) ?? "Browse…"; }
-        }
-
-        public static string Settings_Advanced_Logging_Label
-        {
-            get { return ResourceManager.GetString("Settings_Advanced_Logging_Label", resourceCulture) ?? "Logging"; }
         }
 
         public static string Settings_Advanced_Logging_Level_Label
@@ -3241,14 +3520,21 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Settings_General_LanguageRestartNote", resourceCulture) ?? "Language change takes effect on next launch."; }
         }
 
+        public static string Settings_General_StoreUpdates {
+            get { return ResourceManager.GetString("Settings_General_StoreUpdates", resourceCulture) ?? "BookDB is updated through the Microsoft Store."; }
+        }
+
+        public static string Settings_General_UpdateCheck {
+            get { return ResourceManager.GetString("Settings_General_UpdateCheck", resourceCulture) ?? "Check for a new version once a week"; }
+        }
+
+        public static string Settings_General_UpdateCheckNote {
+            get { return ResourceManager.GetString("Settings_General_UpdateCheckNote", resourceCulture) ?? "BookDB asks GitHub (or winget) for the latest version number. Nothing about you or your library is sent."; }
+        }
+
         public static string Settings_General_DefaultCollection
         {
             get { return ResourceManager.GetString("Settings_General_DefaultCollection", resourceCulture) ?? "Default Collection"; }
-        }
-
-        public static string Settings_Import_OverwritePolicy
-        {
-            get { return ResourceManager.GetString("Settings_Import_OverwritePolicy", resourceCulture) ?? "Overwrite Policy"; }
         }
 
         public static string Settings_Import_ReaderwareToolPath
@@ -3426,11 +3712,6 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Statistics_FullTables", resourceCulture) ?? "Full tables"; }
         }
 
-        public static string Statistics_Section_Summary
-        {
-            get { return ResourceManager.GetString("Statistics_Section_Summary", resourceCulture) ?? "Summary"; }
-        }
-
         public static string Statistics_UnknownCategory
         {
             get { return ResourceManager.GetString("Statistics_UnknownCategory", resourceCulture) ?? "Unknown"; }
@@ -3511,9 +3792,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("AdvancedSearch_EditTitle", resourceCulture) ?? "Edit Search"; }
         }
 
-        public static string AdvancedSearch_MatchCountFormat
+        public static string AdvancedSearch_MatchCountFormat_One
         {
-            get { return ResourceManager.GetString("AdvancedSearch_MatchCountFormat", resourceCulture) ?? "{0} matching books"; }
+            get { return ResourceManager.GetString("AdvancedSearch_MatchCountFormat_One", resourceCulture) ?? "{0} matching book"; }
+        }
+
+        public static string AdvancedSearch_MatchCountFormat_Other
+        {
+            get { return ResourceManager.GetString("AdvancedSearch_MatchCountFormat_Other", resourceCulture) ?? "{0} matching books"; }
         }
 
         public static string AdvancedSearch_MatchLabel
@@ -3586,9 +3872,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("BatchQueue_Resume", resourceCulture) ?? "Resume"; }
         }
 
-        public static string BulkEdit_ConfirmSummary
+        public static string BulkEdit_ConfirmSummary_One
         {
-            get { return ResourceManager.GetString("BulkEdit_ConfirmSummary", resourceCulture) ?? "Change {0} to \"{1}\" for {2} books."; }
+            get { return ResourceManager.GetString("BulkEdit_ConfirmSummary_One", resourceCulture) ?? "Change {0} to \"{1}\" for {2} book."; }
+        }
+
+        public static string BulkEdit_ConfirmSummary_Other
+        {
+            get { return ResourceManager.GetString("BulkEdit_ConfirmSummary_Other", resourceCulture) ?? "Change {0} to \"{1}\" for {2} books."; }
         }
 
         public static string BulkEdit_FieldLabel
@@ -3596,9 +3887,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("BulkEdit_FieldLabel", resourceCulture) ?? "Field to change:"; }
         }
 
-        public static string BulkEdit_Header
+        public static string BulkEdit_Header_One
         {
-            get { return ResourceManager.GetString("BulkEdit_Header", resourceCulture) ?? "Bulk edit {0} books"; }
+            get { return ResourceManager.GetString("BulkEdit_Header_One", resourceCulture) ?? "Bulk edit {0} book"; }
+        }
+
+        public static string BulkEdit_Header_Other
+        {
+            get { return ResourceManager.GetString("BulkEdit_Header_Other", resourceCulture) ?? "Bulk edit {0} books"; }
         }
 
         public static string BulkEdit_ValueLabel
@@ -3734,6 +4030,11 @@ namespace BookDB.Desktop.Localization
         public static string Person_Merge_Heading
         {
             get { return ResourceManager.GetString("Person_Merge_Heading", resourceCulture) ?? "Merge persons"; }
+        }
+
+        public static string Person_Merge_DetailsLost
+        {
+            get { return ResourceManager.GetString("Person_Merge_DetailsLost", resourceCulture) ?? "These details of {0} differ and will be deleted:"; }
         }
 
         public static string Person_Section_Bio
@@ -4111,6 +4412,11 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Common_OK", resourceCulture) ?? "OK"; }
         }
 
+        public static string Common_ListSeparator
+        {
+            get { return ResourceManager.GetString("Common_ListSeparator", resourceCulture) ?? "; "; }
+        }
+
         public static string Export_Header
         {
             get { return ResourceManager.GetString("Export_Header", resourceCulture) ?? "Exporting books…"; }
@@ -4251,9 +4557,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Export_Status_Querying", resourceCulture) ?? "Querying books…"; }
         }
 
-        public static string Export_Status_WritingBooks
+        public static string Export_Status_WritingBooks_One
         {
-            get { return ResourceManager.GetString("Export_Status_WritingBooks", resourceCulture) ?? "Writing {0:N0} books…"; }
+            get { return ResourceManager.GetString("Export_Status_WritingBooks_One", resourceCulture) ?? "Writing {0:N0} book…"; }
+        }
+
+        public static string Export_Status_WritingBooks_Other
+        {
+            get { return ResourceManager.GetString("Export_Status_WritingBooks_Other", resourceCulture) ?? "Writing {0:N0} books…"; }
         }
 
         public static string Export_Status_WritingRow
@@ -4361,14 +4672,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("DuplicateIsbn_UpdateExisting", resourceCulture) ?? "Update existing"; }
         }
 
-        public static string DuplicateIsbn_AddAsNew
+        public static string DuplicateIsbn_AddCopy
         {
-            get { return ResourceManager.GetString("DuplicateIsbn_AddAsNew", resourceCulture) ?? "Add as new"; }
+            get { return ResourceManager.GetString("DuplicateIsbn_AddCopy", resourceCulture) ?? "Add a copy"; }
         }
 
         public static string DuplicateIsbn_Body
         {
-            get { return ResourceManager.GetString("DuplicateIsbn_Body", resourceCulture) ?? "A book with ISBN {0} already exists ({1}). Update existing book or add as new?"; }
+            get { return ResourceManager.GetString("DuplicateIsbn_Body", resourceCulture) ?? "A book with ISBN {0} already exists ({1}). Update existing book or add a copy?"; }
         }
 
         public static string Delete_Dialog_Title
@@ -4386,19 +4697,34 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Recatalog_NoIsbn_LookUp", resourceCulture) ?? "Look Up"; }
         }
 
-        public static string StatusBar_BookCount_All
+        public static string StatusBar_BookCount_All_One
         {
-            get { return ResourceManager.GetString("StatusBar_BookCount_All", resourceCulture) ?? "{0:N0} books"; }
+            get { return ResourceManager.GetString("StatusBar_BookCount_All_One", resourceCulture) ?? "{0:N0} book"; }
         }
 
-        public static string StatusBar_BookCount_Filtered
+        public static string StatusBar_BookCount_All_Other
         {
-            get { return ResourceManager.GetString("StatusBar_BookCount_Filtered", resourceCulture) ?? "{0:N0} books (of {1:N0})"; }
+            get { return ResourceManager.GetString("StatusBar_BookCount_All_Other", resourceCulture) ?? "{0:N0} books"; }
         }
 
-        public static string RecatalogAll_Confirm
+        public static string StatusBar_BookCount_Filtered_One
         {
-            get { return ResourceManager.GetString("RecatalogAll_Confirm", resourceCulture) ?? "Re-catalog all {0} books? This may take a while."; }
+            get { return ResourceManager.GetString("StatusBar_BookCount_Filtered_One", resourceCulture) ?? "{0:N0} book (of {1:N0})"; }
+        }
+
+        public static string StatusBar_BookCount_Filtered_Other
+        {
+            get { return ResourceManager.GetString("StatusBar_BookCount_Filtered_Other", resourceCulture) ?? "{0:N0} books (of {1:N0})"; }
+        }
+
+        public static string RecatalogAll_Confirm_One
+        {
+            get { return ResourceManager.GetString("RecatalogAll_Confirm_One", resourceCulture) ?? "Re-catalog {0} book? This may take a while."; }
+        }
+
+        public static string RecatalogAll_Confirm_Other
+        {
+            get { return ResourceManager.GetString("RecatalogAll_Confirm_Other", resourceCulture) ?? "Re-catalog all {0} books? This may take a while."; }
         }
 
         public static string RecatalogAll_ConfirmTitle
@@ -4616,6 +4942,31 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("LoanHistory_EmptyState", resourceCulture) ?? "No loan history for this book."; }
         }
 
+        public static string Tab_Contents
+        {
+            get { return ResourceManager.GetString("Tab_Contents", resourceCulture) ?? "Contents"; }
+        }
+
+        public static string Contents_EmptyState
+        {
+            get { return ResourceManager.GetString("Contents_EmptyState", resourceCulture) ?? "This book has no volumes or chapters."; }
+        }
+
+        public static string Contents_Volume
+        {
+            get { return ResourceManager.GetString("Contents_Volume", resourceCulture) ?? "Volume {0}"; }
+        }
+
+        public static string Contents_VolumeWithTitle
+        {
+            get { return ResourceManager.GetString("Contents_VolumeWithTitle", resourceCulture) ?? "Volume {0}: {1}"; }
+        }
+
+        public static string Contents_PersonWithRole
+        {
+            get { return ResourceManager.GetString("Contents_PersonWithRole", resourceCulture) ?? "{0} ({1})"; }
+        }
+
         public static string LoanHistory_Column_Borrower
         {
             get { return ResourceManager.GetString("LoanHistory_Column_Borrower", resourceCulture) ?? "Borrower"; }
@@ -4698,7 +5049,7 @@ namespace BookDB.Desktop.Localization
 
         public static string Menu_View_LoanedToColumn
         {
-            get { return ResourceManager.GetString("Menu_View_LoanedToColumn", resourceCulture) ?? "Loaned To Column"; }
+            get { return ResourceManager.GetString("Menu_View_LoanedToColumn", resourceCulture) ?? "Show _Loaned To Column"; }
         }
 
         public static string Settings_Tab_ApplicationAccess
@@ -4709,6 +5060,10 @@ namespace BookDB.Desktop.Localization
         public static string Settings_AppAccess_Intro
         {
             get { return ResourceManager.GetString("Settings_AppAccess_Intro", resourceCulture) ?? "Add BookDB to your system so you can launch it without locating the program file."; }
+        }
+
+        public static string Settings_AppAccess_StoreInstall {
+            get { return ResourceManager.GetString("Settings_AppAccess_StoreInstall", resourceCulture) ?? "BookDB was installed from the Microsoft Store, which added it to the Start menu and the desktop. There is nothing to add here."; }
         }
 
         public static string Settings_AppAccess_StartMenuButton
@@ -4874,6 +5229,81 @@ namespace BookDB.Desktop.Localization
         public static string Maintenance_TablesOptimized
         {
             get { return ResourceManager.GetString("Maintenance_TablesOptimized", resourceCulture) ?? "Tables optimized: {0}"; }
+        }
+
+        public static string Maintenance_Status_Interrupted
+        {
+            get { return ResourceManager.GetString("Maintenance_Status_Interrupted", resourceCulture) ?? "The check was interrupted. No problems were found in the tables it reached."; }
+        }
+
+        public static string Maintenance_CheckStoppedAtTable
+        {
+            get { return ResourceManager.GetString("Maintenance_CheckStoppedAtTable", resourceCulture) ?? "Stopped at table {0}: it took longer than allowed and was cut off, so it was not checked."; }
+        }
+
+        public static string Maintenance_RepairInterrupted
+        {
+            get { return ResourceManager.GetString("Maintenance_RepairInterrupted", resourceCulture) ?? "Repair was interrupted."; }
+        }
+
+        public static string Maintenance_RepairStoppedAtTable
+        {
+            get { return ResourceManager.GetString("Maintenance_RepairStoppedAtTable", resourceCulture) ?? "Stopped at table {0}: it took longer than allowed and was cut off. The table is intact."; }
+        }
+
+        public static string Maintenance_TablesNotReached
+        {
+            get { return ResourceManager.GetString("Maintenance_TablesNotReached", resourceCulture) ?? "Not reached: {0}"; }
+        }
+
+        public static string Maintenance_NormalizeText
+        {
+            get { return ResourceManager.GetString("Maintenance_NormalizeText", resourceCulture) ?? "Normalize text"; }
+        }
+
+        public static string Maintenance_NormalizeTextTip
+        {
+            get { return ResourceManager.GetString("Maintenance_NormalizeTextTip", resourceCulture) ?? "Stores accented letters in one form throughout the library, so sorting and search treat them alike. A safety backup is created first."; }
+        }
+
+        public static string Maintenance_Step_NormalizingText
+        {
+            get { return ResourceManager.GetString("Maintenance_Step_NormalizingText", resourceCulture) ?? "Normalizing text…"; }
+        }
+
+        public static string Maintenance_NormalizeDone
+        {
+            get { return ResourceManager.GetString("Maintenance_NormalizeDone", resourceCulture) ?? "Text normalized."; }
+        }
+
+        public static string Maintenance_NormalizeNothing
+        {
+            get { return ResourceManager.GetString("Maintenance_NormalizeNothing", resourceCulture) ?? "No text needed normalizing."; }
+        }
+
+        public static string Maintenance_CheckFailed
+        {
+            get { return ResourceManager.GetString("Maintenance_CheckFailed", resourceCulture) ?? "The check could not be completed."; }
+        }
+
+        public static string Maintenance_NormalizeFailed
+        {
+            get { return ResourceManager.GetString("Maintenance_NormalizeFailed", resourceCulture) ?? "Text normalization failed. Nothing was changed."; }
+        }
+
+        public static string Maintenance_NormalizedRows
+        {
+            get { return ResourceManager.GetString("Maintenance_NormalizedRows", resourceCulture) ?? "Rows normalized, by table and column:"; }
+        }
+
+        public static string Maintenance_NormalizeMerged
+        {
+            get { return ResourceManager.GetString("Maintenance_NormalizeMerged", resourceCulture) ?? "{0} \"{1}\": merged into the entry with the same name."; }
+        }
+
+        public static string Maintenance_NormalizeLeftAsIs
+        {
+            get { return ResourceManager.GetString("Maintenance_NormalizeLeftAsIs", resourceCulture) ?? "{0} \"{1}\": left as it is, because another entry has the same name. Rename or remove one of them."; }
         }
 
         public static string Settings_Tab_Database
@@ -5051,24 +5481,44 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("ConnectDialog_ConnectAnyway_Waiting", resourceCulture) ?? "Connect anyway ({0})"; }
         }
 
-        public static string ConnectDialog_Age_Seconds
+        public static string ConnectDialog_Age_Seconds_One
         {
-            get { return ResourceManager.GetString("ConnectDialog_Age_Seconds", resourceCulture) ?? "{0} seconds ago"; }
+            get { return ResourceManager.GetString("ConnectDialog_Age_Seconds_One", resourceCulture) ?? "{0} second ago"; }
         }
 
-        public static string ConnectDialog_Age_Minutes
+        public static string ConnectDialog_Age_Seconds_Other
         {
-            get { return ResourceManager.GetString("ConnectDialog_Age_Minutes", resourceCulture) ?? "{0} minutes ago"; }
+            get { return ResourceManager.GetString("ConnectDialog_Age_Seconds_Other", resourceCulture) ?? "{0} seconds ago"; }
         }
 
-        public static string ConnectDialog_Age_Hours
+        public static string ConnectDialog_Age_Minutes_One
         {
-            get { return ResourceManager.GetString("ConnectDialog_Age_Hours", resourceCulture) ?? "{0} hours ago"; }
+            get { return ResourceManager.GetString("ConnectDialog_Age_Minutes_One", resourceCulture) ?? "{0} minute ago"; }
         }
 
-        public static string ConnectDialog_Age_Days
+        public static string ConnectDialog_Age_Minutes_Other
         {
-            get { return ResourceManager.GetString("ConnectDialog_Age_Days", resourceCulture) ?? "{0} days ago"; }
+            get { return ResourceManager.GetString("ConnectDialog_Age_Minutes_Other", resourceCulture) ?? "{0} minutes ago"; }
+        }
+
+        public static string ConnectDialog_Age_Hours_One
+        {
+            get { return ResourceManager.GetString("ConnectDialog_Age_Hours_One", resourceCulture) ?? "{0} hour ago"; }
+        }
+
+        public static string ConnectDialog_Age_Hours_Other
+        {
+            get { return ResourceManager.GetString("ConnectDialog_Age_Hours_Other", resourceCulture) ?? "{0} hours ago"; }
+        }
+
+        public static string ConnectDialog_Age_Days_One
+        {
+            get { return ResourceManager.GetString("ConnectDialog_Age_Days_One", resourceCulture) ?? "{0} day ago"; }
+        }
+
+        public static string ConnectDialog_Age_Days_Other
+        {
+            get { return ResourceManager.GetString("ConnectDialog_Age_Days_Other", resourceCulture) ?? "{0} days ago"; }
         }
 
         public static string Settings_RestartConfirm_Title
@@ -5096,9 +5546,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Settings_Database_Testing", resourceCulture) ?? "Testing…"; }
         }
 
-        public static string Settings_Database_TestSuccess
+        public static string Settings_Database_TestSuccess_One
         {
-            get { return ResourceManager.GetString("Settings_Database_TestSuccess", resourceCulture) ?? "Connected — PostgreSQL {0}, {1} books."; }
+            get { return ResourceManager.GetString("Settings_Database_TestSuccess_One", resourceCulture) ?? "Connected — PostgreSQL {0}, {1} book."; }
+        }
+
+        public static string Settings_Database_TestSuccess_Other
+        {
+            get { return ResourceManager.GetString("Settings_Database_TestSuccess_Other", resourceCulture) ?? "Connected — PostgreSQL {0}, {1} books."; }
         }
 
         public static string Settings_Database_TestSuccessUninitialized
@@ -5106,9 +5561,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Settings_Database_TestSuccessUninitialized", resourceCulture) ?? "Connected — PostgreSQL {0}. No BookDB data found in this database yet."; }
         }
 
-        public static string Settings_Database_TestSuccess_MySql
+        public static string Settings_Database_TestSuccess_MySql_One
         {
-            get { return ResourceManager.GetString("Settings_Database_TestSuccess_MySql", resourceCulture) ?? "Connected — {0}, {1} books."; }
+            get { return ResourceManager.GetString("Settings_Database_TestSuccess_MySql_One", resourceCulture) ?? "Connected — {0}, {1} book."; }
+        }
+
+        public static string Settings_Database_TestSuccess_MySql_Other
+        {
+            get { return ResourceManager.GetString("Settings_Database_TestSuccess_MySql_Other", resourceCulture) ?? "Connected — {0}, {1} books."; }
         }
 
         public static string Settings_Database_TestSuccessUninitialized_MySql
@@ -5301,9 +5761,14 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("MoveLibrary_Target_Empty", resourceCulture) ?? "Target is empty — ready to receive the library."; }
         }
 
-        public static string MoveLibrary_Target_HasData
+        public static string MoveLibrary_Target_HasData_One
         {
-            get { return ResourceManager.GetString("MoveLibrary_Target_HasData", resourceCulture) ?? "⚠ Target already contains {0} books — Move will REPLACE all data."; }
+            get { return ResourceManager.GetString("MoveLibrary_Target_HasData_One", resourceCulture) ?? "⚠ Target already contains {0} book — Move will REPLACE all data."; }
+        }
+
+        public static string MoveLibrary_Target_HasData_Other
+        {
+            get { return ResourceManager.GetString("MoveLibrary_Target_HasData_Other", resourceCulture) ?? "⚠ Target already contains {0} books — Move will REPLACE all data."; }
         }
 
         public static string MoveLibrary_Acknowledge
@@ -5540,28 +6005,32 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Settings_Companion_FirewallHint", resourceCulture) ?? "Windows will ask to allow BookDB through the firewall — allow it on Private networks so your device can connect."; }
         }
 
+        public static string Settings_Companion_FirewallHintStore {
+            get { return ResourceManager.GetString("Settings_Companion_FirewallHintStore", resourceCulture) ?? "The Microsoft Store package fixes this port at {0} and lets BookDB through Windows Firewall on it, TCP and UDP."; }
+        }
+
         public static string Settings_Companion_FirewallHintMac {
             get { return ResourceManager.GetString("Settings_Companion_FirewallHintMac", resourceCulture) ?? "If macOS asks whether to allow incoming connections for BookDB, allow it, or your device will not be able to connect. Its firewall is off by default, so you may not be asked at all — you can check under System Settings › Network › Firewall."; }
         }
 
         public static string Settings_Companion_FirewallHintOpen {
-            get { return ResourceManager.GetString("Settings_Companion_FirewallHintOpen", resourceCulture) ?? "{0} is running, and ports {1} (TCP) and {2} (UDP) are already open. Nothing to do."; }
+            get { return ResourceManager.GetString("Settings_Companion_FirewallHintOpen", resourceCulture) ?? "{0} is running, and port {1} is already open for TCP and UDP. Nothing to do."; }
         }
 
         public static string Settings_Companion_FirewallHintUfwUnknown {
-            get { return ResourceManager.GetString("Settings_Companion_FirewallHintUfwUnknown", resourceCulture) ?? "ufw is running and will not ask you. If a device cannot connect, open both ports for your local network:\nsudo ufw allow {0}/tcp\nsudo ufw allow {1}/udp\nUDP {1} is how a device finds this computer again when its address changes."; }
+            get { return ResourceManager.GetString("Settings_Companion_FirewallHintUfwUnknown", resourceCulture) ?? "ufw is running and will not ask you. If a device cannot connect, open port {0} for your local network:\nsudo ufw allow from {1} to any port {0} proto tcp\nsudo ufw allow from {1} to any port {0} proto udp\nUDP is how a device finds this computer again when its address changes."; }
         }
 
         public static string Settings_Companion_FirewallHintFirewalldUnknown {
-            get { return ResourceManager.GetString("Settings_Companion_FirewallHintFirewalldUnknown", resourceCulture) ?? "firewalld is running and will not ask you. If a device cannot connect, open both ports for your local network:\nsudo firewall-cmd --permanent --add-port={0}/tcp --add-port={1}/udp\nsudo firewall-cmd --reload\nUDP {1} is how a device finds this computer again when its address changes."; }
+            get { return ResourceManager.GetString("Settings_Companion_FirewallHintFirewalldUnknown", resourceCulture) ?? "firewalld is running and will not ask you. If a device cannot connect, open port {0} for your local network:\nsudo firewall-cmd --permanent --add-port={0}/tcp --add-port={0}/udp\nsudo firewall-cmd --reload\nUDP is how a device finds this computer again when its address changes."; }
         }
 
         public static string Settings_Companion_FirewallHintUfw {
-            get { return ResourceManager.GetString("Settings_Companion_FirewallHintUfw", resourceCulture) ?? "ufw is running and will not ask you — no device can connect until you open both ports yourself:\nsudo ufw allow {0}/tcp\nsudo ufw allow {1}/udp\nUDP {1} is how a device finds this computer again when its address changes."; }
+            get { return ResourceManager.GetString("Settings_Companion_FirewallHintUfw", resourceCulture) ?? "ufw is running and will not ask you — no device can connect until you open port {0} yourself:\nsudo ufw allow from {1} to any port {0} proto tcp\nsudo ufw allow from {1} to any port {0} proto udp\nUDP is how a device finds this computer again when its address changes."; }
         }
 
         public static string Settings_Companion_FirewallHintFirewalld {
-            get { return ResourceManager.GetString("Settings_Companion_FirewallHintFirewalld", resourceCulture) ?? "firewalld is running and will not ask you — no device can connect until you open both ports yourself:\nsudo firewall-cmd --permanent --add-port={0}/tcp --add-port={1}/udp\nsudo firewall-cmd --reload\nUDP {1} is how a device finds this computer again when its address changes."; }
+            get { return ResourceManager.GetString("Settings_Companion_FirewallHintFirewalld", resourceCulture) ?? "firewalld is running and will not ask you — no device can connect until you open port {0} yourself:\nsudo firewall-cmd --permanent --add-port={0}/tcp --add-port={0}/udp\nsudo firewall-cmd --reload\nUDP is how a device finds this computer again when its address changes."; }
         }
 
         public static string Settings_Companion_CaptureSection {
@@ -5580,12 +6049,38 @@ namespace BookDB.Desktop.Localization
             get { return ResourceManager.GetString("Maintenance_DevicesHeader", resourceCulture) ?? "Devices"; }
         }
 
+        public static string Maintenance_DiagnosticsHeader {
+            get { return ResourceManager.GetString("Maintenance_DiagnosticsHeader", resourceCulture) ?? "Diagnostics"; }
+        }
+
+        public static string Diagnostics_CompanionSwitch {
+            get { return ResourceManager.GetString("Diagnostics_CompanionSwitch", resourceCulture) ?? "Log the companion's discovery and connections"; }
+        }
+
+        public static string Diagnostics_CompanionDescription {
+            get { return ResourceManager.GetString("Diagnostics_CompanionDescription", resourceCulture) ?? "Writes to a log of its own, beside BookDB's, when a phone looks for this computer, the answer it is sent, the companion's ports, and each connection as it opens and closes. It never records books, photos, pairing codes, certificates or keys."; }
+        }
+
+        public static string Diagnostics_OpenLogFolder {
+            get { return ResourceManager.GetString("Diagnostics_OpenLogFolder", resourceCulture) ?? "Open log folder"; }
+        }
+
+        public static string Diagnostics_OpenLogFolderFailed {
+            get { return ResourceManager.GetString("Diagnostics_OpenLogFolderFailed", resourceCulture) ?? "The folder could not be opened. The logs are in {0}"; }
+        }
+
         public static string Devices_Intro {
             get { return ResourceManager.GetString("Devices_Intro", resourceCulture) ?? "Phones and tablets paired with this computer."; }
         }
 
-        public static string Devices_CountOfMax {
-            get { return ResourceManager.GetString("Devices_CountOfMax", resourceCulture) ?? "{0} of {1} devices in use"; }
+        public static string Devices_CountOfMax_One
+        {
+            get { return ResourceManager.GetString("Devices_CountOfMax_One", resourceCulture) ?? "{0} of {1} devices in use"; }
+        }
+
+        public static string Devices_CountOfMax_Other
+        {
+            get { return ResourceManager.GetString("Devices_CountOfMax_Other", resourceCulture) ?? "{0} of {1} devices in use"; }
         }
 
         public static string Devices_AtLimit {
@@ -5670,6 +6165,323 @@ namespace BookDB.Desktop.Localization
 
         public static string Pairing_NotRunning {
             get { return ResourceManager.GetString("Pairing_NotRunning", resourceCulture) ?? "The companion is not running, so there is no pairing code to show."; }
+        }
+
+        public static string Import_StepTitle_Matched {
+            get { return ResourceManager.GetString("Import_StepTitle_Matched", resourceCulture) ?? "Books Already in Your Library"; }
+        }
+
+        public static string Import_Matched_Heading {
+            get { return ResourceManager.GetString("Import_Matched_Heading", resourceCulture) ?? "Books already in your library: {0}"; }
+        }
+
+        public static string Import_Matched_Choice {
+            get { return ResourceManager.GetString("Import_Matched_Choice", resourceCulture) ?? "For these books:"; }
+        }
+
+        public static string ImportPolicy_AddNewOnly {
+            get { return ResourceManager.GetString("ImportPolicy_AddNewOnly", resourceCulture) ?? "Add new books only"; }
+        }
+
+        public static string ImportPolicy_FillMissing {
+            get { return ResourceManager.GetString("ImportPolicy_FillMissing", resourceCulture) ?? "Fill in what is missing"; }
+        }
+
+        public static string ImportPolicy_Overwrite {
+            get { return ResourceManager.GetString("ImportPolicy_Overwrite", resourceCulture) ?? "Overwrite with the backup's values"; }
+        }
+
+        public static string Import_Matched_WillBeFilled {
+            get { return ResourceManager.GetString("Import_Matched_WillBeFilled", resourceCulture) ?? "Will be filled:"; }
+        }
+
+        public static string Import_Matched_NothingToFill {
+            get { return ResourceManager.GetString("Import_Matched_NothingToFill", resourceCulture) ?? "Nothing is missing from these books."; }
+        }
+
+        public static string Import_Matched_AddNewOnlyNote {
+            get { return ResourceManager.GetString("Import_Matched_AddNewOnlyNote", resourceCulture) ?? "These books are left as they are. Their loans still come across."; }
+        }
+
+        public static string Import_Matched_OverwriteNote {
+            get { return ResourceManager.GetString("Import_Matched_OverwriteNote", resourceCulture) ?? "In these books, every value the backup holds replaces the library's."; }
+        }
+
+        public static string Import_Matched_Column_Book {
+            get { return ResourceManager.GetString("Import_Matched_Column_Book", resourceCulture) ?? "Book"; }
+        }
+
+        public static string Import_Matched_Column_Field {
+            get { return ResourceManager.GetString("Import_Matched_Column_Field", resourceCulture) ?? "Field"; }
+        }
+
+        public static string Import_Matched_Column_Value {
+            get { return ResourceManager.GetString("Import_Matched_Column_Value", resourceCulture) ?? "From the backup"; }
+        }
+
+        public static string Import_Step5_Filled {
+            get { return ResourceManager.GetString("Import_Step5_Filled", resourceCulture) ?? "Filled in from the backup ({0})"; }
+        }
+
+        public static string ImportFill_Field_Count {
+            get { return ResourceManager.GetString("ImportFill_Field_Count", resourceCulture) ?? "{0}, count"; }
+        }
+
+        public static string ImportFill_Field_AmazonAsin {
+            get { return ResourceManager.GetString("ImportFill_Field_AmazonAsin", resourceCulture) ?? "ASIN"; }
+        }
+
+        public static string ImportFill_Field_DateLastRead {
+            get { return ResourceManager.GetString("ImportFill_Field_DateLastRead", resourceCulture) ?? "Last Read"; }
+        }
+
+        public static string ImportFill_Field_Volumes {
+            get { return ResourceManager.GetString("ImportFill_Field_Volumes", resourceCulture) ?? "Volumes and Chapters"; }
+        }
+
+        public static string ImportFill_Field_Loans {
+            get { return ResourceManager.GetString("ImportFill_Field_Loans", resourceCulture) ?? "Loans"; }
+        }
+
+        public static string ImportFill_Value_Contents {
+            get { return ResourceManager.GetString("ImportFill_Value_Contents", resourceCulture) ?? "Volumes: {0}, chapters: {1}"; }
+        }
+
+        public static string ImportFill_Value_Images_One {
+            get { return ResourceManager.GetString("ImportFill_Value_Images_One", resourceCulture) ?? "{0} image"; }
+        }
+
+        public static string ImportFill_Value_Images_Other {
+            get { return ResourceManager.GetString("ImportFill_Value_Images_Other", resourceCulture) ?? "{0} images"; }
+        }
+
+        public static string ImportFill_Value_Loan {
+            get { return ResourceManager.GetString("ImportFill_Value_Loan", resourceCulture) ?? "to {0}, {1}"; }
+        }
+
+        public static string ImportFill_Value_LoanUndated {
+            get { return ResourceManager.GetString("ImportFill_Value_LoanUndated", resourceCulture) ?? "to {0}"; }
+        }
+
+        public static string ImportFill_Value_Yes {
+            get { return ResourceManager.GetString("ImportFill_Value_Yes", resourceCulture) ?? "Yes"; }
+        }
+
+        public static string Automation_RemoveContributor {
+            get { return ResourceManager.GetString("Automation_RemoveContributor", resourceCulture) ?? "Remove contributor"; }
+        }
+
+        public static string Automation_LoadingMoreBooks {
+            get { return ResourceManager.GetString("Automation_LoadingMoreBooks", resourceCulture) ?? "Loading more books"; }
+        }
+
+        public static string Automation_OpenCollectionFilter {
+            get { return ResourceManager.GetString("Automation_OpenCollectionFilter", resourceCulture) ?? "Open collection filter"; }
+        }
+
+        public static string Automation_LookupQueueProgress {
+            get { return ResourceManager.GetString("Automation_LookupQueueProgress", resourceCulture) ?? "Lookup queue progress"; }
+        }
+
+        public static string Automation_StartMergeReview {
+            get { return ResourceManager.GetString("Automation_StartMergeReview", resourceCulture) ?? "Start merge review for pending items"; }
+        }
+
+        public static string Automation_IsbnInput {
+            get { return ResourceManager.GetString("Automation_IsbnInput", resourceCulture) ?? "ISBN input - one per line"; }
+        }
+
+        public static string Automation_ToggleDetailPanel {
+            get { return ResourceManager.GetString("Automation_ToggleDetailPanel", resourceCulture) ?? "Toggle detail panel"; }
+        }
+
+        public static string Automation_StartupProgress {
+            get { return ResourceManager.GetString("Automation_StartupProgress", resourceCulture) ?? "Startup progress"; }
+        }
+
+        public static string Settings_General_DefaultCurrency
+        {
+            get { return ResourceManager.GetString("Settings_General_DefaultCurrency", resourceCulture) ?? "Default Currency"; }
+        }
+
+        public static string Import_Step3_CurrenciesHeading
+        {
+            get { return ResourceManager.GetString("Import_Step3_CurrenciesHeading", resourceCulture) ?? "Currencies"; }
+        }
+
+        public static string Import_Step3_CurrenciesHelp
+        {
+            get { return ResourceManager.GetString("Import_Step3_CurrenciesHelp", resourceCulture) ?? "Readerware stores a currency symbol with each book, not the currency itself. Choose the currency each symbol stands for. The amounts are not changed."; }
+        }
+
+        public static string Import_Step3_CurrencyNoSymbol
+        {
+            get { return ResourceManager.GetString("Import_Step3_CurrencyNoSymbol", resourceCulture) ?? "(no symbol)"; }
+        }
+
+        public static string Import_Step3_CurrencyBooks_One
+        {
+            get { return ResourceManager.GetString("Import_Step3_CurrencyBooks_One", resourceCulture) ?? "{0} book"; }
+        }
+
+        public static string Import_Step3_CurrencyBooks_Other
+        {
+            get { return ResourceManager.GetString("Import_Step3_CurrencyBooks_Other", resourceCulture) ?? "{0} books"; }
+        }
+
+        public static string Import_Step3_CurrenciesUnanswered
+        {
+            get { return ResourceManager.GetString("Import_Step3_CurrenciesUnanswered", resourceCulture) ?? "Choose a currency for every symbol before importing."; }
+        }
+
+        public static string CurrencyBox_For
+        {
+            get { return ResourceManager.GetString("CurrencyBox_For", resourceCulture) ?? "Currency for {0}"; }
+        }
+
+        public static string NumberBox_NotANumber
+        {
+            get { return ResourceManager.GetString("NumberBox_NotANumber", resourceCulture) ?? "Not a number"; }
+        }
+
+        public static string CurrencyBox_NotACode
+        {
+            get { return ResourceManager.GetString("CurrencyBox_NotACode", resourceCulture) ?? "Not an ISO 4217 currency code"; }
+        }
+
+        public static string CurrencyBox_StoredNotACode
+        {
+            get { return ResourceManager.GetString("CurrencyBox_StoredNotACode", resourceCulture) ?? "Kept as stored: not an ISO 4217 currency code"; }
+        }
+
+        public static string Maintenance_CurrenciesHeader
+        {
+            get { return ResourceManager.GetString("Maintenance_CurrenciesHeader", resourceCulture) ?? "Currencies"; }
+        }
+
+        public static string Currencies_Intro
+        {
+            get { return ResourceManager.GetString("Currencies_Intro", resourceCulture) ?? "Every currency your books' prices carry, with how many books carry it. Changing one relabels it on every book: the amounts are not converted. A value marked as not a currency code was written by an earlier import; change it to the code it stands for."; }
+        }
+
+        public static string Currencies_Column_Currency
+        {
+            get { return ResourceManager.GetString("Currencies_Column_Currency", resourceCulture) ?? "Currency"; }
+        }
+
+        public static string Currencies_Column_Books
+        {
+            get { return ResourceManager.GetString("Currencies_Column_Books", resourceCulture) ?? "Books"; }
+        }
+
+        public static string Currencies_Column_ChangeTo
+        {
+            get { return ResourceManager.GetString("Currencies_Column_ChangeTo", resourceCulture) ?? "Change to"; }
+        }
+
+        public static string Currencies_None
+        {
+            get { return ResourceManager.GetString("Currencies_None", resourceCulture) ?? "No price in the library has a currency."; }
+        }
+
+        public static string Currencies_Change
+        {
+            get { return ResourceManager.GetString("Currencies_Change", resourceCulture) ?? "Change"; }
+        }
+
+        public static string Currencies_ChangeConfirm_One
+        {
+            get { return ResourceManager.GetString("Currencies_ChangeConfirm_One", resourceCulture) ?? "Change {0} to {1} on {2} book?\n\nOnly the currency changes; the amount is not converted, so 100 {0} becomes 100 {1}. A safety backup is taken first."; }
+        }
+
+        public static string Currencies_ChangeConfirm_Other
+        {
+            get { return ResourceManager.GetString("Currencies_ChangeConfirm_Other", resourceCulture) ?? "Change {0} to {1} on {2} books?\n\nOnly the currency changes; the amounts are not converted, so 100 {0} becomes 100 {1}. A safety backup is taken first."; }
+        }
+
+        public static string Currencies_Changed_One
+        {
+            get { return ResourceManager.GetString("Currencies_Changed_One", resourceCulture) ?? "{0} changed to {1} on {2} book."; }
+        }
+
+        public static string Currencies_Changed_Other
+        {
+            get { return ResourceManager.GetString("Currencies_Changed_Other", resourceCulture) ?? "{0} changed to {1} on {2} books."; }
+        }
+
+        public static string Currencies_ChangeFailed
+        {
+            get { return ResourceManager.GetString("Currencies_ChangeFailed", resourceCulture) ?? "The change failed. Nothing was changed."; }
+        }
+
+        public static string Currencies_ReadFailed
+        {
+            get { return ResourceManager.GetString("Currencies_ReadFailed", resourceCulture) ?? "The library's currencies could not be read."; }
+        }
+
+        public static string Currencies_ZeroPricesHeading
+        {
+            get { return ResourceManager.GetString("Currencies_ZeroPricesHeading", resourceCulture) ?? "Zero prices"; }
+        }
+
+        public static string Currencies_ZeroPrices_None
+        {
+            get { return ResourceManager.GetString("Currencies_ZeroPrices_None", resourceCulture) ?? "No book has a zero price, item value or sales rank."; }
+        }
+
+        public static string Currencies_ZeroPrices_One
+        {
+            get { return ResourceManager.GetString("Currencies_ZeroPrices_One", resourceCulture) ?? "{0} book has a zero price, item value or sales rank. Readerware wrote a zero where nothing was entered, and an earlier import kept it."; }
+        }
+
+        public static string Currencies_ZeroPrices_Other
+        {
+            get { return ResourceManager.GetString("Currencies_ZeroPrices_Other", resourceCulture) ?? "{0} books have a zero price, item value or sales rank. Readerware wrote a zero where nothing was entered, and an earlier import kept it."; }
+        }
+
+        public static string Currencies_ClearZeroPrices
+        {
+            get { return ResourceManager.GetString("Currencies_ClearZeroPrices", resourceCulture) ?? "Clear zero prices"; }
+        }
+
+        public static string Currencies_ClearConfirm_One
+        {
+            get { return ResourceManager.GetString("Currencies_ClearConfirm_One", resourceCulture) ?? "Clear the zero prices of {0} book?\n\nA zero purchase or list price, Amazon price or sales rank, a zero sale price without a sale date and a zero item value without a valuation date become empty, a price with its currency. A zero entered on purpose is cleared too. A safety backup is taken first."; }
+        }
+
+        public static string Currencies_ClearConfirm_Other
+        {
+            get { return ResourceManager.GetString("Currencies_ClearConfirm_Other", resourceCulture) ?? "Clear the zero prices of {0} books?\n\nA zero purchase or list price, Amazon price or sales rank, a zero sale price without a sale date and a zero item value without a valuation date become empty, a price with its currency. A zero entered on purpose is cleared too. A safety backup is taken first."; }
+        }
+
+        public static string Currencies_Cleared_One
+        {
+            get { return ResourceManager.GetString("Currencies_Cleared_One", resourceCulture) ?? "Zero prices cleared on {0} book."; }
+        }
+
+        public static string Currencies_Cleared_Other
+        {
+            get { return ResourceManager.GetString("Currencies_Cleared_Other", resourceCulture) ?? "Zero prices cleared on {0} books."; }
+        }
+
+        public static string BookEdit_SaveRefused_NoTitle
+        {
+            get { return ResourceManager.GetString("BookEdit_SaveRefused_NoTitle", resourceCulture) ?? "The book wasn't saved, because it has no title. Your changes are still here. Give it a title, then save again."; }
+        }
+
+        public static string BookEdit_SaveRefused_Values
+        {
+            get { return ResourceManager.GetString("BookEdit_SaveRefused_Values", resourceCulture) ?? "The book wasn't saved, because these fields hold something that can't be stored: {0}. Your changes are still here. Correct the fields, then save again."; }
+        }
+
+        public static string BookEdit_SaveRefused_ChangedElsewhere
+        {
+            get { return ResourceManager.GetString("BookEdit_SaveRefused_ChangedElsewhere", resourceCulture) ?? "The book wasn't saved, because it was changed elsewhere after you began editing it. Your changes are still here. Discard them to see the book as it is now, or save again to replace it with what this form shows."; }
+        }
+
+        public static string DateBox_NotADate
+        {
+            get { return ResourceManager.GetString("DateBox_NotADate", resourceCulture) ?? "Not a date. Write it year first, such as 2024-05-31"; }
         }
 
     }

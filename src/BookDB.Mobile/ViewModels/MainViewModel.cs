@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Threading;
+using BookDB.Mobile.Connection;
+using BookDB.Mobile.Identity;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 

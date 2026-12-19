@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Contracts;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
 using BookDB.Mobile.Staging;
+using BookDB.Mobile.Upload;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -73,7 +72,7 @@ public sealed partial class UploadViewModel : PageViewModel, IDisposable
             Rows.Add(row);
         }
 
-        Summary = string.Format(CultureInfo.CurrentCulture, Resources.Upload_Running, Rows.Count);
+        Summary = CountedText.Format(Rows.Count, Resources.Upload_Running_One, Resources.Upload_Running_Other);
         IsRunning = true;
         CanRetry = false;
 

@@ -7,7 +7,6 @@ using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Logging;
 using Avalonia.Threading;
-using BookDB.Mobile;
 using Xunit;
 
 namespace BookDB.Mobile.UITests;

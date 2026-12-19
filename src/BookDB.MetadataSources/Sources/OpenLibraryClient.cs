@@ -7,7 +7,6 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Isbn;
-using BookDB.Models;
 using BookDB.Models.Metadata;
 
 namespace BookDB.MetadataSources.Sources;
@@ -68,7 +67,7 @@ public class OpenLibraryClient : IMetadataSource
         };
     }
 
-    private class OpenLibraryBook
+    private sealed class OpenLibraryBook
     {
         [JsonPropertyName("title")]
         public string? Title { get; set; }
@@ -95,25 +94,25 @@ public class OpenLibraryClient : IMetadataSource
         public OpenLibraryCover? Cover { get; set; }
     }
 
-    private class OpenLibraryAuthor
+    private sealed class OpenLibraryAuthor
     {
         [JsonPropertyName("name")]
         public string? Name { get; set; }
     }
 
-    private class OpenLibraryPublisher
+    private sealed class OpenLibraryPublisher
     {
         [JsonPropertyName("name")]
         public string? Name { get; set; }
     }
 
-    private class OpenLibraryLanguage
+    private sealed class OpenLibraryLanguage
     {
         [JsonPropertyName("key")]
         public string? Key { get; set; }
     }
 
-    private class OpenLibraryCover
+    private sealed class OpenLibraryCover
     {
         [JsonPropertyName("small")]
         public string? Small { get; set; }

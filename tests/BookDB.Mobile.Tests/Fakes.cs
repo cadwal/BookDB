@@ -1,12 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Linq;
 using BookDB.Contracts;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Connection;
+using BookDB.Mobile.Diagnostics;
+using BookDB.Mobile.Identity;
+using BookDB.Mobile.Pairing;
+using BookDB.Mobile.Platform;
+using BookDB.Mobile.Scanning;
 using BookDB.Mobile.Staging;
 using BookDB.Mobile.ViewModels;
+using BookDB.TestSupport;
 
 // The headless UI smokes need a phone in the same states these fakes describe — a computer that answers or
 // does not, a camera that refuses, a batch with something in it — so they share this set rather than keep a
@@ -66,6 +73,41 @@ internal sealed class FakeDeviceSettings : IDeviceSettings
     public int OpenCount { get; private set; }
 
     public void OpenAppSettings() => OpenCount++;
+}
+
+internal sealed class FakeFileSharer : IFileSharer
+{
+    public IReadOnlyList<string>? LastShared { get; private set; }
+
+    /// <summary>False stands for a device that cannot show the share sheet.</summary>
+    public bool Works { get; set; } = true;
+
+    public bool Share(IReadOnlyList<string> paths, string chooserTitle)
+    {
+        LastShared = paths;
+        return Works;
+    }
+}
+
+/// <summary>A package carrying the files named in <see cref="Files"/>; by default both, each a short text.</summary>
+internal sealed class FakePackagedFiles : IPackagedFiles
+{
+    public Dictionary<string, string> Files { get; } = new()
+    {
+        [IPackagedFiles.License] = "MIT License\n\nCopyright (c) BookDB",
+        [IPackagedFiles.ThirdPartyNotices] =
+            "BookDB third-party notices\n\n" + new string('=', 100) + "\nAvalonia 12.1.1\nLicence: MIT",
+    };
+
+    public string? ReadText(string name) => Files.GetValueOrDefault(name);
+}
+
+internal static class TestDiagnostics
+{
+    /// <summary>A switched-off log, for screens whose tests are not about it. Off, it creates nothing on disk,
+    /// so the folder it names is never made.</summary>
+    public static CompanionDiagnostics Off() =>
+        new(Path.Combine(TestTemp.Root, $"bookdb_phone_diag_{Guid.NewGuid():N}"), "test");
 }
 
 /// <summary>A page with nothing on it, for tests about where the shell goes rather than what it shows.</summary>
@@ -132,10 +174,26 @@ internal sealed class FakeDesktopLocator : IDesktopLocator
 
     public List<(string InstanceId, int Port)> Asked { get; } = [];
 
-    public Task<DiscoveryReply?> LocateAsync(string instanceId, int port, CancellationToken ct = default)
+    /// <summary>Holds the answer until the test lets it go: a network that takes its time to say nothing.</summary>
+    public Task? Gate { get; set; }
+
+    public async Task<DiscoveryReply?> LocateAsync(string instanceId, int port, CancellationToken ct = default)
     {
         Asked.Add((instanceId, port));
-        return Task.FromResult(Reply);
+        if (Gate is not null)
+        {
+            try
+            {
+                await Gate.WaitAsync(ct);
+            }
+            catch (OperationCanceledException)
+            {
+                // The real locator's answer to a cancelled wait: nothing heard.
+                return null;
+            }
+        }
+
+        return Reply;
     }
 }
 
@@ -165,11 +223,15 @@ internal sealed class FakeConnectionService : IConnectionService
     /// not being tested at all.</summary>
     public Task? ConnectGate { get; set; }
 
+    /// <summary>Connect attempts that ran to their end rather than being cancelled on the way.</summary>
+    public int FinishedConnects { get; private set; }
+
     public async Task<ICompanionConnection?> EnsureConnectedAsync(CancellationToken ct = default)
     {
         if (ConnectGate is not null)
             await ConnectGate.WaitAsync(ct);
 
+        FinishedConnects++;
         return Connection;
     }
 

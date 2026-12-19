@@ -72,6 +72,20 @@
         <TextBlock Grid.Column="1" Classes="value" Text="{Binding JpegQuality}"/>
       </Grid>
 
+      <TextBlock Classes="groupHeading" Text="{x:Static res:Resources.Settings_DiagnosticsHeading}"/>
+      <CheckBox IsChecked="{Binding Diagnostics.IsEnabled}">
+        <TextBlock Text="{x:Static res:Resources.Settings_Diagnostics}" TextWrapping="Wrap"/>
+      </CheckBox>
+      <TextBlock Text="{x:Static res:Resources.Settings_DiagnosticsCaption}"
+                 FontSize="12" Opacity="0.6" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding Diagnostics.Message}"
+                 IsVisible="{Binding Diagnostics.Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                 TextWrapping="Wrap"/>
+      <Button Command="{Binding ShareLogCommand}"
+              HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+              Padding="0,12"
+              Content="{x:Static res:Resources.Settings_ShareLog}"/>
+
       <TextBlock Classes="groupHeading" Text="{x:Static res:Resources.Settings_Group_ThisDevice}"/>
 
       <Grid ColumnDefinitions="Auto,*">
@@ -82,6 +96,10 @@
         <TextBlock Classes="label" Text="{x:Static res:Resources.Settings_AppVersion}"/>
         <TextBlock Grid.Column="1" Classes="value" Text="{Binding AppVersion}"/>
       </Grid>
+      <Button Command="{Binding OpenLicensesCommand}"
+              HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+              Padding="0,12"
+              Content="{x:Static res:Resources.Licenses_Title}"/>
 
       <Button Command="{Binding UnpairCommand}"
               IsVisible="{Binding !IsConfirmingUnpair}"

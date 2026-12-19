@@ -38,6 +38,8 @@ Descriptions de tous les champs dans BookDB. Les champs marqués comme *facultat
 | LCCN | Numéro de contrôle de la Bibliothèque du Congrès. *Facultatif.* |
 | Classification décimale de Dewey | Code de classification décimale de Dewey. *Facultatif.* |
 | Cote | La cote de bibliothèque pour la localisation en rayon. *Facultatif.* |
+| Code-barres | Le code-barres de votre exemplaire. *Facultatif.* |
+| Numéro personnel | Un numéro à vous pour cet exemplaire, comme un numéro d'inventaire ou d'entrée. *Facultatif.* |
 
 ## Série
 
@@ -52,6 +54,7 @@ Descriptions de tous les champs dans BookDB. Les champs marqués comme *facultat
 |-------|-------------|
 | Exemplaires | Le nombre d'exemplaires physiques que vous possédez. Par défaut : 1. |
 | État | L'état physique de votre exemplaire : Très bon, Bon, Acceptable, Médiocre, etc. *Facultatif.* |
+| État de la couverture | L'état de la couverture ou de la jaquette, qui peut différer de celui du livre. *Facultatif.* |
 | Emplacement | L'étagère, la pièce ou l'emplacement de stockage où se trouve cet exemplaire. *Facultatif.* |
 | Propriétaire | Le propriétaire de cet exemplaire (utile pour les collections partagées). *Facultatif.* |
 | Dédicacé | Indique si cet exemplaire est dédicacé. |
@@ -67,6 +70,7 @@ Descriptions de tous les champs dans BookDB. Les champs marqués comme *facultat
 | Note | Votre note personnelle. *Facultatif.* |
 | Favori | Indique si ce livre est marqué comme favori. |
 | Niveau de lecture | Le niveau de lecture visé (âge ou classe). *Facultatif.* |
+| Niveau Lexile | La mesure Lexile du livre, conservée telle qu'elle a été écrite (par exemple « 710L » ou « AD590L »). *Facultatif.* |
 
 ## Achat et valeur
 
@@ -80,6 +84,13 @@ Descriptions de tous les champs dans BookDB. Les champs marqués comme *facultat
 | Devise du prix conseillé | La devise du prix conseillé. *Facultatif.* |
 | Valeur de l'exemplaire | La valeur monétaire estimée de cet exemplaire (p. ex. pour les assurances). *Facultatif.* |
 | Date d'évaluation | La date à laquelle la valeur a été évaluée. *Facultatif.* |
+| Prix de vente | Le prix auquel vous avez vendu cet exemplaire, avec sa devise. *Facultatif.* |
+| Date de vente | La date à laquelle vous avez vendu cet exemplaire. *Facultatif.* |
+| Acheteur en attente | Si quelqu'un attend d'acheter cet exemplaire. |
+| Amazon Neuf, Occasion, Collector | Le prix et le nombre d'offres d'Amazon pour un exemplaire neuf, d'occasion et de collection, tels qu'une recherche ou l'importation les a trouvés en dernier. *Facultatif.* |
+| Classement des ventes | Le classement des ventes du livre sur Amazon. *Facultatif.* |
+
+Un prix est affiché avec le nombre de décimales propre à sa devise : deux pour SEK, USD ou EUR, aucune pour JPY, trois pour BHD, et deux lorsqu'il n'a pas de devise. La case de devise à côté de chaque prix accepte un code ISO 4217, choisi dans la liste ou saisi ; un nouveau prix reçoit la devise par défaut de votre bibliothèque, définie dans **Paramètres > Général**.
 
 ## Description et notes
 
@@ -89,7 +100,7 @@ Descriptions de tous les champs dans BookDB. Les champs marqués comme *facultat
 | Notes | Vos notes personnelles sur ce livre. *Facultatif.* |
 | Informations sur le livre | Une description étendue ou un résumé. *Facultatif.* |
 | Dimensions | Les dimensions physiques du livre (p. ex. « 24 × 16 × 3 cm »). *Facultatif.* |
-| Poids | Le poids physique du livre. *Facultatif.* |
+| Poids | Le poids physique du livre, dans l'unité choisie à côté (onces, livres, grammes ou kilogrammes). *Facultatif.* |
 
 ## Champs système et source
 
@@ -97,6 +108,10 @@ Descriptions de tous les champs dans BookDB. Les champs marqués comme *facultat
 |-------|-------------|
 | Source | L'origine de la fiche catalogue (p. ex. Importé, Manuel, Recherche ISBN). *Facultatif.* |
 | Lien média | Une URL vers des médias associés ou la page de l'éditeur pour ce livre. *Facultatif.* |
-| Catégories | Les catégories de collection auxquelles appartient ce livre (p. ex. Fiction, Bandes dessinées). Géré dans le panneau de filtres. |
+| Catégories | Les catégories auxquelles appartient ce livre (p. ex. Fiction, Bandes dessinées), cochées dans l'onglet Détails. La liste elle-même est tenue dans Gérer les listes. |
 | Ajouté | La date et l'heure de création de cette fiche dans BookDB. Défini automatiquement. |
-| Mis à jour | La date et l'heure de la dernière modification. Mis à jour automatiquement lors de l'enregistrement. |
+| Mis à jour | La date et l'heure de la dernière modification. Mis à jour automatiquement lors de l'enregistrement. Un livre importé garde la date de sa dernière mise à jour dans Readerware. |
+
+## Contenu
+
+Les volumes et chapitres d'un livre, tels que Readerware les a conservés, sont affichés en lecture seule dans l'onglet **Contenu** de la fenêtre **Détails complets** du livre : le titre de chaque volume, et le titre, les personnes, la note, le favori, le nombre de lectures, les notes et le lien de chaque chapitre.

@@ -178,6 +178,30 @@
   <data name="Settings_AppVersion" xml:space="preserve">
     <value>App version</value>
   </data>
+  <data name="Settings_Diagnostics" xml:space="preserve">
+    <value>Log how this phone finds and reaches the computer</value>
+  </data>
+  <data name="Settings_DiagnosticsCaption" xml:space="preserve">
+    <value>Keeps a log on this phone of each search for the computer, the answer or the silence that came back, and each connection. It never records books, photos, pairing codes, certificates or keys, and the log leaves the phone only when you share it.</value>
+  </data>
+  <data name="Settings_DiagnosticsNotSaved" xml:space="preserve">
+    <value>The change could not be saved on this phone.</value>
+  </data>
+  <data name="Settings_DiagnosticsHeading" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Settings_ShareLog" xml:space="preserve">
+    <value>Share log</value>
+  </data>
+  <data name="Settings_ShareLogFailed" xml:space="preserve">
+    <value>The log could not be shared.</value>
+  </data>
+  <data name="Licenses_Title" xml:space="preserve">
+    <value>Open source licenses</value>
+  </data>
+  <data name="Licenses_Missing" xml:space="preserve">
+    <value>Some of the license files are missing from this build of the app.</value>
+  </data>
   <data name="Settings_CheckConnection" xml:space="preserve">
     <value>Check connection</value>
   </data>
@@ -223,6 +247,12 @@
   <data name="Scan_NothingRead" xml:space="preserve">
     <value>No barcode was read.</value>
   </data>
+  <data name="Scan_ProductCode" xml:space="preserve">
+    <value>This is a product code, not an ISBN. The ISBN is the barcode that starts with 978 or 979, usually on the back cover.</value>
+  </data>
+  <data name="Scan_TypedNotAnIsbn" xml:space="preserve">
+    <value>This is not an ISBN. An ISBN has 13 digits and starts with 978 or 979, or has 10 characters. Check the number you typed.</value>
+  </data>
   <data name="Scan_Continuing" xml:space="preserve">
     <value>Continuing…</value>
   </data>
@@ -236,10 +266,25 @@
     <value>{0} · {1}</value>
   </data>
   <data name="Scan_AlreadyInBatch" xml:space="preserve">
-    <value>Already in the batch — scanning it again stages a second copy.</value>
+    <value>Already in the batch. Unless you undo, this adds a second copy.</value>
   </data>
   <data name="Scan_NotChecked" xml:space="preserve">
     <value>Not checked — no computer to ask.</value>
+  </data>
+  <data name="Scan_NotFound" xml:space="preserve">
+    <value>No source had a match for this ISBN</value>
+  </data>
+  <data name="Scan_NoAnswerInTime" xml:space="preserve">
+    <value>Not checked — the computer did not answer in time.</value>
+  </data>
+  <data name="Scan_Unreachable" xml:space="preserve">
+    <value>Not checked — the computer could not be reached. Checking works only on your home network or through a VPN into it.</value>
+  </data>
+  <data name="Scan_KeyboardLetters" xml:space="preserve">
+    <value>ABC</value>
+  </data>
+  <data name="Scan_KeyboardDigits" xml:space="preserve">
+    <value>123</value>
   </data>
   <data name="Scan_UntitledBook" xml:space="preserve">
     <value>this book</value>
@@ -261,9 +306,6 @@
   </data>
   <data name="Camera_Torch" xml:space="preserve">
     <value>Flash</value>
-  </data>
-  <data name="Camera_PermissionRationale" xml:space="preserve">
-    <value>BookDB needs the camera to read barcodes.</value>
   </data>
   <data name="Builder_IsbnLabel" xml:space="preserve">
     <value>ISBN {0}</value>
@@ -328,14 +370,11 @@
   <data name="Batch_IsbnTail" xml:space="preserve">
     <value>…{0}</value>
   </data>
-  <data name="Batch_PhotoCount" xml:space="preserve">
+  <data name="Batch_PhotoCount_One" xml:space="preserve">
+    <value>{0} photo</value>
+  </data>
+  <data name="Batch_PhotoCount_Other" xml:space="preserve">
     <value>{0} photos</value>
-  </data>
-  <data name="Batch_PhotoCountOne" xml:space="preserve">
-    <value>1 photo</value>
-  </data>
-  <data name="Batch_NoPhotos" xml:space="preserve">
-    <value>No photos</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
     <value>Edit</value>
@@ -352,11 +391,14 @@
   <data name="Batch_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="Batch_Upload" xml:space="preserve">
+  <data name="Batch_Upload_One" xml:space="preserve">
+    <value>Upload {0} item</value>
+  </data>
+  <data name="Batch_Upload_Other" xml:space="preserve">
     <value>Upload {0} items</value>
   </data>
   <data name="Batch_OfflineReason" xml:space="preserve">
-    <value>The computer can't be reached, so nothing can be sent yet. The batch is safe — it waits here until you are back on the same network.</value>
+    <value>The computer can't be reached, so nothing can be sent yet. Sending works only on your home network or through a VPN into it; the batch is safe and waits here until then.</value>
   </data>
   <data name="Batch_Empty" xml:space="preserve">
     <value>Nothing waiting to be sent</value>
@@ -364,13 +406,19 @@
   <data name="Batch_EmptyHint" xml:space="preserve">
     <value>Scan your first book and it will show up here.</value>
   </data>
-  <data name="Hub_BatchItems" xml:space="preserve">
+  <data name="Hub_BatchItems_One" xml:space="preserve">
+    <value>Batch · {0} item</value>
+  </data>
+  <data name="Hub_BatchItems_Other" xml:space="preserve">
     <value>Batch · {0} items</value>
   </data>
   <data name="Upload_Title" xml:space="preserve">
     <value>Sending</value>
   </data>
-  <data name="Upload_Running" xml:space="preserve">
+  <data name="Upload_Running_One" xml:space="preserve">
+    <value>Sending {0} book…</value>
+  </data>
+  <data name="Upload_Running_Other" xml:space="preserve">
     <value>Sending {0} books…</value>
   </data>
   <data name="Upload_Completed" xml:space="preserve">
@@ -380,7 +428,7 @@
     <value>The connection dropped part-way. Nothing was lost — whatever did not arrive is still in the batch.</value>
   </data>
   <data name="Upload_Offline" xml:space="preserve">
-    <value>The computer can't be reached, so nothing was sent. The batch is untouched.</value>
+    <value>The computer can't be reached, so nothing was sent. Sending works only on your home network or through a VPN into it. The batch is untouched.</value>
   </data>
   <data name="Upload_NothingStaged" xml:space="preserve">
     <value>There was nothing to send.</value>
@@ -457,7 +505,10 @@
   <data name="Browse_Untitled" xml:space="preserve">
     <value>Untitled</value>
   </data>
-  <data name="Browse_ResultCount" xml:space="preserve">
+  <data name="Browse_ResultCount_One" xml:space="preserve">
+    <value>{0} book</value>
+  </data>
+  <data name="Browse_ResultCount_Other" xml:space="preserve">
     <value>{0} books</value>
   </data>
   <data name="Browse_Empty" xml:space="preserve">
@@ -467,7 +518,7 @@
     <value>Try fewer words, or another collection.</value>
   </data>
   <data name="Browse_Offline" xml:space="preserve">
-    <value>Browsing needs your computer. Check that it is on and on the same network.</value>
+    <value>Browsing needs your computer, so it works only on your home network or through a VPN into it. Check that the computer is on.</value>
   </data>
   <data name="Browse_Retry" xml:space="preserve">
     <value>Try again</value>
@@ -486,6 +537,12 @@
   </data>
   <data name="Browse_ClearScan" xml:space="preserve">
     <value>Back to browsing</value>
+  </data>
+  <data name="Browse_ByAuthor" xml:space="preserve">
+    <value>Books by {0}</value>
+  </data>
+  <data name="Browse_ShowAllBooks" xml:space="preserve">
+    <value>Show all books</value>
   </data>
   <data name="Browse_NothingRead" xml:space="preserve">
     <value>No barcode was read.</value>

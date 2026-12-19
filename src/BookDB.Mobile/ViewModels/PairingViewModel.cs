@@ -1,15 +1,18 @@
-using System;
 using System.Threading.Tasks;
 using BookDB.Contracts;
+using BookDB.Mobile.Diagnostics;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Pairing;
+using BookDB.Mobile.Platform;
+using BookDB.Mobile.Scanning;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BookDB.Mobile.ViewModels;
 
 /// <summary>First-run pairing: scan the code shown on the computer, name this device, and pair. On success it
-/// tells the shell so it can move on to the hub.</summary>
+/// tells the shell so it can move on to the hub. The phone's log switch is here as well as in Settings, which
+/// only a paired phone reaches: a pairing that fails is the thing most worth logging.</summary>
 public sealed partial class PairingViewModel : PageViewModel
 {
     private readonly IBarcodeScanner _scanner;
@@ -22,17 +25,21 @@ public sealed partial class PairingViewModel : PageViewModel
         IBarcodeScanner scanner,
         IPairingCoordinator coordinator,
         IDeviceSettings deviceSettings,
+        CompanionDiagnostics diagnostics,
         INavigator navigator)
     {
         _scanner = scanner;
         _coordinator = coordinator;
         _navigator = navigator;
         CameraAccess = new CameraAccessViewModel(deviceSettings);
+        Diagnostics = new DiagnosticsSwitchViewModel(diagnostics);
     }
 
     public override string Title => Resources.Pairing_Title;
 
     public CameraAccessViewModel CameraAccess { get; }
+
+    public DiagnosticsSwitchViewModel Diagnostics { get; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PairCommand))]

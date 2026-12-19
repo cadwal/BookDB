@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Reflection;
 using System.Threading.Tasks;
 using BookDB.Help;
 using Xunit;
@@ -65,6 +64,23 @@ public class HelpContentLoaderTests
         var result = await HelpContentLoader.LoadAsync("companion", new CultureInfo("fi"));
         Assert.False(string.IsNullOrWhiteSpace(result));
         Assert.DoesNotContain("Content not found", result);
+    }
+
+    // Checking and browsing work only where the device reaches this computer: home, or a VPN into it
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("it")]
+    [InlineData("nl")]
+    [InlineData("pt-BR")]
+    [InlineData("pt-PT")]
+    [InlineData("sv")]
+    public async Task LoadAsync_Companion_SaysWhereCheckingAndBrowsingWork(string locale)
+    {
+        var result = await HelpContentLoader.LoadAsync("companion", new CultureInfo(locale));
+        Assert.Contains("VPN", result);
     }
 
     // Every shipped locale resolves its own translation of every topic, never the English fallback

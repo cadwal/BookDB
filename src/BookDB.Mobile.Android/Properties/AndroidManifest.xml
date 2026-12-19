@@ -1,8 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:installLocation="auto">
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.CAMERA" />
 	<!-- Reading barcodes needs a camera, but a device without one can still browse and pair. -->
 	<uses-feature android:name="android.hardware.camera" android:required="false" />
-	<application android:label="BookDB" android:icon="@drawable/Icon" />
+	<application android:label="BookDB" android:icon="@drawable/Icon">
+		<!-- Hands the companion log to the share sheet. Not exported: an app reaches a file only through the
+		     one-time grant a share gives it, and file_paths.xml exposes the log folder and nothing else. -->
+		<provider android:name="androidx.core.content.FileProvider"
+		          android:authorities="com.bookdb.companion.fileprovider"
+		          android:exported="false"
+		          android:grantUriPermissions="true">
+			<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+		</provider>
+		<!-- ML Kit reports its usage to Google through the data transport, whose only backend (cct, Clearcut) this
+		     service registers. Without it the transport finds no backend and drops the events on the phone; the
+		     classes stay, so nothing ML Kit calls goes missing. The phone talks to the paired computer and nobody else. -->
+		<service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+		         tools:node="remove" />
+	</application>
 </manifest>

@@ -19,7 +19,7 @@ Vous avez déjà une bibliothèque dans Readerware ? Inutile de tout ressaisir :
 
 - Utilisez **Fichier → Importer une sauvegarde Readerware…**, ou le bouton **Importer une sauvegarde Readerware** sur l'écran de bibliothèque vide.
 - Indiquez à l'assistant un **.zip de sauvegarde** Readerware ou le **dossier de sauvegarde** extrait.
-- L'assistant prévisualise ce qu'il a trouvé, vous laisse choisir une collection cible, puis importe.
+- Choisissez une collection cible ; l'assistant prévisualise ce qu'il a trouvé, prêts et emprunteurs compris, vous demande que faire des livres que vous avez déjà, puis importe.
 
 Consultez l'onglet **Guide d'importation** pour une procédure pas à pas.
 
@@ -33,7 +33,7 @@ Pour partager une bibliothèque entre appareils, ou pour utiliser PostgreSQL / M
 
 - Les **collections** regroupent vos livres (Fiction, Non-fiction, BD …). Définissez-en une à l'ajout et modifiez-la à tout moment en éditant le livre.
 - **Modifiez** un livre pour ajuster ses informations, sa couverture et ses contributeurs. Les noms d'auteurs et d'autres contributeurs réutilisent les personnes existantes au fil de la saisie, afin de ne pas dupliquer la même personne.
-- **Recherchez et filtrez** depuis la barre d'outils pour tout retrouver à mesure que votre bibliothèque s'agrandit.
+- **Recherchez** dans la zone au-dessus de la liste des livres : elle trouve les livres par leur titre et leur texte, et par les noms de leurs auteurs et autres contributeurs, leur série et leur éditeur. **Filtrez** depuis le panneau de gauche.
 
 ## Pour aller plus loin
 

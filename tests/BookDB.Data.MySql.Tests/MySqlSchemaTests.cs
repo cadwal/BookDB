@@ -1,7 +1,7 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using Microsoft.Extensions.Logging.Abstractions;
 using MySqlConnector;
 using Xunit;
@@ -51,6 +51,8 @@ public abstract class MySqlSchemaTests
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'Book'", ct)));
         Assert.Equal(1L, Convert.ToInt64(await ScalarAsync(
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'ClientSession'", ct)));
+        Assert.Equal(0L, Convert.ToInt64(await ScalarAsync(
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'CategoryCollection'", ct)));
     }
 
     [Fact]
@@ -86,6 +88,22 @@ public abstract class MySqlSchemaTests
         Assert.Equal(6L, fulltextColumns);
     }
 
+    [Theory]
+    [InlineData("IX_Loan_BookId", "BookId")]
+    [InlineData("IX_Loan_BorrowerId", "BorrowerId")]
+    public async Task Schema_IndexesALoansBookAndBorrower(string index, string column)
+    {
+        Assert.SkipUnless(_fixture.IsAvailable, _fixture.SkipReason);
+        var ct = TestContext.Current.CancellationToken;
+
+        await ApplySchemaAsync(ct);
+
+        var indexed = (string?)await ScalarAsync(
+            "SELECT column_name FROM information_schema.statistics " +
+            $"WHERE table_schema = DATABASE() AND table_name = 'Loan' AND index_name = '{index}' AND seq_in_index = 1", ct);
+        Assert.Equal(column, indexed);
+    }
+
     [Fact]
     public async Task DbUp_AppliesAllMySqlScripts_AndIsIdempotent()
     {
@@ -102,7 +120,7 @@ public abstract class MySqlSchemaTests
             "WHERE table_schema = DATABASE() AND LOWER(table_name) = 'schemaversions'", ct))!;
 
         var applied = Convert.ToInt64(await ScalarAsync($"SELECT COUNT(*) FROM `{journal}`", ct));
-        Assert.Equal(3L, applied);
+        Assert.Equal(typeof(MySqlDbUpRunner).Assembly.GetManifestResourceNames().LongCount(name => name.EndsWith(".sql", StringComparison.Ordinal)), applied);
 
         var firstScript = (string?)await ScalarAsync(
             $"SELECT scriptname FROM `{journal}` ORDER BY scriptname LIMIT 1", ct);

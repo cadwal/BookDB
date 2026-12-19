@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
-using BookDB.Desktop.ViewModels;
+using BookDB.Desktop.Shell;
 
 namespace BookDB.Desktop.Behaviors;
 

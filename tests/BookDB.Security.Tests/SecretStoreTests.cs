@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BookDB.Data.Interfaces;
-using BookDB.Models;
-using BookDB.Security;
+using BookDB.Models.Configuration;
 using GitCredentialManager;
 using Xunit;
 
@@ -216,14 +215,88 @@ public sealed class SecretStoreTests
     }
 
     [Theory]
-    [InlineData("bookdb_user", "db.example.com", 6543, "library", "bookdb_user@db.example.com:6543/library")]
-    [InlineData("", "localhost", 5432, "bookdb", "@localhost:5432/bookdb")]
-    public void PostgresOptions_AccountKey_MatchesUserAtHostPortDatabase(
+    [InlineData("bookdb_user", "db.example.com", 6543, "library", "postgresql:bookdb_user@db.example.com:6543/library")]
+    [InlineData("", "localhost", 5432, "bookdb", "postgresql:@localhost:5432/bookdb")]
+    public void PostgresOptions_AccountKey_IsEnginePrefixedUserAtHostPortDatabase(
         string username, string host, int port, string database, string expected)
     {
         var options = new PostgresOptions { Username = username, Host = host, Port = port, Database = database };
 
         Assert.Equal(expected, options.AccountKey);
+    }
+
+    [Fact]
+    public void MySqlOptions_AccountKey_IsEnginePrefixedUserAtHostPortDatabase()
+    {
+        var options = new MySqlOptions { Username = "reader", Host = "db.example.com", Port = 3307, Database = "library" };
+
+        Assert.Equal("mysql:reader@db.example.com:3307/library", options.AccountKey);
+    }
+
+    [Fact]
+    public void TwoEngines_WithTheSameUserHostPortAndDatabase_KeepSeparatePasswords()
+    {
+        var postgres = new PostgresOptions { Username = "u", Host = "h", Port = 1234, Database = "d" };
+        var mySql = new MySqlOptions { Username = "u", Host = "h", Port = 1234, Database = "d" };
+        var store = new CredentialManagerSecretStore(new FakeCredentialStore());
+
+        store.Set(postgres.AccountKey, "pg-secret");
+        store.Set(mySql.AccountKey, "my-secret");
+
+        Assert.NotEqual(postgres.AccountKey, mySql.AccountKey);
+        Assert.Equal("pg-secret", store.Get(postgres.AccountKey));
+        Assert.Equal("my-secret", store.Get(mySql.AccountKey));
+    }
+
+    [Fact]
+    public void CredentialManagerSecretStore_Get_FindsAPasswordUnderTheBareKey_AndRewritesItUnderTheEngineKey()
+    {
+        var options = new PostgresOptions { Username = "u", Host = "h", Port = 1234, Database = "d" };
+        var store = new CredentialManagerSecretStore(new FakeCredentialStore());
+        store.Set("u@h:1234/d", "old-secret");
+
+        Assert.Equal("old-secret", store.Get(options.AccountKey));
+
+        // The bare entry stays, because the other engine may own it; the engine's own key now holds a copy.
+        store.Delete("u@h:1234/d");
+        Assert.Equal("old-secret", store.Get(options.AccountKey));
+    }
+
+    [Fact]
+    public void CredentialManagerSecretStore_Get_FindsAPasswordStoredRawUnderTheBareKey()
+    {
+        var options = new MySqlOptions { Username = "u", Host = "h", Port = 1234, Database = "d" };
+        var fake = new FakeCredentialStore();
+        fake.AddOrUpdate("https://bookdb.local", "u@h:1234/d", "legacy");
+        var store = new CredentialManagerSecretStore(fake);
+
+        Assert.Equal("legacy", store.Get(options.AccountKey));
+        Assert.Contains(Uri.EscapeDataString(options.AccountKey), fake.GetAccounts("https://bookdb.local"));
+    }
+
+    [Fact]
+    public void CredentialManagerSecretStore_Get_PrefersTheEngineKeyOverTheBareKey()
+    {
+        var options = new MySqlOptions { Username = "u", Host = "h", Port = 1234, Database = "d" };
+        var store = new CredentialManagerSecretStore(new FakeCredentialStore());
+        store.Set("u@h:1234/d", "old");
+        store.Set(options.AccountKey, "new");
+
+        Assert.Equal("new", store.Get(options.AccountKey));
+    }
+
+    [Fact]
+    public void CredentialManagerSecretStore_Delete_RemovesOnlyTheEngineKey()
+    {
+        var options = new PostgresOptions { Username = "u", Host = "h", Port = 1234, Database = "d" };
+        var store = new CredentialManagerSecretStore(new FakeCredentialStore());
+        store.Set("u@h:1234/d", "old");
+        store.Set(options.AccountKey, "new");
+
+        store.Delete(options.AccountKey);
+
+        Assert.Equal("old", store.Get("u@h:1234/d"));
+        Assert.Equal("old", store.Get(options.AccountKey)); // the bare entry is found again, as before any save
     }
 
     // In-memory ICredentialStore so the wrapper and probe can be tested without a real OS keychain.

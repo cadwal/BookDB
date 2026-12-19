@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BookDB.Desktop.Companion"
+             xmlns:res="using:BookDB.Desktop.Localization"
+             x:Class="BookDB.Desktop.Companion.CompanionDiagnosticsView"
+             x:DataType="vm:CompanionDiagnosticsViewModel">
+
+  <StackPanel Margin="8" Spacing="12">
+    <CheckBox Content="{x:Static res:Resources.Diagnostics_CompanionSwitch}"
+              IsChecked="{Binding IsEnabled}"/>
+    <TextBlock Text="{x:Static res:Resources.Diagnostics_CompanionDescription}"
+               FontSize="12" Opacity="0.8" TextWrapping="Wrap"/>
+    <Button Content="{x:Static res:Resources.Diagnostics_OpenLogFolder}"
+            HorizontalAlignment="Left"
+            Command="{Binding OpenLogFolderCommand}"/>
+    <SelectableTextBlock Text="{Binding ErrorMessage}"
+                         IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                         TextWrapping="Wrap"/>
+  </StackPanel>
+</UserControl>

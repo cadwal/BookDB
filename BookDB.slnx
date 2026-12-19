@@ -19,6 +19,7 @@
     <Project Path="src/BookDB.Mobile/BookDB.Mobile.csproj" />
     <Project Path="src/BookDB.Models/BookDB.Models.csproj" />
     <Project Path="src/BookDB.Security/BookDB.Security.csproj" />
+    <Project Path="src/BookDB.Text/BookDB.Text.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BookDB.Companion.Host.Tests/BookDB.Companion.Host.Tests.csproj" />

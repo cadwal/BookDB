@@ -4,9 +4,9 @@ using Xunit;
 
 namespace BookDB.Data.Tests;
 
-public sealed class WalModeTest(TestDbFixture fixture) : IClassFixture<TestDbFixture>
+public sealed class WalModeTest(SqliteTestDbFixture fixture) : IClassFixture<SqliteTestDbFixture>
 {
-    private readonly TestDbFixture _fixture = fixture;
+    private readonly SqliteTestDbFixture _fixture = fixture;
 
     [Fact]
     public async Task WalModeIsEnabled()

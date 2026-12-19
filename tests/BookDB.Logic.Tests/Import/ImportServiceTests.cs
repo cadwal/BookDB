@@ -1,3 +1,4 @@
+using BookDB.Data.Sqlite;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -5,15 +6,17 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using BookDB.Data.DbContexts;
 using BookDB.Logic.Import;
-using BookDB.Logic.Services;
+using BookDB.Logic.Lookups;
 using BookDB.Models.Entities;
 using DbUp;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Logic.Tests.Import;
 
@@ -28,7 +31,7 @@ public sealed class ImportServiceTests : IDisposable
 
     public ImportServiceTests()
     {
-        _dbPath = Path.Combine(Path.GetTempPath(), $"bookdb_import_test_{Guid.NewGuid():N}.db");
+        _dbPath = Path.Combine(TestTemp.Root, $"bookdb_import_test_{Guid.NewGuid():N}.db");
 
         var connectionString = $"Data Source={_dbPath}";
 
@@ -44,7 +47,7 @@ public sealed class ImportServiceTests : IDisposable
             throw new InvalidOperationException($"DbUp migration failed: {result.Error}");
 
         var options = new DbContextOptionsBuilder<BookDbContext>()
-            .UseSqlite(connectionString)
+            .UseBookDbSqlite(connectionString)
             .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
             .Options;
 
@@ -53,9 +56,7 @@ public sealed class ImportServiceTests : IDisposable
 
     public void Dispose()
     {
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        try { File.Delete(_dbPath); } catch { /* best effort */ }
+        SqliteTestDatabase.Delete(_dbPath);
     }
 
     private ImportService CreateImportService(ParsedBackup backup, string overwritePolicy = "Skip")
@@ -137,6 +138,7 @@ public sealed class ImportServiceTests : IDisposable
         await using var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         db.Books.Add(new Book
         {
+            CollectionId = 1,
             Title = "Existing",
             Isbn = "978-DUP",
             Subtitle = "Already has subtitle",
@@ -159,7 +161,108 @@ public sealed class ImportServiceTests : IDisposable
 
         // Should be skipped — existing book has no empty fields to fill from this imported record
         Assert.Equal(0, result.Imported);
-        Assert.Equal(1, result.Skipped + result.Updated); // either skipped or updated — both are valid
+        Assert.Equal(1, result.Skipped);
+        Assert.Equal(0, result.Updated);
+    }
+
+    [Fact]
+    public async Task ImportAsync_KeepsAWeightsUnit()
+    {
+        var backup = new ParsedBackup
+        {
+            Books = [new ParsedBook { RowKey = 1, Title = "Heavy", Isbn = "978-WEIGHT", Weight = 2.8m, WeightUnit = "lb" }]
+        };
+
+        var result = await CreateImportService(backup).ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, result.Imported);
+        await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
+        var imported = await verifyDb.Books.SingleAsync(b => b.Isbn == "978-WEIGHT", TestContext.Current.CancellationToken);
+        Assert.Equal(2.8m, imported.Weight);
+        Assert.Equal("lb", imported.WeightUnit);
+    }
+
+    [Fact]
+    public async Task AnOverwrite_ReplacesAWeightWithItsUnit_EvenNone()
+    {
+        await using (var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken))
+        {
+            db.Books.Add(new Book
+            {
+                Title = "Existing", Isbn = "978-REWEIGH", Weight = 7.8m, WeightUnit = "oz",
+                Added = DateTime.UtcNow, Updated = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+        var backup = new ParsedBackup
+        {
+            Books = [new ParsedBook { RowKey = 1, Title = "Existing", Isbn = "978-REWEIGH", Weight = 220m }]
+        };
+
+        var result = await CreateImportService(backup, overwritePolicy: "Overwrite")
+            .ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, result.Updated);
+        await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
+        var updated = await verifyDb.Books.SingleAsync(b => b.Isbn == "978-REWEIGH", TestContext.Current.CancellationToken);
+        Assert.Equal(220m, updated.Weight);
+        Assert.Null(updated.WeightUnit);
+    }
+
+    [Fact]
+    public async Task AnOverwrite_ReplacesTheCopiesReadCountAndFlags()
+    {
+        await using (var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken))
+        {
+            db.Books.Add(new Book
+            {
+                Title = "Existing", Isbn = "978-RECOUNT", Copies = 3, ReadCount = 4, Favorite = true, OutOfPrint = false,
+                Added = DateTime.UtcNow, Updated = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+        var backup = new ParsedBackup
+        {
+            Books = [new ParsedBook { RowKey = 1, Title = "Existing", Isbn = "978-RECOUNT", Copies = 1, ReadCount = 6, Favorite = false, OutOfPrint = true }]
+        };
+
+        var result = await CreateImportService(backup, overwritePolicy: "Overwrite")
+            .ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, result.Updated);
+        await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
+        var updated = await verifyDb.Books.SingleAsync(b => b.Isbn == "978-RECOUNT", TestContext.Current.CancellationToken);
+        Assert.Equal(1, updated.Copies);
+        Assert.Equal(6, updated.ReadCount);
+        Assert.False(updated.Favorite);
+        Assert.True(updated.OutOfPrint);
+    }
+
+    [Fact]
+    public async Task AnOverwrite_OfTheSameTextDecomposed_ChangesNothing()
+    {
+        var stamped = new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        await using (var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken))
+        {
+            db.Books.Add(new Book
+            {
+                Title = "Existing", Isbn = "978-COMPOSED", Comments = "Caf\u00e9", Copies = 1, CollectionId = 1,
+                Added = stamped, Updated = stamped,
+            });
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+        var backup = new ParsedBackup
+        {
+            Books = [new ParsedBook { RowKey = 1, Title = "Existing", Isbn = "978-COMPOSED", Comments = "Cafe\u0301", Copies = 1 }]
+        };
+
+        var result = await CreateImportService(backup, overwritePolicy: "Overwrite")
+            .ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, result.Updated);
+        await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
+        var kept = await verifyDb.Books.SingleAsync(b => b.Isbn == "978-COMPOSED", TestContext.Current.CancellationToken);
+        Assert.Equal(stamped, kept.Updated);
     }
 
     [Fact]
@@ -216,6 +319,77 @@ public sealed class ImportServiceTests : IDisposable
         Assert.Equal(2, result.Imported); // Both are still imported
     }
 
+    private static ParsedBackup BackupOfBooksWithoutIsbn(string title, DateTime entered)
+        => new() { Books = [new ParsedBook { RowKey = 1, Title = title, Isbn = null, DateEntered = entered }] };
+
+    private async Task<int> CountBooksAsync()
+    {
+        await using var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
+        return await db.Books.CountAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task ImportingTheSameBackupTwiceAddsNoBookWithoutAnIsbn()
+    {
+        var backup = new ParsedBackup
+        {
+            Books =
+            [
+                new ParsedBook { RowKey = 1, Title = "Alpha", DateEntered = new DateTime(2020, 5, 17) },
+                new ParsedBook { RowKey = 2, Title = "Beta", DateEntered = new DateTime(2020, 5, 17) },
+                new ParsedBook { RowKey = 3, Title = "Gamma", Isbn = "978-G", DateEntered = new DateTime(2020, 5, 17) },
+            ]
+        };
+
+        var first = await CreateImportService(backup).ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+        var second = await CreateImportService(backup).ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(3, first.Imported);
+        Assert.Equal(0, second.Imported);
+        Assert.Equal(3, await CountBooksAsync());
+    }
+
+    [Fact]
+    public async Task ABookWithoutAnIsbnMatchesATitleThatDiffersOnlyInComposition()
+    {
+        const string composed = "Caf\u00e9";
+        const string decomposed = "Cafe\u0301";
+        var day = new DateTime(2021, 3, 4);
+
+        await CreateImportService(BackupOfBooksWithoutIsbn(composed, day)).ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+        var second = await CreateImportService(BackupOfBooksWithoutIsbn(decomposed, day)).ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, second.Imported);
+        Assert.Equal(1, await CountBooksAsync());
+    }
+
+    [Fact]
+    public async Task ABookWithoutAnIsbnDoesNotMatchAnotherDay()
+    {
+        await CreateImportService(BackupOfBooksWithoutIsbn("Alpha", new DateTime(2021, 3, 4))).ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+        var second = await CreateImportService(BackupOfBooksWithoutIsbn("Alpha", new DateTime(2021, 3, 5))).ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, second.Imported);
+        Assert.Equal(2, await CountBooksAsync());
+    }
+
+    [Fact]
+    public async Task AMatchedBookWithoutAnIsbnFollowsTheDuplicatePolicy()
+    {
+        var day = new DateTime(2021, 3, 4);
+        await CreateImportService(BackupOfBooksWithoutIsbn("Alpha", day)).ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+        var changed = new ParsedBackup { Books = [new ParsedBook { RowKey = 1, Title = "Alpha", DateEntered = day, Subtitle = "Filled" }] };
+
+        var skipped = await CreateImportService(changed, "Skip").ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+        var overwritten = await CreateImportService(changed, "Overwrite").ImportAsync("mock-path", 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, skipped.Updated);
+        Assert.Equal(0, overwritten.Imported);
+        Assert.Equal(1, await CountBooksAsync());
+        await using var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
+        Assert.Equal("Filled", (await db.Books.SingleAsync(TestContext.Current.CancellationToken)).Subtitle);
+    }
+
     [Fact]
     public async Task ImportAsync_PopulatesForeignKeyFields()
     {
@@ -235,7 +409,7 @@ public sealed class ImportServiceTests : IDisposable
         var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.Imported);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
 
         await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         var imported = await verifyDb.Books.FirstAsync(b => b.Isbn == "978-FK-001", TestContext.Current.CancellationToken);
@@ -272,7 +446,7 @@ public sealed class ImportServiceTests : IDisposable
         var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.Imported);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
 
         await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         var importedBook = await verifyDb.Books.FirstAsync(b => b.Isbn == "978-CONTRIB-001", TestContext.Current.CancellationToken);
@@ -307,7 +481,7 @@ public sealed class ImportServiceTests : IDisposable
         var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.Imported);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
 
         await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         var importedBook = await verifyDb.Books.FirstAsync(b => b.Isbn == "978-RW-ROLES-001", TestContext.Current.CancellationToken);
@@ -346,7 +520,7 @@ public sealed class ImportServiceTests : IDisposable
         var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.Imported);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
 
         await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         var importedBook = await verifyDb.Books.FirstAsync(b => b.Isbn == "978-RW-BRACKET-001", TestContext.Current.CancellationToken);
@@ -380,7 +554,7 @@ public sealed class ImportServiceTests : IDisposable
         var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.Imported);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
 
         await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         var importedBook = await verifyDb.Books.FirstAsync(b => b.Isbn == "978-CAT-001", TestContext.Current.CancellationToken);
@@ -418,7 +592,7 @@ public sealed class ImportServiceTests : IDisposable
         var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.Imported);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
 
         await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         var importedBook = await verifyDb.Books.FirstAsync(b => b.Isbn == "978-MULTI", TestContext.Current.CancellationToken);
@@ -439,12 +613,16 @@ public sealed class ImportServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task ImportAsync_Thumbnails_WritesWithTypeId1AndHighDisplayOrder()
+    public async Task ImportAsync_ThumbnailBesideAFullImage_WritesWithTypeId1AndHighDisplayOrder()
     {
         var book = MakeParsedBook(2, "Thumbnail Book", "978-THUMB");
         var backup = new ParsedBackup
         {
             Books = [book],
+            FullImagesByRowKey = new Dictionary<int, List<(int ImageIndex, byte[] Data)>>
+            {
+                [2] = [(0, Convert.FromHexString(ValidJpegHex))]
+            },
             ThumbImagesByRowKey = new Dictionary<int, List<(int ImageIndex, byte[] Data)>>
             {
                 [2] =
@@ -458,7 +636,7 @@ public sealed class ImportServiceTests : IDisposable
         var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.Imported);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
 
         await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         var importedBook = await verifyDb.Books.FirstAsync(b => b.Isbn == "978-THUMB", TestContext.Current.CancellationToken);
@@ -466,10 +644,35 @@ public sealed class ImportServiceTests : IDisposable
             .Where(bi => bi.BookId == importedBook.BookId)
             .ToListAsync(TestContext.Current.CancellationToken);
 
-        Assert.Single(images);
-        Assert.Equal(1, images[0].BookImageTypeId);    // Thumbnail type
-        Assert.False(images[0].IsPrimary);
-        Assert.Equal(1000, images[0].DisplayOrder);    // 1000 + imageIndex(0)
+        var thumbnail = Assert.Single(images, image => image.BookImageTypeId == 1);
+        Assert.False(thumbnail.IsPrimary);
+        Assert.Equal(1000, thumbnail.DisplayOrder);    // 1000 + imageIndex(0)
+        var cover = Assert.Single(images, image => image.BookImageTypeId == 0);
+        Assert.True(cover.IsPrimary);
+    }
+
+    [Fact]
+    public async Task ImportAsync_ThumbnailsAlone_ComeAcrossAsCovers_TheFirstPrimary()
+    {
+        var book = MakeParsedBook(2, "Thumbnail Book", "978-THUMB");
+        var backup = new ParsedBackup
+        {
+            Books = [book],
+            ThumbImagesByRowKey = new Dictionary<int, List<(int ImageIndex, byte[] Data)>>
+            {
+                [2] = [(0, Convert.FromHexString(ValidJpegHex)), (1, Convert.FromHexString(ValidJpegHex))]
+            }
+        };
+
+        var svc = CreateImportService(backup);
+        var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Empty(result.Messages);
+        await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
+        var images = await verifyDb.BookImages.OrderBy(image => image.DisplayOrder).ToListAsync(TestContext.Current.CancellationToken);
+        Assert.All(images, image => Assert.Equal(0, image.BookImageTypeId));
+        Assert.Equal([true, false], images.Select(image => image.IsPrimary));
+        Assert.Equal([0, 1], images.Select(image => image.DisplayOrder));
     }
 
     [Fact]
@@ -479,15 +682,15 @@ public sealed class ImportServiceTests : IDisposable
         var backup = new ParsedBackup
         {
             Books = [book],
-            Volumes = [new ParsedVolume(VolumeRowKey: 1, BookRowKey: 10, VolumeNumber: 1)],
-            Chapters = [new ParsedChapter(ChapterRowKey: 1, VolumeRowKey: 1, ChapterNumber: 1)]
+            Volumes = [new ParsedVolume(VolumeRowKey: 1, BookRowKey: 10, VolumeNumber: 1, Title: "A volume")],
+            Chapters = [new ParsedChapter(ChapterRowKey: 1, VolumeRowKey: 1, ChapterNumber: 1, Title: "A chapter")]
         };
 
         var svc = CreateImportService(backup);
         var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(1, result.Imported);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
 
         await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         var importedBook = await verifyDb.Books.FirstAsync(b => b.Isbn == "978-VOL", TestContext.Current.CancellationToken);
@@ -497,12 +700,14 @@ public sealed class ImportServiceTests : IDisposable
             .ToListAsync(TestContext.Current.CancellationToken);
         Assert.Single(volumes);
         Assert.Equal(1, volumes[0].VolumeNumber);
+        Assert.Equal("A volume", volumes[0].Title);
 
         var chapters = await verifyDb.BookChapters
             .Where(bc => bc.BookVolumeId == volumes[0].BookVolumeId)
             .ToListAsync(TestContext.Current.CancellationToken);
         Assert.Single(chapters);
         Assert.Equal(1, chapters[0].ChapterNumber);
+        Assert.Equal("A chapter", chapters[0].Title);
     }
 
     [Fact]
@@ -540,71 +745,97 @@ public sealed class ImportServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task AskOverwriteAll_AppliesToEveryDuplicateWithoutAskingAgain()
+    public async Task FailedBook_IsReportedByTitleAndItsExceptionOnlyLogged()
     {
-        var now = DateTime.UtcNow;
-        await using (var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken))
-        {
-            db.Books.Add(new Book { Title = "A", Isbn = "978-DUP-1", Subtitle = null, Added = now, Updated = now });
-            db.Books.Add(new Book { Title = "B", Isbn = "978-DUP-2", Subtitle = null, Added = now, Updated = now });
-            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        }
+        var backup = new ParsedBackup { Books = [MakeParsedBook(1, "Doomed Title", "978-DOOMED")] };
+        var logger = new CapturingLogger<ImportService>();
+        var svc = new ImportService(_factory, new MockBackupParser(backup), new StubSettingsService("Skip"), logger);
 
-        var backup = new ParsedBackup
-        {
-            Books =
-            [
-                new ParsedBook { RowKey = 1, Title = "A2", Isbn = "978-DUP-1", Subtitle = "Filled A" },
-                new ParsedBook { RowKey = 2, Title = "B2", Isbn = "978-DUP-2", Subtitle = "Filled B" },
-            ]
-        };
+        // A collection that does not exist makes the book's own save fail.
+        var result = await svc.ImportAsync("mock-path", collectionId: 987654, cancellationToken: TestContext.Current.CancellationToken);
 
-        var asks = 0;
-        Task<ImportDuplicateResolution> Ask(string title, CancellationToken ct)
-        {
-            asks++;
-            return Task.FromResult(ImportDuplicateResolution.OverwriteAll);
-        }
-
-        var svc = CreateImportService(backup, overwritePolicy: "Ask");
-        var result = await svc.ImportAsync("mock-path", collectionId: 1, askCallback: Ask,
-            cancellationToken: TestContext.Current.CancellationToken);
-
-        Assert.Equal(1, asks);          // asked once; "all" applied to the rest
-        Assert.Equal(2, result.Updated);
-        Assert.False(result.WasCancelled);
+        Assert.Equal(new ImportMessage(ImportMessageKind.BookFailed, Book: "Doomed Title"), Assert.Single(result.Messages));
+        var logged = Assert.Single(logger.Entries, entry => entry.Exception is not null && entry.Message.Contains("Doomed Title"));
+        Assert.DoesNotContain(logged.Exception!.Message, "Doomed Title");
     }
 
     [Fact]
-    public async Task AskCancelImport_StopsRunAndKeepsAlreadyImported()
+    public async Task FailedBatch_IsReportedByNumberAndItsExceptionOnlyLogged()
     {
-        var now = DateTime.UtcNow;
-        await using (var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken))
-        {
-            db.Books.Add(new Book { Title = "Existing", Isbn = "978-CANCEL", Added = now, Updated = now });
-            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        }
+        var backup = new ParsedBackup { Books = [MakeParsedBook(1, "Alpha", "978-A")] };
+        var logger = new CapturingLogger<ImportService>();
+        var svc = new ImportService(
+            new FailingFactory(_factory), new MockBackupParser(backup), new StubSettingsService("Skip"), logger);
 
-        // The duplicate comes first so cancel fires before the new book is processed.
+        var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(new ImportMessage(ImportMessageKind.BatchFailed, Value: "1"), Assert.Single(result.Messages));
+        Assert.Contains(logger.Entries, entry => entry.Exception?.Message == FailingFactory.FailureText);
+    }
+
+    [Fact]
+    public async Task FailedCoverImages_AreReportedByTitleAndTheBookIsKept()
+    {
+        var book = MakeParsedBook(1, "Cover Trouble", "978-COVER");
         var backup = new ParsedBackup
         {
-            Books =
-            [
-                new ParsedBook { RowKey = 1, Title = "Dup", Isbn = "978-CANCEL" },
-                new ParsedBook { RowKey = 2, Title = "New After Cancel", Isbn = "978-NEW-AFTER" },
-            ]
+            Books = [book],
+            FullImagesByRowKey = { [1] = [(0, null!)] },
         };
+        var logger = new CapturingLogger<ImportService>();
+        var svc = new ImportService(_factory, new MockBackupParser(backup), new StubSettingsService("Skip"), logger);
 
-        Task<ImportDuplicateResolution> Ask(string title, CancellationToken ct)
-            => Task.FromResult(ImportDuplicateResolution.CancelImport);
+        var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
 
-        var svc = CreateImportService(backup, overwritePolicy: "Ask");
-        var result = await svc.ImportAsync("mock-path", collectionId: 1, askCallback: Ask,
-            cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(1, result.Imported);
+        Assert.Equal(new ImportMessage(ImportMessageKind.CoverImageFailed, Book: "Cover Trouble"), Assert.Single(result.Messages));
+        Assert.Contains(logger.Entries, entry => entry.Exception is not null && entry.Message.Contains("Cover Trouble"));
+    }
 
-        Assert.True(result.WasCancelled);
-        await using var verifyDb = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
-        Assert.False(await verifyDb.Books.AnyAsync(b => b.Isbn == "978-NEW-AFTER", TestContext.Current.CancellationToken));
+    [Fact]
+    public async Task ARetryThatRunsOutDuringThePictures_FailsTheBook_NotItsPictures()
+    {
+        var backup = new ParsedBackup
+        {
+            Books = [MakeParsedBook(1, "Unlucky", "978-RETRY")],
+            FullImagesByRowKey = { [1] = [(0, [0x89, 0x50, 0x4E, 0x47])] },
+        };
+        var options = new DbContextOptionsBuilder<BookDbContext>()
+            .UseBookDbSqlite($"Data Source={_dbPath}")
+            .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
+            .AddInterceptors(new RetriesRunOutOnPictures())
+            .Options;
+        var svc = new ImportService(
+            new TestBookDbContextFactory(options), new MockBackupParser(backup), new StubSettingsService("Skip"),
+            NullLogger<ImportService>.Instance);
+
+        var result = await svc.ImportAsync("mock-path", collectionId: 1, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(new ImportMessage(ImportMessageKind.BookFailed, Book: "Unlucky"), Assert.Single(result.Messages));
+    }
+
+    /// <summary>Fails every save that writes a picture as a retrying strategy does once its retries are spent.</summary>
+    private sealed class RetriesRunOutOnPictures : SaveChangesInterceptor
+    {
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default) =>
+            eventData.Context!.ChangeTracker.Entries<BookImage>().Any(entry => entry.State == EntityState.Added)
+                ? throw new RetryLimitExceededException("The retries ran out.", new TimeoutException())
+                : ValueTask.FromResult(result);
+    }
+
+    /// <summary>Hands out a context for the setup phase, then throws, so the first batch fails as a whole.</summary>
+    private sealed class FailingFactory(TestBookDbContextFactory inner) : IDbContextFactory<BookDbContext>
+    {
+        public const string FailureText = "the batch's own failure";
+        private int _created;
+
+        public BookDbContext CreateDbContext() => inner.CreateDbContext();
+
+        public Task<BookDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default)
+            => ++_created == 1
+                ? inner.CreateDbContextAsync(cancellationToken)
+                : throw new InvalidOperationException(FailureText);
     }
 }
 

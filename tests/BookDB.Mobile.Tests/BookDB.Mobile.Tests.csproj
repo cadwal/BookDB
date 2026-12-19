@@ -26,4 +26,12 @@
     <ProjectReference Include="..\..\src\BookDB.Mobile\BookDB.Mobile.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Shared by the test projects that read the source tree; linked, not a project, so it adds
+         no assembly to measure and no reference between test projects. -->
+    <Compile Include="..\BookDB.TestSupport\RepoRoot.cs" Link="TestSupport\RepoRoot.cs" />
+    <Compile Include="..\BookDB.TestSupport\SourceFiles.cs" Link="TestSupport\SourceFiles.cs" />
+    <Compile Include="..\BookDB.TestSupport\TestTemp.cs" Link="TestSupport\TestTemp.cs" />
+  </ItemGroup>
+
 </Project>

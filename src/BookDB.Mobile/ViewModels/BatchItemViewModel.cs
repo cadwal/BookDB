@@ -32,9 +32,8 @@ public sealed partial class BatchItemViewModel : ViewModelBase
         ? string.Format(CultureInfo.CurrentCulture, Resources.Batch_IsbnTail, Item.Isbn[^TailLength..])
         : Item.Isbn;
 
-    public string PhotoCount => Item.ImageTypes.Count == 1
-        ? Resources.Batch_PhotoCountOne
-        : string.Format(CultureInfo.CurrentCulture, Resources.Batch_PhotoCount, Item.ImageTypes.Count);
+    public string PhotoCount =>
+        CountedText.Format(Item.ImageTypes.Count, Resources.Batch_PhotoCount_One, Resources.Batch_PhotoCount_Other);
 
     [ObservableProperty]
     private bool _isConfirmingRemove;

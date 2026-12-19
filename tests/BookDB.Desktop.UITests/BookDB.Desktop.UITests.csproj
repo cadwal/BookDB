@@ -32,4 +32,13 @@
     <ProjectReference Include="..\..\src\BookDB.Desktop\BookDB.Desktop.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The Readerware loans fixture, shared with the Logic tests. -->
+    <None Include="..\BookDB.Logic.Tests\TestData\ReaderwareLoans\*" Exclude="..\BookDB.Logic.Tests\TestData\ReaderwareLoans\*.md;..\BookDB.Logic.Tests\TestData\ReaderwareLoans\.gitattributes" Link="TestData\ReaderwareLoans\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\BookDB.TestSupport\TestTemp.cs" Link="TestSupport\TestTemp.cs" />
+  </ItemGroup>
+
 </Project>

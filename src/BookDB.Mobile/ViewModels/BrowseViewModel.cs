@@ -8,8 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Contracts;
 using BookDB.Isbn;
+using BookDB.Mobile.Connection;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Platform;
+using BookDB.Mobile.Scanning;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Grpc.Core;
@@ -48,12 +50,14 @@ public sealed partial class BrowseViewModel : PageViewModel, IDisposable
         IBarcodeScanner scanner,
         IDeviceSettings deviceSettings,
         Action<int, string> openDetail,
-        Func<CancellationToken, Task>? settle = null)
+        Func<CancellationToken, Task>? settle = null,
+        PersonRef? author = null)
     {
         _connection = connection;
         _scanner = scanner;
         _openDetail = openDetail;
         _settle = settle ?? (ct => Task.Delay(SearchDelay, ct));
+        _author = author;
         CameraAccess = new CameraAccessViewModel(deviceSettings);
 
         Collections.Add(CollectionFilterViewModel.All());
@@ -108,8 +112,18 @@ public sealed partial class BrowseViewModel : PageViewModel, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowsBanner))]
     [NotifyPropertyChangedFor(nameof(BannerIsbn))]
     [NotifyPropertyChangedFor(nameof(ShowsEmpty))]
+    [NotifyPropertyChangedFor(nameof(CanSearch))]
+    [NotifyPropertyChangedFor(nameof(ShowsAuthor))]
     [NotifyCanExecuteChangedFor(nameof(ClearScanCommand))]
     private string? _scannedIsbn;
+
+    /// <summary>The person a tap on the detail page narrowed this list to, or null for the whole library.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsAuthor))]
+    [NotifyPropertyChangedFor(nameof(AuthorBanner))]
+    [NotifyPropertyChangedFor(nameof(CanSearch))]
+    [NotifyCanExecuteChangedFor(nameof(ClearAuthorCommand))]
+    private PersonRef? _author;
 
     [ObservableProperty]
     private bool _isOwned;
@@ -128,6 +142,16 @@ public sealed partial class BrowseViewModel : PageViewModel, IDisposable
     public string BannerIsbn => string.Format(
         CultureInfo.CurrentCulture, Resources.Browse_ScannedIsbn, ScannedIsbn ?? string.Empty);
 
+    /// <summary>The scan's answer is shown over the author's list, as it is over the whole library.</summary>
+    public bool ShowsAuthor => Author is not null && !ShowsBanner;
+
+    public string AuthorBanner => string.Format(
+        CultureInfo.CurrentCulture, Resources.Browse_ByAuthor, Author?.Name ?? string.Empty);
+
+    /// <summary>Typed text is not asked for while a scan or an author decides the list, so the box is closed
+    /// rather than ignored.</summary>
+    public bool CanSearch => !ShowsBanner && Author is null;
+
     public bool HasMore => _loaded < TotalCount;
 
     /// <summary>An empty list only reads as "nothing matched" when the computer actually answered — and never
@@ -135,8 +159,8 @@ public sealed partial class BrowseViewModel : PageViewModel, IDisposable
     public bool ShowsEmpty =>
         !IsUnreachable && !IsRevoked && !ShowsBanner && TotalCount == 0 && Results.Count == 0;
 
-    public string ResultCount => string.Format(
-        CultureInfo.CurrentCulture, Resources.Browse_ResultCount, TotalCount);
+    public string ResultCount =>
+        CountedText.Format(TotalCount, Resources.Browse_ResultCount_One, Resources.Browse_ResultCount_Other);
 
     /// <summary>Fetches the collection filter and the first page. Separate from the constructor because a
     /// screen that reaches the network on the way in cannot be built synchronously.</summary>
@@ -191,6 +215,15 @@ public sealed partial class BrowseViewModel : PageViewModel, IDisposable
         await QueryAsync(reset: true);
     }
 
+    [RelayCommand(CanExecute = nameof(ShowsAuthorNarrowing))]
+    private async Task ClearAuthorAsync()
+    {
+        Author = null;
+        await QueryAsync(reset: true);
+    }
+
+    private bool ShowsAuthorNarrowing => Author is not null;
+
     partial void OnSearchTextChanged(string value) => _ = SearchLaterAsync();
 
     partial void OnSelectedCollectionChanged(CollectionFilterViewModel value)
@@ -243,9 +276,10 @@ public sealed partial class BrowseViewModel : PageViewModel, IDisposable
             var page = await connection.Service.ListBooksAsync(
                 new BookQuery
                 {
-                    Search = ScannedIsbn is null ? SearchText : null,
+                    Search = ScannedIsbn is not null ? null : Author?.Name ?? SearchText,
                     CollectionId = SelectedCollection.CollectionId,
                     Isbn = ScannedIsbn,
+                    AuthorId = Author?.PersonId,
                     Skip = _loaded,
                     Take = PageSize,
                 },

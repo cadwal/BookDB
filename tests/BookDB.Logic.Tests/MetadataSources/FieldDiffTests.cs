@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using System.Globalization;
 using BookDB.Isbn;
-using BookDB.Models;
 using BookDB.Models.Metadata;
 using Xunit;
 
@@ -98,6 +98,11 @@ public class FieldDiffTests
     [InlineData("2005-03", "2005-03")]
     [InlineData("2005/03", "2005-03")]
     [InlineData("2005", "2005")]
+    [InlineData("[2025]", "2025")]
+    [InlineData(" [ March 2005 ] ", "2005-03")]
+    [InlineData("[2025?]", "[2025?]")]
+    [InlineData("[s.a.]", "[s.a.]")]
+    [InlineData("[]", "[]")]
     [InlineData("unrecognizable", "unrecognizable")]
     [InlineData(null, null)]
     [InlineData("", "")]
@@ -105,6 +110,38 @@ public class FieldDiffTests
     {
         var result = FieldDiffComputer.NormalizePubDate(input);
         Assert.Equal(expected, result);
+    }
+
+    [Theory]
+    [InlineData("2005-03-15", "2005-03-15")]
+    [InlineData("15 March 2005", "2005-03-15")]
+    [InlineData("March 2005", "2005-03")]
+    public void NormalizePubDate_KeepsTheYear_WhereTheUsersCalendarCountsAnother(string published, string expected)
+    {
+        var original = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("th-TH");
+            Assert.Equal(expected, FieldDiffComputer.NormalizePubDate(published));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
+    }
+
+    [Fact]
+    public void ComputeDiffs_CatalogueBracketedYear_AgreesWithThePlainYear()
+    {
+        var sources = new List<BookMetadata>
+        {
+            MakeSource("GoogleBooks", pubDate: "2025"),
+            MakeSource("LibrisKB", pubDate: "[2025]"),
+        };
+
+        var diffs = FieldDiffComputer.ComputeDiffs(sources);
+
+        Assert.DoesNotContain(diffs, d => d.FieldName == "PubDate");
     }
 
     [Fact]

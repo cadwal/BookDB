@@ -103,6 +103,9 @@ public class Book
     public string? Dimensions { get; set; }
     public decimal? Weight { get; set; }
 
+    // A WeightUnitCode ("oz", "lb", "g", "kg"), never a word; null for a weight with no unit given.
+    public string? WeightUnit { get; set; }
+
     public decimal? ItemValue { get; set; }
     public DateTime? ValuationDate { get; set; }
 
@@ -114,7 +117,26 @@ public class Book
     public int? AmazonCollectibleCount { get; set; }
     public int? SalesRank { get; set; }
 
-    public int? LexileLevel { get; set; }
+    /// <summary>As Readerware writes it, in Lexile's notation ("710L", "AD590L"); not parsed.</summary>
+    public string? LexileLevel { get; set; }
+
+    /// <summary>The raw barcode as Readerware scanned it; not necessarily an ISBN.</summary>
+    public string? Barcode { get; set; }
+
+    /// <summary>The user's own numbering, Readerware's USER_NUMBER.</summary>
+    public string? UserNumber { get; set; }
+
+    /// <summary>The condition of the dust jacket or cover, from the same list as <see cref="ConditionId"/>.</summary>
+    public int? CoverConditionId { get; set; }
+
+    public decimal? SalePrice { get; set; }
+
+    // ISO 4217 alphabetic code (e.g. "SEK", "USD", "EUR") — never a symbol or locale-specific string.
+    public string? SalePriceCurrency { get; set; }
+
+    public DateTime? SaleDate { get; set; }
+
+    public bool BuyerWaiting { get; set; }
 
     public DateTime Added { get; set; }
 
@@ -136,6 +158,8 @@ public class Book
 
     public Condition? Condition { get; set; }
 
+    public Condition? CoverCondition { get; set; }
+
     public Location? Location { get; set; }
 
     public Owner? Owner { get; set; }
@@ -153,4 +177,29 @@ public class Book
     public ICollection<BookCategory> Categories { get; set; } = [];
 
     public ICollection<BookImage> Images { get; set; } = [];
+
+    /// <summary>A copy to change and save, so that this book stays as it was read: every column, and nothing it refers to.</summary>
+    public Book CopyOfColumns()
+    {
+        var copy = (Book)MemberwiseClone();
+        copy.Collection = null;
+        copy.Publisher = null;
+        copy.Format = null;
+        copy.Edition = null;
+        copy.Language = null;
+        copy.Series = null;
+        copy.Rating = null;
+        copy.Condition = null;
+        copy.CoverCondition = null;
+        copy.Location = null;
+        copy.Owner = null;
+        copy.Status = null;
+        copy.PurchasePlace = null;
+        copy.Source = null;
+        copy.ReadingLevel = null;
+        copy.Contributors = [];
+        copy.Categories = [];
+        copy.Images = [];
+        return copy;
+    }
 }

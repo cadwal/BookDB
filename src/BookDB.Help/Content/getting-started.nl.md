@@ -19,7 +19,7 @@ Heb je al een bibliotheek in Readerware? Je hoeft die niet opnieuw in te voeren:
 
 - Gebruik **Bestand → Readerware-back-up importeren…**, of de knop **Readerware-back-up importeren** op het scherm van de lege bibliotheek.
 - Wijs de wizard naar een Readerware **back-up-.zip** of de uitgepakte **back-upmap**.
-- De wizard toont een voorbeeld van wat is gevonden, laat je een doelcollectie kiezen en importeert vervolgens.
+- Kies een doelcollectie; de wizard toont een voorbeeld van wat is gevonden, uitleningen en leners inbegrepen, vraagt wat er moet gebeuren met boeken die je al hebt, en importeert vervolgens.
 
 Zie het tabblad **Importgids** voor een stapsgewijze uitleg.
 
@@ -33,7 +33,7 @@ Om een bibliotheek tussen apparaten te delen, of om PostgreSQL / MySQL te gebrui
 
 - **Collecties** groeperen je boeken (Fictie, Non-fictie, Strips …). Stel er een in bij het toevoegen van een boek en wijzig die op elk moment door het boek te bewerken.
 - **Bewerk** een boek om de gegevens, het omslag en de medewerkers aan te passen. Auteurs- en andere medewerkersnamen hergebruiken bestaande personen terwijl je typt, zodat dezelfde persoon niet dubbel wordt aangemaakt.
-- **Zoek en filter** vanaf de werkbalk om alles terug te vinden naarmate je bibliotheek groeit.
+- **Zoek** in het vak boven de boekenlijst: het vindt boeken op hun titel en tekst, en op de namen van hun auteurs en andere bijdragers, hun reeks en hun uitgever. **Filter** in het paneel links.
 
 ## Waar je verder kunt gaan
 

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace BookDB.Logic.Tests.MetadataSources;
 
-internal class MockHttpMessageHandler(string responseContent, HttpStatusCode statusCode = HttpStatusCode.OK) : HttpMessageHandler
+internal sealed class MockHttpMessageHandler(string responseContent, HttpStatusCode statusCode = HttpStatusCode.OK) : HttpMessageHandler
 {
     private readonly string _responseContent = responseContent;
     private readonly HttpStatusCode _statusCode = statusCode;

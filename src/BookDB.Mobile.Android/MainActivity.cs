@@ -2,7 +2,7 @@ using Android.App;
 using Android.Content.PM;
 using Android.OS;
 using Avalonia.Android;
-using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls;
 using BookDB.Mobile.ViewModels;
 
 namespace BookDB.Mobile.Android;
@@ -12,6 +12,9 @@ namespace BookDB.Mobile.Android;
     Theme = "@style/MyTheme.NoActionBar",
     Icon = "@drawable/Icon",
     MainLauncher = true,
+    // Opened from its installer and then from its icon, the app would otherwise get a second screen on top of
+    // the first, and Back would lead from one to the other.
+    LaunchMode = LaunchMode.SingleTop,
     // The app lays itself out for rotation and tablet widths, so it handles these configuration
     // changes itself rather than being torn down and recreated.
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode,
@@ -36,7 +39,5 @@ public sealed class MainActivity : AvaloniaMainActivity
         BackRequested += (_, e) => e.Handled = Shell()?.HandleSystemBack() == true;
     }
 
-    private static MainViewModel? Shell() =>
-        (Avalonia.Application.Current?.ApplicationLifetime as ISingleViewApplicationLifetime)?.MainView?.DataContext
-            as MainViewModel;
+    private MainViewModel? Shell() => (Content as Control)?.DataContext as MainViewModel;
 }

@@ -1,13 +1,21 @@
+using BookDB.Data.Sqlite;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using BookDB.Data.DbContexts;
-using BookDB.Desktop.Services;
-using BookDB.Desktop.ViewModels;
+using BookDB.Desktop.Cataloguing;
+using BookDB.Desktop.Library;
+using BookDB.Desktop.Lookups;
+using BookDB.Desktop.Windows;
+using BookDB.Desktop.Shell;
 using BookDB.Help;
-using BookDB.Logic.Services;
-using BookDB.Models;
+using BookDB.Logic.Books;
+using BookDB.Logic.Cataloguing;
+using BookDB.Logic.Library;
+using BookDB.Logic.Lookups;
+using BookDB.Logic.Output;
+using BookDB.Models.Progress;
 using BookDB.Models.Metadata;
 using BookDB.Models.Entities;
 using BookDB.Models.Interfaces;
@@ -35,7 +43,7 @@ public sealed class TestLookupServiceFactory : IDisposable
         _connection.Open();
 
         var options = new DbContextOptionsBuilder<BookDbContext>()
-            .UseSqlite(_connection)
+            .UseBookDbSqlite(_connection)
             .Options;
 
         _factory = new TestDbContextFactory(options);
@@ -79,8 +87,9 @@ public sealed class TestLookupServiceFactory : IDisposable
         public Task<bool?> ShowBulkEditDialogAsync(IReadOnlyList<int> bookIds) => Task.FromResult<bool?>(null);
         public Task<bool?> ShowAdvancedSearchDialogAsync(SavedSearch? searchToEdit = null) => Task.FromResult<bool?>(null);
         public Task<UnsavedChangesResult> ShowUnsavedChangesDialogAsync(string bookTitle) => Task.FromResult(UnsavedChangesResult.Discard);
+        public Task<bool> CloseBookEditorsAsync() => Task.FromResult(true);
         public Task<bool?> ShowDeleteConfirmationAsync(
-            string message, string? confirmLabel = null, string? cancelLabel = null) => Task.FromResult<bool?>(null);
+            string message, string? confirmLabel = null, string? cancelLabel = null, string? title = null) => Task.FromResult<bool?>(null);
         public Task OpenFullDetailsWindowAsync(int bookId) => Task.CompletedTask;
         public Task<bool?> ShowLookupWizardDialogAsync() => Task.FromResult<bool?>(null);
         public Task<bool?> ShowMergeReviewDialogAsync(
@@ -92,11 +101,14 @@ public sealed class TestLookupServiceFactory : IDisposable
             IReadOnlyList<string>? rateLimitedSources = null,
             IReadOnlyList<string>? noResultSources = null,
             IReadOnlyList<string>? erroredSources = null,
-            Window? ownerWindow = null) => Task.FromResult<bool?>(null);
+            Window? ownerWindow = null,
+            int? batchQueueItemId = null) => Task.FromResult<bool?>(null);
         public Task<DuplicateIsbnResult> ShowDuplicateIsbnDialogAsync(string isbn, string existingTitle) => Task.FromResult(DuplicateIsbnResult.Cancel);
-        public Task ShowUpdateHintAsync(BookDB.Desktop.Services.UpdateCheck.InstallChannel channel, string latestVersion, string currentVersion) => Task.CompletedTask;
+        public Task ShowUpdateHintAsync(BookDB.Desktop.UpdateCheck.InstallChannel channel, string latestVersion, string currentVersion) => Task.CompletedTask;
         public void OpenBatchQueueWindow() { }
         public Task ReviewPendingBatchItemsAsync() => Task.CompletedTask;
+        public bool IsBatchQueueWindowOpen => false;
+        public Task OpenNotIdentifiedWindowAsync(IReadOnlyList<int> failedItemIds) => Task.CompletedTask;
         public BatchQueueWindowViewModel? GetBatchQueueWindowViewModel() => null;
         public Task<string?> ShowIsbnPromptDialogAsync(string bookTitle) => Task.FromResult<string?>(null);
         public Task<bool?> ShowImportWizardAsync(string? initialPath = null) => Task.FromResult<bool?>(null);
@@ -108,8 +120,11 @@ public sealed class TestLookupServiceFactory : IDisposable
         public Task StartBatchRecatalogAsync(int bookId, string isbn) => Task.CompletedTask;
         public void CloseAllSecondaryWindows() { }
         public Task<bool> ConfirmCloseGuardedWindowsAsync() => Task.FromResult(true);
+        public Task<bool> ConfirmOpenWorkAsync() => Task.FromResult(true);
+        public void CloseGuardedWindows() { }
+        public Task<bool?> ShowBatchStopWarningAsync() => Task.FromResult<bool?>(null);
         public Task ShowManageLookupsAsync(string? initialTab = null) => Task.CompletedTask;
-        public Task ShowSettingsAsync(Avalonia.Controls.Window? owner = null, BookDB.Desktop.Services.SettingsSection? section = null) => Task.CompletedTask;
+        public Task ShowSettingsAsync(Avalonia.Controls.Window? owner = null, BookDB.Desktop.Windows.SettingsSection? section = null) => Task.CompletedTask;
         public Task ShowMaintenanceDialogAsync() => Task.CompletedTask;
         public Task ShowPairingDialogAsync() => Task.CompletedTask;
         public Task OpenStatisticsWindowAsync() => Task.CompletedTask;
@@ -143,10 +158,10 @@ public sealed class TestLookupServiceFactory : IDisposable
         public Task ShowReleaseNotesAsync(string version, string markdown) => Task.CompletedTask;
         public Task<ReleaseNotesChoice> ShowReleaseNotesPromptAsync(string version) => Task.FromResult(ReleaseNotesChoice.Defer);
         public Task<RestoreTargetChoice> ShowRestoreTargetAsync(string archivedServerDescription) => Task.FromResult(RestoreTargetChoice.Cancel);
+        public Task ShowEditorMessageAsync(object editor, string message) => Task.CompletedTask;
         public Task ShowInfoAsync(string body, string? title = null) => Task.CompletedTask;
         public Task<bool?> ShowConfirmAsync(string title, string body, Window? owner = null) => Task.FromResult<bool?>(null);
         public Task<BackupConflictChoice> ShowBackupConflictAsync(string existingPath) => Task.FromResult(BackupConflictChoice.Cancel);
-        public Task<BookDB.Logic.Import.ImportDuplicateResolution> ShowDuplicateResolutionAsync(string title, string body) => Task.FromResult(BookDB.Logic.Import.ImportDuplicateResolution.Skip);
         public IProgressWindowHandle ShowProgressWindow(string header) => new NullProgressHandle();
         public IProgressWindowHandle ShowBackupProgressWindow() => new NullProgressHandle();
 
@@ -175,8 +190,8 @@ public sealed class TestLookupServiceFactory : IDisposable
 
     public sealed class NullBackupService : IBackupService
     {
-        public Task<string> BackupSqliteAsync(string destFolder, CancellationToken ct = default, string? explicitFileName = null, IProgress<ProgressUpdate<BackupProgressStep>>? progress = null) => Task.FromResult(string.Empty);
-        public Task<string> BackupCsvArchiveAsync(string destFolder, CancellationToken ct = default, string? explicitFileName = null, IProgress<ProgressUpdate<BackupProgressStep>>? progress = null) => Task.FromResult(string.Empty);
+        public Task<string> BackupSqliteAsync(string destFolder, CancellationToken ct = default, string? explicitFileName = null, IProgress<ProgressUpdate<BackupProgressStep>>? progress = null, bool isSafetyBackup = false) => Task.FromResult(string.Empty);
+        public Task<string> BackupCsvArchiveAsync(string destFolder, CancellationToken ct = default, string? explicitFileName = null, IProgress<ProgressUpdate<BackupProgressStep>>? progress = null, bool isSafetyBackup = false) => Task.FromResult(string.Empty);
         public bool SupportsFileBackup => true;
         public Task RestoreAsync(string backupZipPath, string safetyBackupFolder, CancellationToken ct = default, IProgress<ProgressUpdate<BackupProgressStep>>? progress = null) => Task.CompletedTask;
         public Task AutoBackupIfEnabledAsync(CancellationToken ct = default, IProgress<ProgressUpdate<BackupProgressStep>>? progress = null) => Task.CompletedTask;
@@ -197,14 +212,6 @@ public sealed class TestLookupServiceFactory : IDisposable
     {
         public Task<string?> GetAsync(string key, CancellationToken ct = default) => Task.FromResult<string?>(null);
         public Task SetAsync(string key, string? value, CancellationToken ct = default) => Task.CompletedTask;
-    }
-
-    public sealed class NullPrintService : IPrintService
-    {
-        public IReadOnlyList<string> AllColumnNames => [];
-        public IReadOnlyList<string> DefaultColumnNames => [];
-        public Task GenerateAsync(PrintParameters parameters, CancellationToken ct = default, IProgress<ProgressUpdate<PrintProgressStep>>? progress = null) => Task.CompletedTask;
-        public void InitializeLicense() { }
     }
 
     public sealed class NullClipboardService : IClipboardService

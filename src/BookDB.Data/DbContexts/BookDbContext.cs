@@ -1,3 +1,5 @@
+using System.Threading;
+using System.Threading.Tasks;
 using BookDB.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +12,6 @@ public class BookDbContext(DbContextOptions<BookDbContext> options) : DbContext(
     public DbSet<Collection> Collections { get; set; } = null!;
     public DbSet<BookContributor> BookContributors { get; set; } = null!;
     public DbSet<BookCategory> BookCategories { get; set; } = null!;
-    public DbSet<CategoryCollection> CategoryCollections { get; set; } = null!;
     public DbSet<ContributorRole> ContributorRoles { get; set; } = null!;
     public DbSet<Publisher> Publishers { get; set; } = null!;
     public DbSet<Series> Series { get; set; } = null!;
@@ -33,11 +34,54 @@ public class BookDbContext(DbContextOptions<BookDbContext> options) : DbContext(
     public DbSet<BookImageType> BookImageTypes { get; set; } = null!;
     public DbSet<BookVolume> BookVolumes { get; set; } = null!;
     public DbSet<BookChapter> BookChapters { get; set; } = null!;
+    public DbSet<BookChapterContributor> BookChapterContributors { get; set; } = null!;
     public DbSet<BorrowerStatus> BorrowerStatuses { get; set; } = null!;
     public DbSet<Borrower> Borrowers { get; set; } = null!;
     public DbSet<Loan> Loans { get; set; } = null!;
     public DbSet<ClientSession> ClientSessions { get; set; } = null!;
     public DbSet<PersonCleanupIgnore> PersonCleanupIgnores { get; set; } = null!;
+
+    /// <summary>
+    /// Saves text as it stands instead of composing it. For a restore and a library move, which copy a library: two
+    /// names in it that differ only in composition would become one, and a unique index would refuse the copy.
+    /// </summary>
+    public bool KeepsTextAsStored { get; set; }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ComposeChangedText();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        ComposeChangedText();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    // Every path that writes text through the context lands here, so no entry point needs to remember it. A
+    // modified row has all its text composed, not only the changed columns: a row from before this rule heals
+    // the next time it is saved.
+    private void ComposeChangedText()
+    {
+        if (KeepsTextAsStored)
+            return;
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Modified))
+                continue;
+            foreach (var property in entry.Properties)
+            {
+                if (property.CurrentValue is not string text)
+                    continue;
+                if (entry.State == EntityState.Modified && property.Metadata.IsKey())
+                    continue;
+                var composed = TextNormalization.ToComposedForm(text);
+                if (!ReferenceEquals(composed, text))
+                    property.CurrentValue = composed;
+            }
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -52,15 +96,23 @@ public class BookDbContext(DbContextOptions<BookDbContext> options) : DbContext(
         modelBuilder.Entity<BookCategory>()
             .HasKey(bc => new { bc.BookId, bc.CategoryId });
 
-        modelBuilder.Entity<CategoryCollection>()
-            .HasKey(cc => new { cc.CategoryId, cc.CollectionId });
-
         modelBuilder.Entity<Settings>()
             .HasKey(s => s.Key);
 
         // SessionId is neither "Id" nor "ClientSessionId", so the key needs to be stated explicitly.
         modelBuilder.Entity<ClientSession>()
             .HasKey(cs => cs.SessionId);
+
+        // Two references into Condition: the inverse collection belongs to the book's own condition.
+        modelBuilder.Entity<Book>()
+            .HasOne(b => b.Condition)
+            .WithMany(c => c.Books)
+            .HasForeignKey(b => b.ConditionId);
+
+        modelBuilder.Entity<Book>()
+            .HasOne(b => b.CoverCondition)
+            .WithMany()
+            .HasForeignKey(b => b.CoverConditionId);
 
         modelBuilder.Entity<BookImage>()
             .HasOne(bi => bi.BookImageType)

@@ -3,7 +3,6 @@ using System.IO;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using BookDB.Data.Interfaces;
-using BookDB.Data.MySql;
 using Xunit;
 
 namespace BookDB.Data.MySql.Tests;

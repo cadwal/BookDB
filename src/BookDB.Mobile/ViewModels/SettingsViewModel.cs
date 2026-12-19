@@ -2,8 +2,11 @@ using System;
 using System.Globalization;
 using System.Reflection;
 using System.Threading.Tasks;
+using BookDB.Mobile.Connection;
+using BookDB.Mobile.Diagnostics;
+using BookDB.Mobile.Identity;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -11,20 +14,38 @@ namespace BookDB.Mobile.ViewModels;
 
 /// <summary>What this device is paired to, what the computer dictates about capture, and the way out:
 /// re-check the connection, or unpair and start over with a fresh pairing code. Everything here is read-only
-/// — capture parameters belong to the computer, and the computer's device list is the authoritative revoke.</summary>
+/// — capture parameters belong to the computer, and the computer's device list is the authoritative revoke.
+/// The one thing the device decides for itself is its diagnostics log, and whether to share it. The licences
+/// of what the app carries are a page of their own.</summary>
 public sealed partial class SettingsViewModel : PageViewModel, IDisposable
 {
     private readonly IConnectionService _connection;
     private readonly IIdentityStore _identityStore;
     private readonly INavigator _navigator;
+    private readonly CompanionDiagnostics _diagnostics;
+    private readonly IFileSharer _sharer;
+    private readonly IPackagedFiles _packagedFiles;
 
-    public SettingsViewModel(IConnectionService connection, IIdentityStore identityStore, INavigator navigator)
+    public SettingsViewModel(
+        IConnectionService connection,
+        IIdentityStore identityStore,
+        INavigator navigator,
+        CompanionDiagnostics diagnostics,
+        IFileSharer sharer,
+        IPackagedFiles packagedFiles)
     {
         _connection = connection;
         _identityStore = identityStore;
         _navigator = navigator;
+        _diagnostics = diagnostics;
+        _sharer = sharer;
+        _packagedFiles = packagedFiles;
         _connection.StatusChanged += OnConnectionChanged;
+        Diagnostics = new DiagnosticsSwitchViewModel(diagnostics);
+        Diagnostics.PropertyChanged += (_, _) => ShareLogCommand.NotifyCanExecuteChanged();
     }
+
+    public DiagnosticsSwitchViewModel Diagnostics { get; }
 
     /// <summary>The shell disposes a page it navigates away from, which is what unhooks this.</summary>
     public void Dispose() => _connection.StatusChanged -= OnConnectionChanged;
@@ -71,7 +92,9 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
         ? info.Capture.JpegQuality.ToString(CultureInfo.CurrentCulture)
         : Resources.Settings_NotAvailable;
 
-    public string AppVersion { get; } =
+    public string AppVersion => CurrentAppVersion;
+
+    internal static string CurrentAppVersion { get; } =
         typeof(SettingsViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
             ?.InformationalVersion.Split('+')[0]
         ?? Resources.Settings_NotAvailable;
@@ -92,6 +115,16 @@ public sealed partial class SettingsViewModel : PageViewModel, IDisposable
     }
 
     private bool CanCheck() => !IsChecking;
+
+    /// <summary>A log left from an earlier session can still be shared after the switch is turned off.</summary>
+    [RelayCommand(CanExecute = nameof(CanShareLog))]
+    private void ShareLog() => Diagnostics.Message =
+        _sharer.Share(_diagnostics.LogFiles, Resources.Settings_ShareLog) ? null : Resources.Settings_ShareLogFailed;
+
+    private bool CanShareLog() => _diagnostics.LogFiles.Count > 0;
+
+    [RelayCommand]
+    private void OpenLicenses() => _navigator.NavigateTo(new LicensesViewModel(_packagedFiles));
 
     [RelayCommand]
     private void Unpair() => IsConfirmingUnpair = true;

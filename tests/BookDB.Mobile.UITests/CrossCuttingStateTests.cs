@@ -3,11 +3,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Shapes;
 using Avalonia.VisualTree;
+using BookDB.Mobile.Connection;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Scanning;
 using BookDB.Mobile.Tests;
 using BookDB.Mobile.ViewModels;
 using BookDB.Mobile.Views;
@@ -67,7 +67,7 @@ public class CrossCuttingStateTests : HeadlessTest
         {
             var scanner = new FakeBarcodeScanner { NextScan = BarcodeScan.PermissionDenied };
             var page = new IsbnScanViewModel(
-                scanner, ScreenRegistry.Connected(), new FakeStagingStore(), new FakeDeviceSettings(), _ => { });
+                scanner, ScreenRegistry.Connected(), new FakeStagingStore(), new FakeDeviceSettings(), (_, _) => { });
             var window = Phone.Show(new IsbnScanView { DataContext = page });
 
             Assert.Empty(window.Showing(Resources.Camera_PermissionDenied));
@@ -92,7 +92,7 @@ public class CrossCuttingStateTests : HeadlessTest
         {
             var scanner = new FakeBarcodeScanner { NextScan = BarcodeScan.CameraUnavailable };
             var page = new IsbnScanViewModel(
-                scanner, ScreenRegistry.Connected(), new FakeStagingStore(), new FakeDeviceSettings(), _ => { });
+                scanner, ScreenRegistry.Connected(), new FakeStagingStore(), new FakeDeviceSettings(), (_, _) => { });
             var window = Phone.Show(new IsbnScanView { DataContext = page });
 
             await page.ScanCommand.ExecuteAsync(null);

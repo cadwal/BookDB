@@ -26,7 +26,6 @@
         <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
     </Style>
 
-    <!-- Saved search empty hint: 12px, #999999 — replaces Opacity="0.6" -->
     <Style Selector="TextBlock.facetHint">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource BrushTextTertiary}" />

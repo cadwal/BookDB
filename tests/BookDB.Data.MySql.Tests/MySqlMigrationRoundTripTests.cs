@@ -3,18 +3,17 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using BookDB.Data.DbContexts;
-using BookDB.Data.Interfaces;
 using BookDB.Data.Sqlite;
-using BookDB.Logic.Services;
-using BookDB.Models;
+using BookDB.Logic.Library;
+using BookDB.Models.Results;
 using BookDB.Models.Entities;
 using BookDB.Models.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Data.MySql.Tests;
 
@@ -65,10 +64,12 @@ internal static class MigrationTestData
         await db.SaveChangesAsync(ct);
 
         var book = new Book { Title = "A History of Computing", PublisherId = publisher.PublisherId, Added = BookAdded, Updated = BookAdded };
+        ReaderwareBookFields.Fill(book);
         db.Books.Add(book);
         await db.SaveChangesAsync(ct);
 
         db.BookContributors.Add(new BookContributor { BookId = book.BookId, PersonId = person.PersonId, ContributorRoleId = roleId });
+        VolumeAndChapterContents.Add(db, book.BookId, person.PersonId, roleId);
         db.BookCategories.Add(new BookCategory { BookId = book.BookId, CategoryId = categoryId });
         db.BookImages.Add(new BookImage { BookId = book.BookId, ImageData = CoverBytes, MimeType = "image/png", BookImageTypeId = imageTypeId, IsPrimary = true, Added = BookAdded });
         var borrower = new Borrower { StatusId = borrowerStatusId, FirstName = "Grace" };
@@ -96,22 +97,14 @@ public abstract class MySqlMigrationRoundTripTests : IDisposable
     protected MySqlMigrationRoundTripTests(MySqlTestDbFixture mysql)
     {
         _mysql = mysql;
-        _sqliteSourcePath = Path.Combine(Path.GetTempPath(), $"bookdb_mig_src_{Guid.NewGuid():N}.db");
-        _sqliteTargetPath = Path.Combine(Path.GetTempPath(), $"bookdb_mig_dst_{Guid.NewGuid():N}.db");
+        _sqliteSourcePath = Path.Combine(TestTemp.Root, $"bookdb_mig_src_{Guid.NewGuid():N}.db");
+        _sqliteTargetPath = Path.Combine(TestTemp.Root, $"bookdb_mig_dst_{Guid.NewGuid():N}.db");
     }
 
     public void Dispose()
     {
-        // This database's pool only — ClearAllPools() is process-wide and disposes the native
-        // handle of connections other test classes are using in parallel.
-        using (var poolKey = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_sqliteSourcePath}"))
-            Microsoft.Data.Sqlite.SqliteConnection.ClearPool(poolKey);
-        using (var poolKey = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_sqliteTargetPath}"))
-            Microsoft.Data.Sqlite.SqliteConnection.ClearPool(poolKey);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        try { File.Delete(_sqliteSourcePath); } catch { /* best effort */ }
-        try { File.Delete(_sqliteTargetPath); } catch { /* best effort */ }
+        SqliteTestDatabase.Delete(_sqliteSourcePath);
+        SqliteTestDatabase.Delete(_sqliteTargetPath);
     }
 
     [Fact]
@@ -136,6 +129,8 @@ public abstract class MySqlMigrationRoundTripTests : IDisposable
         {
             var book = await my.Books.SingleAsync(ct);
             Assert.Equal(MigrationTestData.BookAdded, book.Added);
+            await ReaderwareBookFields.AssertCarriedAsync(my, book, ct);
+            await VolumeAndChapterContents.AssertCarriedAsync(my, ct);
             var image = await my.BookImages.SingleAsync(ct);
             Assert.Equal(MigrationTestData.CoverBytes, image.ImageData);
 
@@ -158,6 +153,8 @@ public abstract class MySqlMigrationRoundTripTests : IDisposable
         await using (var sq = await sqliteTarget.CreateDbContextAsync(ct))
         {
             Assert.Equal(1, await sq.Books.CountAsync(ct));
+            await ReaderwareBookFields.AssertCarriedAsync(sq, await sq.Books.SingleAsync(ct), ct);
+            await VolumeAndChapterContents.AssertCarriedAsync(sq, ct);
             Assert.Equal(1, await sq.Loans.CountAsync(ct));
             var image = await sq.BookImages.SingleAsync(ct);
             Assert.Equal(MigrationTestData.CoverBytes, image.ImageData);

@@ -15,4 +15,10 @@ public sealed class BookQuery
 
     /// <summary>Exact match from a scanned barcode — the "do I own this?" path, distinct from search.</summary>
     [ProtoMember(5)] public string? Isbn { get; set; }
+
+    /// <summary>
+    /// Only the books this person is an author of; wins over <see cref="Search"/>, and an ISBN wins over it. A
+    /// desktop that predates it ignores it, so the phone sends the person's name as the search as well.
+    /// </summary>
+    [ProtoMember(6)] public int? AuthorId { get; set; }
 }

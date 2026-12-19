@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Net.Sockets;
-using BookDB.Data.PostgreSQL;
 using Npgsql;
 using Xunit;
 

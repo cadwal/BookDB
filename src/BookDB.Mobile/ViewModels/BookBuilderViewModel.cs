@@ -4,8 +4,9 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using BookDB.Contracts;
+using BookDB.Mobile.Connection;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Scanning;
 using BookDB.Mobile.Staging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -28,17 +29,26 @@ public sealed partial class BookBuilderViewModel : PageViewModel
 
     private CaptureSlotViewModel? _activeSlot;
 
+    /// <param name="isbn">The ISBN the set is for.</param>
+    /// <param name="scanner">Takes the photographs.</param>
+    /// <param name="probe">Says whether capture is available on this device.</param>
+    /// <param name="connection">The link to the desktop.</param>
+    /// <param name="onStaged">Called when the set is finished, with the staged book and what was done to it.</param>
     /// <param name="editing">A set already staged, re-opened to re-take, add or drop a photo. It keeps its id,
     /// so finishing replaces that book rather than staging a second copy of it.</param>
+    /// <param name="lookupAnswer">What the computer said about the ISBN when it was scanned, or why nobody was
+    /// asked; none for a book re-opened from the batch, whose answer is long gone.</param>
     public BookBuilderViewModel(
         string isbn,
         IDocumentScanner scanner,
         ICaptureAvailabilityProbe probe,
         IConnectionService connection,
         Action<StagedBook, StageAction> onStaged,
-        StagedBook? editing = null)
+        StagedBook? editing = null,
+        string? lookupAnswer = null)
     {
         Isbn = isbn;
+        LookupAnswer = lookupAnswer;
         _scanner = scanner;
         _probe = probe;
         _connection = connection;
@@ -68,6 +78,12 @@ public sealed partial class BookBuilderViewModel : PageViewModel
     public string Isbn { get; }
 
     public string IsbnLine => string.Format(CultureInfo.CurrentCulture, Resources.Builder_IsbnLabel, Isbn);
+
+    /// <summary>The scan page's answer line, kept in view while the photos are taken: a book no source knew is
+    /// worth a better photo of its back cover.</summary>
+    public string? LookupAnswer { get; }
+
+    public bool HasLookupAnswer => !string.IsNullOrEmpty(LookupAnswer);
 
     public IReadOnlyList<CaptureSlotViewModel> Slots { get; }
 

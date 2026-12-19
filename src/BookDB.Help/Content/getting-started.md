@@ -19,7 +19,7 @@ Already have a library in Readerware? You don't have to re-enter it:
 
 - Use **File → Import Readerware backup…**, or the **Import Readerware backup** button on the empty-library screen.
 - Point the wizard at a Readerware **backup .zip** or the extracted **backup folder**.
-- The wizard previews what it found, lets you pick a target collection, then imports.
+- Pick a target collection; the wizard previews what it found, including loans and borrowers, asks what to do with books you already have, then imports.
 
 See the **Import guide** tab for a step-by-step walkthrough.
 
@@ -33,7 +33,7 @@ To share one library across devices, or to use PostgreSQL / MySQL, open **Settin
 
 - **Collections** group your books (Fiction, Non-Fiction, Comics, …). Set one when you add a book, and change it any time by editing the book.
 - **Edit** a book to adjust its details, cover, and contributors. Author and other contributor names reuse existing people as you type, so the same person isn't duplicated.
-- **Search and filter** from the toolbar to find anything as your library grows.
+- **Search** from the box above the book list: it finds books by their title and text, and by the names of their authors and other contributors, their series and their publisher. **Filter** from the panel on the left.
 
 ## Where to go next
 

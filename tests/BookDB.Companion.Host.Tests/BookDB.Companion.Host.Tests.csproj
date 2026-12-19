@@ -36,4 +36,8 @@
     <ProjectReference Include="..\..\src\BookDB.Mobile\BookDB.Mobile.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\BookDB.TestSupport\TestTemp.cs" Link="TestSupport\TestTemp.cs" />
+  </ItemGroup>
+
 </Project>

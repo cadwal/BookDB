@@ -1,3 +1,4 @@
+using BookDB.Data.Sqlite;
 using System;
 using System.IO;
 using System.Linq;
@@ -6,20 +7,21 @@ using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Data.DbContexts;
 using BookDB.Logic.Import;
-using BookDB.Logic.Services;
+using BookDB.Logic.Lookups;
 using DbUp;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Logic.Tests.Import;
 
 /// <summary>
 /// End-to-end test of the Readerware live-DB import path: synthetic DSV (as SqlTool's <c>\x</c> emits)
-/// → the real <see cref="ReaderwareDbExportService.ConvertDsvToBackupFile"/> → the real
+/// → the real <see cref="ReaderwareDbExportService.ConvertDsvToBackupFile(string,string)"/> → the real
 /// <see cref="ReaderwareBackupParser"/> → the real <see cref="ImportService"/> → a temp SQLite database.
-/// This proves the converter's output format flows through the importer unchanged, with lookups and
-/// images resolved.
+/// This proves the converter's output format flows through the importer unchanged, with lookups, images, the
+/// borrower and the loan resolved.
 /// </summary>
 public sealed class ReaderwareDbImportIntegrationTests : IDisposable
 {
@@ -35,8 +37,8 @@ public sealed class ReaderwareDbImportIntegrationTests : IDisposable
 
     public ReaderwareDbImportIntegrationTests()
     {
-        _dbPath = Path.Combine(Path.GetTempPath(), $"bookdb_rwint_{Guid.NewGuid():N}.db");
-        _backupDir = Path.Combine(Path.GetTempPath(), $"bookdb_rwint_backup_{Guid.NewGuid():N}");
+        _dbPath = Path.Combine(TestTemp.Root, $"bookdb_rwint_{Guid.NewGuid():N}.db");
+        _backupDir = Path.Combine(TestTemp.Root, $"bookdb_rwint_backup_{Guid.NewGuid():N}");
         Directory.CreateDirectory(_backupDir);
 
         var connectionString = $"Data Source={_dbPath}";
@@ -51,7 +53,7 @@ public sealed class ReaderwareDbImportIntegrationTests : IDisposable
             throw new InvalidOperationException($"DbUp migration failed: {result.Error}");
 
         var options = new DbContextOptionsBuilder<BookDbContext>()
-            .UseSqlite(connectionString)
+            .UseBookDbSqlite(connectionString)
             .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
             .Options;
         _factory = new TestBookDbContextFactory(options);
@@ -61,9 +63,7 @@ public sealed class ReaderwareDbImportIntegrationTests : IDisposable
 
     public void Dispose()
     {
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        try { File.Delete(_dbPath); } catch { /* best effort */ }
+        SqliteTestDatabase.Delete(_dbPath);
         try { Directory.Delete(_backupDir, recursive: true); } catch { /* best effort */ }
     }
 
@@ -86,6 +86,11 @@ public sealed class ReaderwareDbImportIntegrationTests : IDisposable
             $"1{Col}The Great Book{Col}978-INT-001{Col}2{Col}5{Col}3{Col}7{Col}1{Row}" +
             $"2{Col}Second Book{Col}978-INT-002{Col}-1{Col}-1{Col}-1{Col}-1{Col}0{Row}";
         Convert("READERWARE", reader);
+
+        Convert("BORROWER", $"BRWR_ROWKEY{Col}BRWR_FNAME{Col}BRWR_LNAME{Row}1{Col}Anna{Col}Andersson{Row}");
+        Convert("LOANS",
+            $"LN_ROWKEY{Col}LN_ITEM_ROWKEY{Col}LN_BRWR_ROWKEY{Col}LN_OUT_DATE{Col}LN_DUE_DATE{Col}LN_IN_DATE{Row}" +
+            $"1{Col}1{Col}1{Col}2026-10-01{Col}2026-10-15{Col}{Row}");
     }
 
     private ImportService CreateImportService()
@@ -100,6 +105,8 @@ public sealed class ReaderwareDbImportIntegrationTests : IDisposable
         Assert.Equal(2, preview.TotalRecords);
         Assert.Equal(2, preview.RecordsWithIsbn);
         Assert.Equal(1, preview.RecordsWithCovers);
+        Assert.Equal(1, preview.BorrowerCount);
+        Assert.Equal(1, preview.LoanCount);
         Assert.Empty(preview.Warnings);
 
         // The first row resolves its author from the CONTRIBUTOR file and reports a cover.
@@ -109,7 +116,7 @@ public sealed class ReaderwareDbImportIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task ImportPersistsBooksLookupsContributorAndCover()
+    public async Task ImportPersistsBooksLookupsContributorCoverAndLoan()
     {
         var svc = CreateImportService();
         var result = await svc.ImportAsync(_backupDir, collectionId: 1,
@@ -117,8 +124,10 @@ public sealed class ReaderwareDbImportIntegrationTests : IDisposable
 
         Assert.Equal(2, result.Imported);
         Assert.Equal(0, result.Skipped);
-        Assert.Empty(result.Errors);
+        Assert.Empty(result.Messages);
         Assert.False(result.WasCancelled);
+        Assert.Equal(1, result.BorrowersAdded);
+        Assert.Equal(1, result.LoansAdded);
 
         await using var db = await _factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
 
@@ -138,6 +147,11 @@ public sealed class ReaderwareDbImportIntegrationTests : IDisposable
             .ToListAsync(TestContext.Current.CancellationToken);
         Assert.Single(images);
         Assert.True(images[0].IsPrimary);
+
+        var loan = await db.Loans.Include(entry => entry.Borrower).SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(book.BookId, loan.BookId);
+        Assert.Equal("Andersson", loan.Borrower!.LastName);
+        Assert.Null(loan.ReturnedDate);
     }
 
     /// <summary>Fixed "Skip" overwrite policy.</summary>

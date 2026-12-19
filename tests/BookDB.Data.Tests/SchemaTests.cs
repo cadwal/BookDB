@@ -5,9 +5,9 @@ using Xunit;
 
 namespace BookDB.Data.Tests;
 
-public sealed class SchemaTests(TestDbFixture fixture) : IClassFixture<TestDbFixture>
+public sealed class SchemaTests(SqliteTestDbFixture fixture) : IClassFixture<SqliteTestDbFixture>
 {
-    private readonly TestDbFixture _fixture = fixture;
+    private readonly SqliteTestDbFixture _fixture = fixture;
 
     [Fact]
     public async Task AllBookColumnsExist()
@@ -26,7 +26,10 @@ public sealed class SchemaTests(TestDbFixture fixture) : IClassFixture<TestDbFix
             "ItemValue", "ValuationDate",
             "AmazonNewValue", "AmazonUsedValue", "AmazonCollectibleValue",
             "AmazonNewCount", "AmazonUsedCount", "AmazonCollectibleCount",
-            "SalesRank", "LexileLevel"
+            "SalesRank", "LexileLevel",
+            "Barcode", "UserNumber", "CoverConditionId",
+            "SalePrice", "SalePriceCurrency", "SaleDate", "BuyerWaiting",
+            "WeightUnit"
         };
 
         var foundColumns = new List<string>();
@@ -56,7 +59,7 @@ public sealed class SchemaTests(TestDbFixture fixture) : IClassFixture<TestDbFix
     [Fact]
     public async Task JoinTablesExist()
     {
-        var requiredTables = new[] { "BookContributor", "BookCategory", "CategoryCollection" };
+        var requiredTables = new[] { "BookContributor", "BookCategory" };
         var existingTables = new List<string>();
 
         await using var conn = new SqliteConnection(_fixture.ConnectionString);
@@ -75,6 +78,7 @@ public sealed class SchemaTests(TestDbFixture fixture) : IClassFixture<TestDbFix
         {
             Assert.Contains(table, existingTables);
         }
+        Assert.DoesNotContain("CategoryCollection", existingTables);
     }
 
     [Fact]
@@ -340,6 +344,26 @@ public sealed class SchemaTests(TestDbFixture fixture) : IClassFixture<TestDbFix
         Assert.Contains("BorrowerId", columns);
         Assert.Contains("LoanedDate", columns);
         Assert.Contains("ReturnedDate", columns);
+    }
+
+    [Theory]
+    [InlineData("SELECT 1 FROM Loan WHERE BookId = 1 AND ReturnedDate IS NULL", "IX_Loan_BookId")]
+    [InlineData("SELECT 1 FROM Loan WHERE BorrowerId = 1", "IX_Loan_BorrowerId")]
+    public async Task ALoanIsFoundByItsBookAndItsBorrower_ThroughAnIndex(string lookup, string index)
+    {
+        var plan = new List<string>();
+
+        await using var conn = new SqliteConnection(_fixture.ConnectionString);
+        await conn.OpenAsync(TestContext.Current.CancellationToken);
+
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = "EXPLAIN QUERY PLAN " + lookup;
+
+        await using var reader = await cmd.ExecuteReaderAsync(TestContext.Current.CancellationToken);
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+            plan.Add(reader.GetString(3));
+
+        Assert.Contains(plan, step => step.StartsWith("SEARCH Loan") && step.Contains($"INDEX {index}"));
     }
 
     [Fact]

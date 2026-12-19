@@ -1,14 +1,17 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Contracts;
-using BookDB.Logic.Services;
-using BookDB.Mobile.Services;
+using BookDB.Logic.Companion;
+using BookDB.Mobile.Connection;
 using BookDB.Mobile.Staging;
+using BookDB.Mobile.Upload;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Companion.Host.Tests;
 
@@ -19,7 +22,7 @@ namespace BookDB.Companion.Host.Tests;
 /// </summary>
 public sealed class MobileUploadFlowTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"bookdb_upload_{Guid.NewGuid():N}");
+    private readonly string _dir = Path.Combine(TestTemp.Root, $"bookdb_upload_{Guid.NewGuid():N}");
 
     public void Dispose()
     {
@@ -69,7 +72,7 @@ public sealed class MobileUploadFlowTests : IDisposable
     };
 
     /// <summary>A real JPEG: the staging store re-encodes what it is given to make the tray thumbnail.</summary>
-    private static byte[] Jpeg(byte tint)
+    internal static byte[] Jpeg(byte tint)
     {
         using var bitmap = new SkiaSharp.SKBitmap(40, 60);
         using var canvas = new SkiaSharp.SKCanvas(bitmap);
@@ -176,5 +179,80 @@ public sealed class MobileUploadFlowTests : IDisposable
         Assert.Equal(UploadResult.Completed, await upload.RunAsync(seen.Add, TestContext.Current.CancellationToken));
         Assert.Empty(staging.Items);
         Assert.Contains(seen, status => status.State == BatchItemState.AlreadyOwned);
+    }
+
+    /// <summary>
+    /// The screen binds to what the statuses change, so each must arrive on the thread the run was started on.
+    /// The gRPC client reads the upload stream on a thread of its own, and a book failed on the phone is
+    /// reported from inside that stream. A book before it makes the client write first.
+    /// </summary>
+    [Fact]
+    public async Task ABookFailedOnThePhone_IsReportedOnTheCallersThread()
+    {
+        await using var harness = new CompanionHostHarness();
+        var client = await ConnectedAsync(harness);
+
+        var staging = new FileStagingStore(_dir);
+        staging.Save(Book("aaa1", "9780306406157"));
+        staging.Save(Book("bbb2", "9789100120115", ScanImageType.FrontCover));
+
+        // No photo fits a frame this small.
+        var upload = new UploadService(staging, new LiveConnection(() => client), maxFrameBytes: 1025);
+
+        var seen = new ConcurrentQueue<(BatchItemStatus Status, int Thread)>();
+        using var caller = new SingleThreadContext();
+        var result = await caller.RunAsync(() => upload.RunAsync(
+            status => seen.Enqueue((status, Environment.CurrentManagedThreadId)), TestContext.Current.CancellationToken));
+
+        Assert.Equal(UploadResult.Completed, result);
+        Assert.Contains(seen, entry => entry.Status is { ClientItemId: "bbb2", Failure: BatchItemFailure.ImageRejected });
+        Assert.All(seen, entry => Assert.Equal(caller.ThreadId, entry.Thread));
+    }
+
+    /// <summary>One thread that runs everything posted to it, as a UI thread does.</summary>
+    private sealed class SingleThreadContext : SynchronizationContext, IDisposable
+    {
+        private readonly BlockingCollection<(SendOrPostCallback Callback, object? State)> _work = [];
+        private readonly Thread _thread;
+
+        public SingleThreadContext()
+        {
+            _thread = new Thread(() =>
+            {
+                SetSynchronizationContext(this);
+                foreach (var (callback, state) in _work.GetConsumingEnumerable())
+                    callback(state);
+            })
+            { IsBackground = true };
+            _thread.Start();
+        }
+
+        public int ThreadId => _thread.ManagedThreadId;
+
+        public override void Post(SendOrPostCallback callback, object? state) => _work.Add((callback, state));
+
+        public Task<T> RunAsync<T>(Func<Task<T>> action)
+        {
+            var finished = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Post(async _ =>
+            {
+                try
+                {
+                    finished.SetResult(await action());
+                }
+                catch (Exception exception)
+                {
+                    finished.SetException(exception);
+                }
+            }, null);
+            return finished.Task;
+        }
+
+        public void Dispose()
+        {
+            _work.CompleteAdding();
+            _thread.Join();
+            _work.Dispose();
+        }
     }
 }

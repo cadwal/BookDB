@@ -13,7 +13,5 @@ public class Collection : INamedLookup
 
     public ICollection<Book> Books { get; set; } = [];
 
-    public ICollection<CategoryCollection> CategoryCollections { get; set; } = [];
-
     int INamedLookup.Id => CollectionId;
 }

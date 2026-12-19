@@ -11,7 +11,7 @@ namespace BookDB.Logic.Import;
 /// <summary>
 /// Loads all Readerware lookup list files from a backup folder into in-memory dictionaries.
 /// All list files share the same format: two columns (ROWKEY, LISTITEM), UTF-16 BE, no BOM, no extension.
-/// FK value -1 = null (never look up).
+/// A key of -1 stands for no entry.
 /// </summary>
 public sealed class ImportLookupCache
 {
@@ -22,7 +22,7 @@ public sealed class ImportLookupCache
         "FORMAT_LIST", "CATEGORY_LIST", "SERIES_LIST", "MY_RATING_LIST",
         "CONDITION_LIST", "LOCATION_LIST", "PUBLICATION_PLACE_LIST", "EDITION_LIST",
         "LANGUAGE_LIST", "OWNER_LIST", "SOURCE_LIST", "STATUS_LIST",
-        "PUBLISHER_LIST", "PURCHASE_PLACE_LIST", "READING_LEVEL_LIST"
+        "PUBLISHER_LIST", "PURCHASE_PLACE_LIST", "READING_LEVEL_LIST", ReaderwareColumnCatalogue.SignedList
     };
 
     /// <summary>Load all available list files from the backup folder. Missing files are silently skipped.</summary>
@@ -37,7 +37,7 @@ public sealed class ImportLookupCache
     }
 
     /// <summary>
-    /// Resolve an integer FK to its string value.
+    /// Resolve a row key to its entry.
     /// Returns null if rowKey is -1, file is missing, or rowKey not found.
     /// </summary>
     public string? Resolve(string fileName, int rowKey)
@@ -67,9 +67,7 @@ public sealed class ImportLookupCache
 
         while (csv.Read())
         {
-            var rowKeyStr = csv.GetField(0);
-            var listItem  = csv.GetField(1);
-            if (int.TryParse(rowKeyStr, out var rowKey) && listItem is not null)
+            if (ReaderwareColumnCheck.TryReadKey(csv.GetField("ROWKEY"), out var rowKey) && csv.GetField("LISTITEM") is { } listItem)
                 result[rowKey] = listItem;
         }
 

@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Desktop.Services;
+using BookDB.Desktop.Library;
 
 namespace BookDB.Desktop.Tests.Helpers;
 
@@ -11,9 +11,9 @@ namespace BookDB.Desktop.Tests.Helpers;
 /// </summary>
 public sealed class PassThroughWriteGuard : IRemoteWriteGuard
 {
-    public async Task<WriteResult> ExecuteAsync(Func<CancellationToken, Task> write, CancellationToken ct = default)
+    public async Task<WriteResult> ExecuteAsync(Func<CancellationToken, Task> write, CancellationToken cancellationToken = default)
     {
-        await write(ct);
+        await write(cancellationToken);
         return WriteResult.Saved;
     }
 }

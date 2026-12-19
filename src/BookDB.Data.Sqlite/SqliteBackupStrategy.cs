@@ -6,7 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interfaces;
-using BookDB.Models;
+using BookDB.Models.Configuration;
+using BookDB.Models.Progress;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -59,10 +60,13 @@ public sealed class SqliteBackupStrategy : IBackupStrategy
             await dbContext.Database.ExecuteSqlAsync($"VACUUM INTO {snapshot}", ct);
 
             progress?.Report(new ProgressUpdate<BackupProgressStep>(BackupProgressStep.CreatingArchive));
-            using var archive = ZipFile.Open(zipPath, ZipArchiveMode.Create);
-            archive.CreateEntryFromFile(snapshot, "library.db");
-            if (ExistingConfigPath is { } configPath)
-                archive.CreateEntryFromFile(configPath, "config.json");
+            WholeFile.Write(zipPath, partialPath =>
+            {
+                using var archive = ZipFile.Open(partialPath, ZipArchiveMode.Create);
+                archive.CreateEntryFromFile(snapshot, "library.db");
+                if (ExistingConfigPath is { } configPath)
+                    archive.CreateEntryFromFile(configPath, "config.json");
+            });
         }
         finally
         {

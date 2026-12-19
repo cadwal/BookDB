@@ -1,5 +1,3 @@
-using System;
-
 namespace BookDB.Contracts;
 
 /// <summary>Broadcast by a phone looking for the desktop it is already paired with.</summary>

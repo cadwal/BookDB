@@ -4,10 +4,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Logic.Import;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Logic.Tests.Import;
 
@@ -29,7 +29,7 @@ public class ReaderwareParserTests : IDisposable
 
     private string CreateTempDir()
     {
-        var dir = Path.Combine(Path.GetTempPath(), $"rw_test_{Guid.NewGuid():N}");
+        var dir = Path.Combine(TestTemp.Root, $"rw_test_{Guid.NewGuid():N}");
         Directory.CreateDirectory(dir);
         _tempDirs.Add(dir);
         return dir;
@@ -88,7 +88,7 @@ public class ReaderwareParserTests : IDisposable
         cols[17] = "";                        // PAGES
         cols[18] = "-1";                      // EDITION
         cols[19] = "-1";                      // CONTENT_LANGUAGE
-        cols[20] = "false";                   // SIGNED
+        cols[20] = "-1";                      // SIGNED
         cols[21] = "";                        // DIMENSIONS
         cols[22] = "-1";                      // READING_LEVEL
         cols[23] = "";                        // LEXILE_LEVEL
@@ -201,7 +201,7 @@ public class ReaderwareParserTests : IDisposable
         var result = await parser.ParseAsync(folder, TestContext.Current.CancellationToken);
 
         Assert.Single(result.Books);
-        Assert.Equal(-1, result.Books[0].FormatRowKey);
+        Assert.Null(result.Books[0].FormatName);
     }
 
     [Fact]
@@ -240,7 +240,7 @@ public class ReaderwareParserTests : IDisposable
         ]);
 
         // Create a zip containing the backup folder
-        var zipPath = Path.Combine(Path.GetTempPath(), $"test_{Guid.NewGuid():N}.zip");
+        var zipPath = Path.Combine(TestTemp.Root, $"test_{Guid.NewGuid():N}.zip");
         try
         {
             ZipFile.CreateFromDirectory(sourceFolder, zipPath);
@@ -249,13 +249,31 @@ public class ReaderwareParserTests : IDisposable
             var result = await parser.ParseAsync(zipPath, TestContext.Current.CancellationToken);
 
             Assert.NotEmpty(result.Books);
-            // Verify temp dir was cleaned up — hard to verify exactly, but parse succeeded
         }
         finally
         {
             if (File.Exists(zipPath))
                 File.Delete(zipPath);
         }
+    }
+
+    [Fact]
+    public async Task AZipThatFailsPartway_LeavesNoCopyBehind()
+    {
+        var marker = $"marker_{Guid.NewGuid():N}";
+        var zipPath = Path.Combine(CreateTempDir(), "broken.zip");
+        using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+        {
+            zip.CreateEntry(marker);
+            zip.CreateEntry("../outside"); // refused when the extraction reaches it, after the first is written
+        }
+
+        await Assert.ThrowsAsync<IOException>(() =>
+            new ReaderwareBackupParser().ParseAsync(zipPath, TestContext.Current.CancellationToken));
+
+        Assert.DoesNotContain(
+            Directory.EnumerateDirectories(Path.GetTempPath(), "bookdb_import_*"),
+            copy => File.Exists(Path.Combine(copy, marker)));
     }
 
     [Fact]
@@ -271,7 +289,7 @@ public class ReaderwareParserTests : IDisposable
         var parser = new ReaderwareBackupParser();
         var result = await parser.ParseAsync(folder, TestContext.Current.CancellationToken);
 
-        Assert.Contains(result.Warnings, w => w.Contains("DBCATALOG40"));
+        Assert.Contains(result.Warnings, w => w.Kind == ImportMessageKind.VersionFileMissing);
     }
 
     [Theory]
@@ -466,8 +484,9 @@ public class ReaderwareParserTests : IDisposable
         Assert.Equal("PR6068.O93", book.CallNumber);
         Assert.Equal("21 x 14 cm", book.Dimensions);
         Assert.Equal(0.35m, book.Weight);
+        Assert.Null(book.WeightUnit);
         Assert.Equal(25.00m, book.ItemValue);
-        Assert.Equal(DateTime.Parse("2024-01-15"), book.ValuationDate);
+        Assert.Equal(new DateTime(2024, 1, 15), book.ValuationDate);
         Assert.Equal(19.99m, book.AmazonNewValue);
         Assert.Equal(5.50m, book.AmazonUsedValue);
         Assert.Equal(45.00m, book.AmazonCollectibleValue);
@@ -475,7 +494,94 @@ public class ReaderwareParserTests : IDisposable
         Assert.Equal(8, book.AmazonUsedCount);
         Assert.Equal(3, book.AmazonCollectibleCount);
         Assert.Equal(54321, book.SalesRank);
-        Assert.Equal(890, book.LexileLevel);
+        Assert.Equal("890", book.LexileLevel);
+    }
+
+    [Theory]
+    [InlineData("710L", "710L")]
+    [InlineData("AD590L", "AD590L")]
+    [InlineData("BR100L", "BR100L")]
+    [InlineData(" 890 ", "890")]
+    public async Task ParseRow_ALexileLevel_ComesAcrossAsWritten(string text, string expected)
+    {
+        var folder = CreateTempDir();
+        WriteDbCatalog40(folder);
+        var cols = MakeRow(rowKey: 7, title: "Lexile").Split(',');
+        cols[23] = text;
+        WriteReaderwareFile(folder, [string.Join(",", cols)]);
+
+        var result = await new ReaderwareBackupParser().ParseAsync(folder, TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, Assert.Single(result.Books).LexileLevel);
+        Assert.Empty(result.Warnings);
+    }
+
+    private static readonly Dictionary<string, (int Index, Func<ParsedBook, object?> Field)> ReadColumns = new()
+    {
+        ["PURCHASE_DATE"] = (52, book => book.PurchaseDate),
+        ["DATE_ENTERED"] = (48, book => book.DateEntered),
+        ["PURCHASE_PRICE"] = (51, book => book.PurchasePrice),
+        ["ITEM_VALUE"] = (55, book => book.ItemValue),
+        ["PAGES"] = (17, book => book.Pages),
+        ["NEW_COUNT"] = (70, book => book.AmazonNewCount),
+        ["WEIGHT"] = (76, book => book.Weight),
+    };
+
+    [Theory]
+    [InlineData("PURCHASE_DATE", "31st of Smarch")]
+    [InlineData("DATE_ENTERED", "2024-13-45")]
+    [InlineData("PURCHASE_PRICE", "twelve dollars")]
+    [InlineData("ITEM_VALUE", "1.2.3")]
+    [InlineData("PAGES", "about 300")]
+    [InlineData("NEW_COUNT", "2.5")]
+    [InlineData("WEIGHT", "7.8 stone")]
+    [InlineData("WEIGHT", "heavy")]
+    public async Task ParseRow_AnUnreadableValue_IsNamedWithItsBookAndField(string column, string text)
+    {
+        var folder = CreateTempDir();
+        WriteDbCatalog40(folder);
+        var (index, field) = ReadColumns[column];
+        var cols = MakeRow(rowKey: 7, title: "Odd Values").Split(',');
+        cols[index] = text;
+        WriteReaderwareFile(folder, [string.Join(",", cols)]);
+
+        var result = await new ReaderwareBackupParser().ParseAsync(folder, TestContext.Current.CancellationToken);
+
+        Assert.Null(field(Assert.Single(result.Books)));
+        Assert.Equal(
+            new ImportMessage(ImportMessageKind.UnreadableValue, Book: "Odd Values", Field: column, Value: text),
+            Assert.Single(result.Warnings));
+    }
+
+    [Fact]
+    public async Task ParseRow_AnUnreadableValueOfAnUntitledBook_IsNamedByItsRowKey()
+    {
+        var folder = CreateTempDir();
+        WriteDbCatalog40(folder);
+        var cols = MakeRow(rowKey: 7, title: "").Split(',');
+        cols[17] = "many";
+        WriteReaderwareFile(folder, [string.Join(",", cols)]);
+
+        var result = await new ReaderwareBackupParser().ParseAsync(folder, TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            new ImportMessage(ImportMessageKind.UnreadableValue, Book: "7", Field: "PAGES", Value: "many"),
+            Assert.Single(result.Warnings));
+    }
+
+    [Fact]
+    public async Task ParseRow_ALongUnreadableValue_IsShownByItsStart()
+    {
+        var folder = CreateTempDir();
+        WriteDbCatalog40(folder);
+        var text = new string('x', 200);
+        var cols = MakeRow(rowKey: 7, title: "Long Value").Split(',');
+        cols[52] = text;
+        WriteReaderwareFile(folder, [string.Join(",", cols)]);
+
+        var result = await new ReaderwareBackupParser().ParseAsync(folder, TestContext.Current.CancellationToken);
+
+        Assert.Equal(text[..80], Assert.Single(result.Warnings).Value);
     }
 
     // Valid minimal JPEG hex: SOI (FFD8FF) + APP0 marker
@@ -509,6 +615,40 @@ public class ReaderwareParserTests : IDisposable
         Assert.Contains(result.FullImagesByRowKey[1], t => t.ImageIndex == 1);
     }
 
+    [Fact]
+    public async Task LoadImageFile_ShortImageData_IsReportedWithItsFileAndRow()
+    {
+        var folder = CreateTempDir();
+        WriteDbCatalog40(folder);
+        WriteReaderwareFile(folder, [MakeRow(rowKey: 1, title: "Short Cover")]);
+        WriteImageFile(folder, "FULL_IMAGES",
+            "ROWKEY,ROW_ID,IMAGE_INDEX,IMAGE_DATA,IMAGE_DESC,FILLER1,FILLER2\r\n1,1,0,0102,,\r\n");
+
+        var result = await new ReaderwareBackupParser().ParseAsync(folder, TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            new ImportMessage(ImportMessageKind.ImageDataTooShort, Book: "1", Field: "FULL_IMAGES"),
+            Assert.Single(result.Warnings));
+    }
+
+    [Fact]
+    public async Task LoadImageFile_InvalidImageData_ReportsTheKindAndLogsTheException()
+    {
+        var folder = CreateTempDir();
+        WriteDbCatalog40(folder);
+        WriteReaderwareFile(folder, [MakeRow(rowKey: 1, title: "Broken Cover")]);
+        WriteImageFile(folder, "THUMB_IMAGES",
+            "ROWKEY,ROW_ID,IMAGE_INDEX,IMAGE_DATA,IMAGE_DESC,FILLER1,FILLER2\r\n1,1,0,ZZZZZZZZZZ,,\r\n");
+        var logger = new CapturingLogger<ReaderwareBackupParser>();
+
+        var result = await new ReaderwareBackupParser(logger).ParseAsync(folder, TestContext.Current.CancellationToken);
+
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal(new ImportMessage(ImportMessageKind.ImageDataInvalid, Book: "1", Field: "THUMB_IMAGES"), warning);
+        var logged = Assert.Single(logger.Entries, entry => entry.Exception is not null);
+        Assert.DoesNotContain(logged.Exception!.Message, $"{warning.Book}{warning.Field}{warning.Value}");
+    }
+
     [Theory]
     [InlineData("89504e470d0a1a0a")]   // PNG
     [InlineData("474946383961ffff")]   // GIF (GIF89a)
@@ -529,7 +669,7 @@ public class ReaderwareParserTests : IDisposable
 
         Assert.True(result.FullImagesByRowKey.ContainsKey(1), "Expected non-JPEG image to be kept");
         Assert.Single(result.FullImagesByRowKey[1]);
-        Assert.DoesNotContain(result.Warnings, w => w.Contains("unrecognized image format"));
+        Assert.DoesNotContain(result.Warnings, w => w.Kind == ImportMessageKind.ImageFormatUnrecognized);
     }
 
     [Fact]
@@ -548,7 +688,7 @@ public class ReaderwareParserTests : IDisposable
         var result = await parser.ParseAsync(folder, TestContext.Current.CancellationToken);
 
         Assert.False(result.FullImagesByRowKey.ContainsKey(1));
-        Assert.Contains(result.Warnings, w => w.Contains("unrecognized image format"));
+        Assert.Contains(new ImportMessage(ImportMessageKind.ImageFormatUnrecognized, Book: "1", Field: "FULL_IMAGES"), result.Warnings);
     }
 
     [Fact]
@@ -585,7 +725,7 @@ public class ReaderwareParserTests : IDisposable
         var result = await parser.ParseAsync(folder, TestContext.Current.CancellationToken);
 
         Assert.Empty(result.Borrowers);
-        Assert.DoesNotContain(result.Warnings, w => w.Contains("BORROWER"));
+        Assert.Empty(result.Warnings);
     }
 
     [Fact]
@@ -601,7 +741,7 @@ public class ReaderwareParserTests : IDisposable
         var result = await parser.ParseAsync(folder, TestContext.Current.CancellationToken);
 
         Assert.Empty(result.Loans);
-        Assert.DoesNotContain(result.Warnings, w => w.Contains("LOANS"));
+        Assert.Empty(result.Warnings);
     }
 
     [Fact]
@@ -683,8 +823,6 @@ public class ReaderwareParserTests : IDisposable
 
         Assert.Single(result.Books);
         var book = result.Books[0];
-        Assert.True(book.ContributorsByRole.ContainsKey("Author"),
-            "Expected 'Author' role in ContributorsByRole");
-        Assert.Contains(42, book.ContributorsByRole["Author"]);
+        Assert.Equal([("Author", "Jane Author", "Author, Jane")], book.ResolvedContributors);
     }
 }

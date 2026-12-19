@@ -23,6 +23,7 @@ public interface IReaderwareDbExportService
     /// <param name="outputDir">Destination folder for the generated backup files.</param>
     /// <param name="toolBinPath">Folder containing <c>jre/bin/java.exe</c> and <c>lib/hsqldb.jar</c>.</param>
     /// <param name="log">Optional sink for progress and raw tool output lines (not localized).</param>
+    /// <param name="ct">Cancels the export.</param>
     Task<ReaderwareExportResult> ExportAsync(
         string rw4Dir,
         string outputDir,

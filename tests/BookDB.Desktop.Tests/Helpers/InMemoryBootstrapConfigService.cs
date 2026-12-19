@@ -1,6 +1,6 @@
 using System;
-using BookDB.Desktop.Services;
-using BookDB.Models;
+using BookDB.Desktop.Library;
+using BookDB.Models.Configuration;
 
 namespace BookDB.Desktop.Tests.Helpers;
 

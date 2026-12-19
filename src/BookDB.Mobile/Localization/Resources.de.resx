@@ -178,6 +178,30 @@
   <data name="Settings_AppVersion" xml:space="preserve">
     <value>App-Version</value>
   </data>
+  <data name="Settings_Diagnostics" xml:space="preserve">
+    <value>Protokollieren, wie dieses Telefon den Computer findet und erreicht</value>
+  </data>
+  <data name="Settings_DiagnosticsCaption" xml:space="preserve">
+    <value>Führt auf diesem Telefon ein Protokoll über jede Suche nach dem Computer, die Antwort oder das Ausbleiben einer Antwort und jede Verbindung. Bücher, Fotos, Kopplungscodes, Zertifikate und Schlüssel werden nie protokolliert, und das Protokoll verlässt das Telefon nur, wenn Sie es teilen.</value>
+  </data>
+  <data name="Settings_DiagnosticsNotSaved" xml:space="preserve">
+    <value>Die Änderung konnte auf diesem Telefon nicht gespeichert werden.</value>
+  </data>
+  <data name="Settings_DiagnosticsHeading" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="Settings_ShareLog" xml:space="preserve">
+    <value>Protokoll teilen</value>
+  </data>
+  <data name="Settings_ShareLogFailed" xml:space="preserve">
+    <value>Das Protokoll konnte nicht geteilt werden.</value>
+  </data>
+  <data name="Licenses_Title" xml:space="preserve">
+    <value>Open-Source-Lizenzen</value>
+  </data>
+  <data name="Licenses_Missing" xml:space="preserve">
+    <value>In diesem Build der App fehlen einige Lizenzdateien.</value>
+  </data>
   <data name="Settings_CheckConnection" xml:space="preserve">
     <value>Verbindung prüfen</value>
   </data>
@@ -223,6 +247,12 @@
   <data name="Scan_NothingRead" xml:space="preserve">
     <value>Es wurde kein Barcode gelesen.</value>
   </data>
+  <data name="Scan_ProductCode" xml:space="preserve">
+    <value>Das ist ein Produktcode, keine ISBN. Die ISBN ist der Barcode, der mit 978 oder 979 beginnt, meist auf der Rückseite.</value>
+  </data>
+  <data name="Scan_TypedNotAnIsbn" xml:space="preserve">
+    <value>Das ist keine ISBN. Eine ISBN hat 13 Ziffern und beginnt mit 978 oder 979, oder sie hat 10 Zeichen. Prüfen Sie die eingegebene Nummer.</value>
+  </data>
   <data name="Scan_Continuing" xml:space="preserve">
     <value>Weiter…</value>
   </data>
@@ -236,10 +266,25 @@
     <value>{0} · {1}</value>
   </data>
   <data name="Scan_AlreadyInBatch" xml:space="preserve">
-    <value>Bereits im Stapel – erneutes Scannen legt ein zweites Exemplar an.</value>
+    <value>Bereits im Stapel. Wenn Sie es nicht rückgängig machen, wird ein zweites Exemplar hinzugefügt.</value>
   </data>
   <data name="Scan_NotChecked" xml:space="preserve">
     <value>Nicht geprüft – kein Computer zum Nachfragen.</value>
+  </data>
+  <data name="Scan_NotFound" xml:space="preserve">
+    <value>Keine Quelle hatte einen Treffer für diese ISBN</value>
+  </data>
+  <data name="Scan_NoAnswerInTime" xml:space="preserve">
+    <value>Nicht geprüft – der Computer hat nicht rechtzeitig geantwortet.</value>
+  </data>
+  <data name="Scan_Unreachable" xml:space="preserve">
+    <value>Nicht geprüft – der Computer war nicht erreichbar. Prüfen geht nur im Heimnetzwerk oder über ein VPN dorthin.</value>
+  </data>
+  <data name="Scan_KeyboardLetters" xml:space="preserve">
+    <value>ABC</value>
+  </data>
+  <data name="Scan_KeyboardDigits" xml:space="preserve">
+    <value>123</value>
   </data>
   <data name="Scan_UntitledBook" xml:space="preserve">
     <value>diesem Buch</value>
@@ -261,9 +306,6 @@
   </data>
   <data name="Camera_Torch" xml:space="preserve">
     <value>Blitz</value>
-  </data>
-  <data name="Camera_PermissionRationale" xml:space="preserve">
-    <value>BookDB benötigt die Kamera, um Barcodes zu lesen.</value>
   </data>
   <data name="Builder_IsbnLabel" xml:space="preserve">
     <value>ISBN {0}</value>
@@ -328,14 +370,11 @@
   <data name="Batch_IsbnTail" xml:space="preserve">
     <value>…{0}</value>
   </data>
-  <data name="Batch_PhotoCount" xml:space="preserve">
+  <data name="Batch_PhotoCount_One" xml:space="preserve">
+    <value>{0} Foto</value>
+  </data>
+  <data name="Batch_PhotoCount_Other" xml:space="preserve">
     <value>{0} Fotos</value>
-  </data>
-  <data name="Batch_PhotoCountOne" xml:space="preserve">
-    <value>1 Foto</value>
-  </data>
-  <data name="Batch_NoPhotos" xml:space="preserve">
-    <value>Keine Fotos</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
     <value>Bearbeiten</value>
@@ -352,11 +391,14 @@
   <data name="Batch_Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
-  <data name="Batch_Upload" xml:space="preserve">
+  <data name="Batch_Upload_One" xml:space="preserve">
+    <value>{0} Eintrag hochladen</value>
+  </data>
+  <data name="Batch_Upload_Other" xml:space="preserve">
     <value>{0} Einträge hochladen</value>
   </data>
   <data name="Batch_OfflineReason" xml:space="preserve">
-    <value>Der Computer ist nicht erreichbar, es kann also noch nichts gesendet werden. Der Stapel ist sicher – er wartet hier, bis Sie wieder im selben Netzwerk sind.</value>
+    <value>Der Computer ist nicht erreichbar, es kann also noch nichts gesendet werden. Senden geht nur im Heimnetzwerk oder über ein VPN dorthin; der Stapel ist sicher und wartet bis dahin hier.</value>
   </data>
   <data name="Batch_Empty" xml:space="preserve">
     <value>Es wartet nichts auf den Versand</value>
@@ -364,13 +406,19 @@
   <data name="Batch_EmptyHint" xml:space="preserve">
     <value>Scannen Sie Ihr erstes Buch, dann erscheint es hier.</value>
   </data>
-  <data name="Hub_BatchItems" xml:space="preserve">
+  <data name="Hub_BatchItems_One" xml:space="preserve">
+    <value>Stapel · {0} Eintrag</value>
+  </data>
+  <data name="Hub_BatchItems_Other" xml:space="preserve">
     <value>Stapel · {0} Einträge</value>
   </data>
   <data name="Upload_Title" xml:space="preserve">
     <value>Wird gesendet</value>
   </data>
-  <data name="Upload_Running" xml:space="preserve">
+  <data name="Upload_Running_One" xml:space="preserve">
+    <value>{0} Buch wird gesendet…</value>
+  </data>
+  <data name="Upload_Running_Other" xml:space="preserve">
     <value>{0} Bücher werden gesendet…</value>
   </data>
   <data name="Upload_Completed" xml:space="preserve">
@@ -380,7 +428,7 @@
     <value>Die Verbindung brach unterwegs ab. Nichts ging verloren – was nicht ankam, liegt weiter im Stapel.</value>
   </data>
   <data name="Upload_Offline" xml:space="preserve">
-    <value>Der Computer ist nicht erreichbar, es wurde also nichts gesendet. Der Stapel ist unberührt.</value>
+    <value>Der Computer ist nicht erreichbar, es wurde also nichts gesendet. Senden geht nur im Heimnetzwerk oder über ein VPN dorthin. Der Stapel ist unberührt.</value>
   </data>
   <data name="Upload_NothingStaged" xml:space="preserve">
     <value>Es gab nichts zu senden.</value>
@@ -457,7 +505,10 @@
   <data name="Browse_Untitled" xml:space="preserve">
     <value>Ohne Titel</value>
   </data>
-  <data name="Browse_ResultCount" xml:space="preserve">
+  <data name="Browse_ResultCount_One" xml:space="preserve">
+    <value>{0} Buch</value>
+  </data>
+  <data name="Browse_ResultCount_Other" xml:space="preserve">
     <value>{0} Bücher</value>
   </data>
   <data name="Browse_Empty" xml:space="preserve">
@@ -467,7 +518,7 @@
     <value>Versuchen Sie weniger Wörter oder eine andere Sammlung.</value>
   </data>
   <data name="Browse_Offline" xml:space="preserve">
-    <value>Zum Durchsuchen wird Ihr Computer benötigt. Prüfen Sie, ob er eingeschaltet und im selben Netzwerk ist.</value>
+    <value>Zum Durchsuchen wird Ihr Computer benötigt, daher geht es nur im Heimnetzwerk oder über ein VPN dorthin. Prüfen Sie, ob er eingeschaltet ist.</value>
   </data>
   <data name="Browse_Retry" xml:space="preserve">
     <value>Erneut versuchen</value>
@@ -486,6 +537,12 @@
   </data>
   <data name="Browse_ClearScan" xml:space="preserve">
     <value>Zurück zum Durchsuchen</value>
+  </data>
+  <data name="Browse_ByAuthor" xml:space="preserve">
+    <value>Bücher von {0}</value>
+  </data>
+  <data name="Browse_ShowAllBooks" xml:space="preserve">
+    <value>Alle Bücher anzeigen</value>
   </data>
   <data name="Browse_NothingRead" xml:space="preserve">
     <value>Es wurde kein Barcode gelesen.</value>

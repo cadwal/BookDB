@@ -145,9 +145,6 @@
   <data name="CollectionSelector_Uncategorized" xml:space="preserve">
     <value>Okategoriserade</value>
   </data>
-  <data name="FilterPanel_EmptyState" xml:space="preserve">
-    <value>Inga filter tillgängliga</value>
-  </data>
   <data name="BookList_EmptyState" xml:space="preserve">
     <value>Inga böcker att visa</value>
   </data>
@@ -223,10 +220,10 @@
   <data name="Toolbar_Search_Clear" xml:space="preserve">
     <value>Rensa sökning</value>
   </data>
-  <data name="BookList_NoResults" xml:space="preserve">
-    <value>Inga böcker matchar din sökning. Prova att rensa filter eller justera söktermerna.</value>
+  <data name="BulkEdit_Apply_Button_One" xml:space="preserve">
+    <value>Tillämpa på {0} bok</value>
   </data>
-  <data name="BulkEdit_Apply_Button" xml:space="preserve">
+  <data name="BulkEdit_Apply_Button_Other" xml:space="preserve">
     <value>Tillämpa på {0} böcker</value>
   </data>
   <data name="BulkEdit_Cancel_Button" xml:space="preserve">
@@ -244,9 +241,6 @@
   <data name="Cover_AttachUrl" xml:space="preserve">
     <value>Från URL...</value>
   </data>
-  <data name="Cover_NoImage" xml:space="preserve">
-    <value>Inget omslagsbild</value>
-  </data>
   <data name="Tab_BasicInfo" xml:space="preserve">
     <value>Grundinfo</value>
   </data>
@@ -255,9 +249,6 @@
   </data>
   <data name="Tab_Acquisition" xml:space="preserve">
     <value>Förvärv</value>
-  </data>
-  <data name="Tab_Contributors" xml:space="preserve">
-    <value>Medverkande</value>
   </data>
   <data name="Tab_ContributorsAdmin" xml:space="preserve">
     <value>Medverkande &amp; Admin</value>
@@ -280,15 +271,6 @@
   <data name="FullDetails_WindowTitle" xml:space="preserve">
     <value>Bokdetaljer — {0}</value>
   </data>
-  <data name="Error_SaveFailed" xml:space="preserve">
-    <value>Det gick inte att spara ändringar. Kontrollera att databasen är tillgänglig och försök igen.</value>
-  </data>
-  <data name="Error_CoverLoadFailed" xml:space="preserve">
-    <value>Det gick inte att läsa in omslagsbild. Bifoga igen med Bläddra eller dra-och-släpp.</value>
-  </data>
-  <data name="Error_SearchFailed" xml:space="preserve">
-    <value>Sökningen misslyckades. Försök igen eller starta om programmet.</value>
-  </data>
   <data name="LookupWizard_Title" xml:space="preserve">
     <value>Katalogisera med ISBN</value>
   </data>
@@ -304,11 +286,11 @@
   <data name="LookupWizard_BrowseLink" xml:space="preserve">
     <value>Bläddra...</value>
   </data>
-  <data name="LookupWizard_IsbnCount" xml:space="preserve">
+  <data name="LookupWizard_IsbnCount_One" xml:space="preserve">
     <value>{0} ISBN redo</value>
   </data>
-  <data name="LookupWizard_NoResults" xml:space="preserve">
-    <value>Inga resultat hittades för detta ISBN. Kontrollera numret och försök igen, eller ange bokuppgifterna manuellt.</value>
+  <data name="LookupWizard_IsbnCount_Other" xml:space="preserve">
+    <value>{0} ISBN redo</value>
   </data>
   <data name="LookupWizard_ManualEntryButton" xml:space="preserve">
     <value>Ange detaljer manuellt</value>
@@ -382,16 +364,16 @@
   <data name="BatchQueue_CompleteHeader" xml:space="preserve">
     <value>Sökning klar</value>
   </data>
-  <data name="BatchQueue_CurrentItem" xml:space="preserve">
-    <value>Söker för tillfället upp: {0}</value>
-  </data>
   <data name="BatchQueue_ProgressCounts" xml:space="preserve">
     <value>{0} av {1}</value>
   </data>
   <data name="BatchQueue_StatusComplete" xml:space="preserve">
     <value>Körning klar</value>
   </data>
-  <data name="BatchQueue_StatusProcessing" xml:space="preserve">
+  <data name="BatchQueue_StatusProcessing_One" xml:space="preserve">
+    <value>Bearbetar {0} källresultat…</value>
+  </data>
+  <data name="BatchQueue_StatusProcessing_Other" xml:space="preserve">
     <value>Bearbetar {0} källresultat…</value>
   </data>
   <data name="BatchQueue_StatusQuerying" xml:space="preserve">
@@ -421,21 +403,6 @@
   <data name="BatchQueue_StartReviewButton" xml:space="preserve">
     <value>Granska resultat</value>
   </data>
-  <data name="BatchQueue_Summary_Saved" xml:space="preserve">
-    <value>Sparade: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_AutoAccepted" xml:space="preserve">
-    <value>Automatiskt accepterade: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_NotFound" xml:space="preserve">
-    <value>Hittades inte: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_PendingReview" xml:space="preserve">
-    <value>Väntar på granskning: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_Skipped" xml:space="preserve">
-    <value>Hoppades över: {0}</value>
-  </data>
   <data name="BatchQueue_ShutdownWarning_Title" xml:space="preserve">
     <value>Batch-sökning pågår</value>
   </data>
@@ -457,8 +424,20 @@
   <data name="StatusBar_BatchQueue_ToReview" xml:space="preserve">
     <value>{0} att granska</value>
   </data>
-  <data name="StatusBar_BatchQueue_Failed" xml:space="preserve">
+  <data name="StatusBar_BatchQueue_Failed_One" xml:space="preserve">
     <value>{0} misslyckades</value>
+  </data>
+  <data name="StatusBar_BatchQueue_Failed_Other" xml:space="preserve">
+    <value>{0} misslyckades</value>
+  </data>
+  <data name="StatusBar_NotIdentified_One" xml:space="preserve">
+    <value>{0} bok från telefonen inte identifierad</value>
+  </data>
+  <data name="StatusBar_NotIdentified_Other" xml:space="preserve">
+    <value>{0} böcker från telefonen inte identifierade</value>
+  </data>
+  <data name="NotIdentified_Title" xml:space="preserve">
+    <value>Inte identifierade</value>
   </data>
   <data name="StatusBar_BatchQueue_WithOutcome" xml:space="preserve">
     <value>{0} — {1}</value>
@@ -478,15 +457,6 @@
   <data name="Recatalog_SaveIsbn_Body" xml:space="preserve">
     <value>Spara ISBN {0} på ”{1}”? Annars används numret bara för den här sökningen.</value>
   </data>
-  <data name="EditForm_RecatalogButton" xml:space="preserve">
-    <value>Omkatalogisera</value>
-  </data>
-  <data name="CoverPopup_SourceOnly" xml:space="preserve">
-    <value>{0}</value>
-  </data>
-  <data name="CoverPopup_WithMetadata" xml:space="preserve">
-    <value>{0} — {1}×{2} {3}</value>
-  </data>
   <data name="Label_ISSN" xml:space="preserve">
     <value>ISSN</value>
   </data>
@@ -504,6 +474,30 @@
   </data>
   <data name="Label_Weight" xml:space="preserve">
     <value>Vikt</value>
+  </data>
+  <data name="WeightUnit_Ounce" xml:space="preserve">
+    <value>uns</value>
+  </data>
+  <data name="WeightUnit_Pound" xml:space="preserve">
+    <value>pund</value>
+  </data>
+  <data name="WeightUnit_Gram" xml:space="preserve">
+    <value>gram</value>
+  </data>
+  <data name="WeightUnit_Kilogram" xml:space="preserve">
+    <value>kilogram</value>
+  </data>
+  <data name="WeightUnit_Ounce_Symbol" xml:space="preserve">
+    <value>oz</value>
+  </data>
+  <data name="WeightUnit_Pound_Symbol" xml:space="preserve">
+    <value>lb</value>
+  </data>
+  <data name="WeightUnit_Gram_Symbol" xml:space="preserve">
+    <value>g</value>
+  </data>
+  <data name="WeightUnit_Kilogram_Symbol" xml:space="preserve">
+    <value>kg</value>
   </data>
   <data name="Label_ItemValue" xml:space="preserve">
     <value>Artikelvärde</value>
@@ -531,9 +525,6 @@
   </data>
   <data name="ManageLookups_CancelMerge" xml:space="preserve">
     <value>Avbryt sammanslagning</value>
-  </data>
-  <data name="ManageLookups_CannotDelete" xml:space="preserve">
-    <value>Kan inte ta bort — används av {0} böcker</value>
   </data>
   <data name="ManageLookups_ConfirmMerge" xml:space="preserve">
     <value>Bekräfta sammanslagning</value>
@@ -607,9 +598,6 @@
   <data name="ManageLookups_Gear_Series" xml:space="preserve">
     <value>Hantera serier</value>
   </data>
-  <data name="ManageLookups_KeepingThis" xml:space="preserve">
-    <value>Behåller detta ✓</value>
-  </data>
   <data name="ManageLookups_KeepThis" xml:space="preserve">
     <value>Behåll detta</value>
   </data>
@@ -617,7 +605,7 @@
     <value>Slå samman till...</value>
   </data>
   <data name="ManageLookups_MergeConfirmBody" xml:space="preserve">
-    <value>Den icke-behållna personens böcker tilldelas den behållna personen.</value>
+    <value>Den icke-behållna personens böcker tilldelas den behållna personen. Uppgifter som den behållna personen saknar fylls i från den andra.</value>
   </data>
   <data name="ManageLookups_MergePickerConfirmHint" xml:space="preserve">
     <value>'{0}' slås samman med '{1}' och tas bort.</value>
@@ -634,7 +622,10 @@
   <data name="Person_Cleanup_ViewIgnored" xml:space="preserve">
     <value>Visa ignorerade…</value>
   </data>
-  <data name="Person_Cleanup_IgnoredCount" xml:space="preserve">
+  <data name="Person_Cleanup_IgnoredCount_One" xml:space="preserve">
+    <value>{0} ignorerad</value>
+  </data>
+  <data name="Person_Cleanup_IgnoredCount_Other" xml:space="preserve">
     <value>{0} ignorerade</value>
   </data>
   <data name="Person_Cleanup_IgnoredTitle" xml:space="preserve">
@@ -666,6 +657,9 @@
   </data>
   <data name="Person_Cleanup_ErrorUnignoreFailed" xml:space="preserve">
     <value>Det gick inte att återställa förslaget.</value>
+  </data>
+  <data name="Person_Cleanup_SplitDetailsLost" xml:space="preserve">
+    <value>När namnen delas tas de biografiska uppgifterna bort för: {0}</value>
   </data>
   <data name="ManageLookups_NoCleanup" xml:space="preserve">
     <value>Ingen rensning behövs.</value>
@@ -718,10 +712,16 @@
   <data name="ManageLookups_Title" xml:space="preserve">
     <value>Hantera listor</value>
   </data>
-  <data name="ManageLookups_UsedByBooks" xml:space="preserve">
+  <data name="ManageLookups_UsedByBooks_One" xml:space="preserve">
+    <value>Används av {0} bok</value>
+  </data>
+  <data name="ManageLookups_UsedByBooks_Other" xml:space="preserve">
     <value>Används av {0} böcker</value>
   </data>
-  <data name="ManageLookups_UsedInBooks" xml:space="preserve">
+  <data name="ManageLookups_UsedInBooks_One" xml:space="preserve">
+    <value>Används i {0} bok</value>
+  </data>
+  <data name="ManageLookups_UsedInBooks_Other" xml:space="preserve">
     <value>Används i {0} böcker</value>
   </data>
   <data name="ManageLookups_UseSuggested" xml:space="preserve">
@@ -816,12 +816,6 @@
   </data>
   <data name="Menu_AdvancedSearch" xml:space="preserve">
     <value>_Avancerad sökning...</value>
-  </data>
-  <data name="Menu_BackupCsv" xml:space="preserve">
-    <value>Säkerhetskopiering (CSV-arkiv)...</value>
-  </data>
-  <data name="Menu_BackupSqlite" xml:space="preserve">
-    <value>Säkerhetskopiering (SQLite)...</value>
   </data>
   <data name="Menu_BulkEdit" xml:space="preserve">
     <value>_Massredigering av urval...</value>
@@ -1042,6 +1036,24 @@
   <data name="BookEditForm_Label_PurchaseDate" xml:space="preserve">
     <value>Inköpsdatum</value>
   </data>
+  <data name="BookEditForm_Label_Barcode" xml:space="preserve">
+    <value>Streckkod</value>
+  </data>
+  <data name="BookEditForm_Label_UserNumber" xml:space="preserve">
+    <value>Eget nummer</value>
+  </data>
+  <data name="BookEditForm_Label_CoverCondition" xml:space="preserve">
+    <value>Omslagets skick</value>
+  </data>
+  <data name="BookEditForm_Label_SalePrice" xml:space="preserve">
+    <value>Försäljningspris</value>
+  </data>
+  <data name="BookEditForm_Label_SaleDate" xml:space="preserve">
+    <value>Försäljningsdatum</value>
+  </data>
+  <data name="BookEditForm_Flag_BuyerWaiting" xml:space="preserve">
+    <value>Köpare väntar</value>
+  </data>
   <data name="BookEditForm_Label_PurchasePlace" xml:space="preserve">
     <value>Inköpsplats</value>
   </data>
@@ -1083,9 +1095,6 @@
   </data>
   <data name="BookEditForm_Tab_Images" xml:space="preserve">
     <value>Bilder</value>
-  </data>
-  <data name="BookEditForm_Watermark_Usd" xml:space="preserve">
-    <value>USD</value>
   </data>
   <data name="BookList_AdvancedSearch_Button" xml:space="preserve">
     <value>Avancerad sökning</value>
@@ -1279,16 +1288,6 @@
   <data name="BookList_Thumbnail_Badge_Tooltip" xml:space="preserve">
     <value>Duplicerade bildtyper — kontrollera fliken Bilder</value>
   </data>
-  <data name="Import_Ask_Body" xml:space="preserve">
-    <value>En bok med samma ISBN finns redan:
-
-"{0}"
-
-Skriv över den med importdata?</value>
-  </data>
-  <data name="Import_Ask_Title" xml:space="preserve">
-    <value>Dubblett — Skriva över?</value>
-  </data>
   <data name="Import_BackButton" xml:space="preserve">
     <value>Tillbaka</value>
   </data>
@@ -1340,11 +1339,20 @@ Skriv över den med importdata?</value>
   <data name="Import_Step2_Column_Title" xml:space="preserve">
     <value>Titel</value>
   </data>
-  <data name="Import_Step2_WarningsHeader" xml:space="preserve">
+  <data name="Import_Step2_WarningsHeader_One" xml:space="preserve">
     <value>{0} objekt flaggades vid analysen – klicka för detaljer</value>
   </data>
-  <data name="Import_Step2_PotentialDuplicates" xml:space="preserve">
-    <value>Potentiella dubbletter:</value>
+  <data name="Import_Step2_WarningsHeader_Other" xml:space="preserve">
+    <value>{0} objekt flaggades vid analysen – klicka för detaljer</value>
+  </data>
+  <data name="Import_Step2_AlreadyInLibrary" xml:space="preserve">
+    <value>Finns redan i biblioteket:</value>
+  </data>
+  <data name="Import_Step2_Borrowers" xml:space="preserve">
+    <value>Låntagare:</value>
+  </data>
+  <data name="Import_Step2_Loans" xml:space="preserve">
+    <value>Lån:</value>
   </data>
   <data name="Import_Step2_TotalRecords" xml:space="preserve">
     <value>Totalt antal poster:</value>
@@ -1364,10 +1372,21 @@ Skriv över den med importdata?</value>
   <data name="Import_Step3_ReviewLabel" xml:space="preserve">
     <value>Granska och bekräfta din import:</value>
   </data>
-  <data name="Import_Step3_Summary" xml:space="preserve">
+  <data name="Import_Step3_Summary_One" xml:space="preserve">
+    <value>Redo att importera {0} post
+Med ISBN: {1}  |  Utan ISBN: {2}
+Finns redan i biblioteket: {3}  |  Med omslag: {4}</value>
+  </data>
+  <data name="Import_Step3_Summary_Other" xml:space="preserve">
     <value>Redo att importera {0} poster
 Med ISBN: {1}  |  Utan ISBN: {2}
-Möjliga dubletter: {3}  |  Med omslag: {4}</value>
+Finns redan i biblioteket: {3}  |  Med omslag: {4}</value>
+  </data>
+  <data name="Import_Step3_NewBooksHeading" xml:space="preserve">
+    <value>Böcker som läggs till: {0}</value>
+  </data>
+  <data name="Import_Step3_NoNewBooks" xml:space="preserve">
+    <value>Inga nya böcker läggs till.</value>
   </data>
   <data name="Import_Step4_CancelButton" xml:space="preserve">
     <value>Avbryt import</value>
@@ -1378,7 +1397,10 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Import_Step4_Importing" xml:space="preserve">
     <value>Importerar poster...</value>
   </data>
-  <data name="Import_Step4_Progress" xml:space="preserve">
+  <data name="Import_Step4_Progress_One" xml:space="preserve">
+    <value>{0} av {1} post</value>
+  </data>
+  <data name="Import_Step4_Progress_Other" xml:space="preserve">
     <value>{0} av {1} poster</value>
   </data>
   <data name="Import_Step5_Cancelled" xml:space="preserve">
@@ -1387,8 +1409,23 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Import_Step5_ErrorsLabel" xml:space="preserve">
     <value>Fel:</value>
   </data>
+  <data name="Import_Step5_NotesLabel" xml:space="preserve">
+    <value>Noteringar:</value>
+  </data>
   <data name="Import_Step5_FlaggedNoIsbn" xml:space="preserve">
     <value>Flaggade (inget ISBN):</value>
+  </data>
+  <data name="Import_Step5_BorrowersAdded" xml:space="preserve">
+    <value>Tillagda låntagare:</value>
+  </data>
+  <data name="Import_Step5_BorrowersAlreadyPresent" xml:space="preserve">
+    <value>Låntagare som redan fanns:</value>
+  </data>
+  <data name="Import_Step5_LoansAdded" xml:space="preserve">
+    <value>Tillagda lån:</value>
+  </data>
+  <data name="Import_Step5_LoansAlreadyPresent" xml:space="preserve">
+    <value>Lån som redan fanns:</value>
   </data>
   <data name="Import_Step5_Heading" xml:space="preserve">
     <value>Importresultat</value>
@@ -1688,19 +1725,22 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Print_Footer_PageFormat" xml:space="preserve">
     <value>Sida {0} av {1}</value>
   </data>
-  <data name="Print_ScopeSummary_Multiple" xml:space="preserve">
+  <data name="Print_ScopeSummary_Other" xml:space="preserve">
     <value>Skriver ut {0} böcker från aktuellt filter.</value>
   </data>
   <data name="Print_ScopeSummary_None" xml:space="preserve">
     <value>Inga böcker matchar aktuellt filter. Inget att skriva ut.</value>
   </data>
-  <data name="Print_ScopeSummary_Single" xml:space="preserve">
+  <data name="Print_ScopeSummary_One" xml:space="preserve">
     <value>Skriver ut {0} bok från aktuellt filter.</value>
   </data>
   <data name="Print_Status_Querying" xml:space="preserve">
     <value>Hämtar böcker…</value>
   </data>
-  <data name="Print_Status_GeneratingPdf" xml:space="preserve">
+  <data name="Print_Status_GeneratingPdf_One" xml:space="preserve">
+    <value>Skapar PDF för {0:N0} bok…</value>
+  </data>
+  <data name="Print_Status_GeneratingPdf_Other" xml:space="preserve">
     <value>Skapar PDF för {0:N0} böcker…</value>
   </data>
   <data name="Print_StandardPresetDisplayName" xml:space="preserve">
@@ -1720,9 +1760,6 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   </data>
   <data name="Settings_Advanced_Browse" xml:space="preserve">
     <value>Bläddra…</value>
-  </data>
-  <data name="Settings_Advanced_Logging_Label" xml:space="preserve">
-    <value>Loggning</value>
   </data>
   <data name="Settings_Advanced_Logging_Level_Label" xml:space="preserve">
     <value>Loggnivå</value>
@@ -1772,11 +1809,17 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Settings_General_LanguageRestartNote" xml:space="preserve">
     <value>Språkändringen träder i kraft vid nästa start.</value>
   </data>
+  <data name="Settings_General_StoreUpdates" xml:space="preserve">
+    <value>BookDB uppdateras via Microsoft Store.</value>
+  </data>
+  <data name="Settings_General_UpdateCheck" xml:space="preserve">
+    <value>Sök efter en ny version en gång i veckan</value>
+  </data>
+  <data name="Settings_General_UpdateCheckNote" xml:space="preserve">
+    <value>BookDB frågar GitHub (eller winget) efter det senaste versionsnumret. Inget om dig eller ditt bibliotek skickas.</value>
+  </data>
   <data name="Settings_General_DefaultCollection" xml:space="preserve">
     <value>Standardsamling</value>
-  </data>
-  <data name="Settings_Import_OverwritePolicy" xml:space="preserve">
-    <value>Skrivningspolicy</value>
   </data>
   <data name="Settings_Import_ReaderwareToolPath" xml:space="preserve">
     <value>Readerware-verktygsmapp</value>
@@ -1880,9 +1923,6 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Statistics_FullTables" xml:space="preserve">
     <value>Fullständiga tabeller</value>
   </data>
-  <data name="Statistics_Section_Summary" xml:space="preserve">
-    <value>Sammanfattning</value>
-  </data>
   <data name="Statistics_UnknownCategory" xml:space="preserve">
     <value>Okänd</value>
   </data>
@@ -1931,7 +1971,10 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="AdvancedSearch_EditTitle" xml:space="preserve">
     <value>Redigera sökning</value>
   </data>
-  <data name="AdvancedSearch_MatchCountFormat" xml:space="preserve">
+  <data name="AdvancedSearch_MatchCountFormat_One" xml:space="preserve">
+    <value>{0} matchande bok</value>
+  </data>
+  <data name="AdvancedSearch_MatchCountFormat_Other" xml:space="preserve">
     <value>{0} matchande böcker</value>
   </data>
   <data name="AdvancedSearch_MatchLabel" xml:space="preserve">
@@ -1976,13 +2019,19 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="BatchQueue_Resume" xml:space="preserve">
     <value>Återuppta</value>
   </data>
-  <data name="BulkEdit_ConfirmSummary" xml:space="preserve">
+  <data name="BulkEdit_ConfirmSummary_One" xml:space="preserve">
+    <value>Ändra {0} till "{1}" för {2} bok.</value>
+  </data>
+  <data name="BulkEdit_ConfirmSummary_Other" xml:space="preserve">
     <value>Ändra {0} till "{1}" för {2} böcker.</value>
   </data>
   <data name="BulkEdit_FieldLabel" xml:space="preserve">
     <value>Fält att ändra:</value>
   </data>
-  <data name="BulkEdit_Header" xml:space="preserve">
+  <data name="BulkEdit_Header_One" xml:space="preserve">
+    <value>Massredigera {0} bok</value>
+  </data>
+  <data name="BulkEdit_Header_Other" xml:space="preserve">
     <value>Massredigera {0} böcker</value>
   </data>
   <data name="BulkEdit_ValueLabel" xml:space="preserve">
@@ -2065,6 +2114,9 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   </data>
   <data name="Person_Merge_Heading" xml:space="preserve">
     <value>Slå samman personer</value>
+  </data>
+  <data name="Person_Merge_DetailsLost" xml:space="preserve">
+    <value>De här uppgifterna om {0} skiljer sig och tas bort:</value>
   </data>
   <data name="Person_Section_Bio" xml:space="preserve">
     <value>Biografiska uppgifter</value>
@@ -2330,11 +2382,11 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="DuplicateIsbn_UpdateExisting" xml:space="preserve">
     <value>Uppdatera befintlig</value>
   </data>
-  <data name="DuplicateIsbn_AddAsNew" xml:space="preserve">
-    <value>Lägg till som ny</value>
+  <data name="DuplicateIsbn_AddCopy" xml:space="preserve">
+    <value>Lägg till ett exemplar</value>
   </data>
   <data name="DuplicateIsbn_Body" xml:space="preserve">
-    <value>En bok med ISBN {0} finns redan ({1}). Uppdatera befintlig bok eller lägga till som ny?</value>
+    <value>En bok med ISBN {0} finns redan ({1}). Uppdatera befintlig bok eller lägga till ett exemplar?</value>
   </data>
   <data name="Delete_Dialog_Title" xml:space="preserve">
     <value>Bekräfta borttagning</value>
@@ -2345,13 +2397,22 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Recatalog_NoIsbn_LookUp" xml:space="preserve">
     <value>Slå upp</value>
   </data>
-  <data name="StatusBar_BookCount_All" xml:space="preserve">
+  <data name="StatusBar_BookCount_All_One" xml:space="preserve">
+    <value>{0:N0} bok</value>
+  </data>
+  <data name="StatusBar_BookCount_All_Other" xml:space="preserve">
     <value>{0:N0} böcker</value>
   </data>
-  <data name="StatusBar_BookCount_Filtered" xml:space="preserve">
+  <data name="StatusBar_BookCount_Filtered_One" xml:space="preserve">
+    <value>{0:N0} bok (av {1:N0})</value>
+  </data>
+  <data name="StatusBar_BookCount_Filtered_Other" xml:space="preserve">
     <value>{0:N0} böcker (av {1:N0})</value>
   </data>
-  <data name="RecatalogAll_Confirm" xml:space="preserve">
+  <data name="RecatalogAll_Confirm_One" xml:space="preserve">
+    <value>Omkatalogisera {0} bok? Det kan ta ett tag.</value>
+  </data>
+  <data name="RecatalogAll_Confirm_Other" xml:space="preserve">
     <value>Omkatalogisera alla {0} böcker? Det kan ta ett tag.</value>
   </data>
   <data name="RecatalogAll_ConfirmTitle" xml:space="preserve">
@@ -2483,6 +2544,21 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="LoanHistory_EmptyState" xml:space="preserve">
     <value>Ingen lånehistorik för denna bok.</value>
   </data>
+  <data name="Tab_Contents" xml:space="preserve">
+    <value>Innehåll</value>
+  </data>
+  <data name="Contents_EmptyState" xml:space="preserve">
+    <value>Den här boken har inga volymer eller kapitel.</value>
+  </data>
+  <data name="Contents_Volume" xml:space="preserve">
+    <value>Volym {0}</value>
+  </data>
+  <data name="Contents_VolumeWithTitle" xml:space="preserve">
+    <value>Volym {0}: {1}</value>
+  </data>
+  <data name="Contents_PersonWithRole" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="LoanHistory_Column_Borrower" xml:space="preserve">
     <value>Låntagare</value>
   </data>
@@ -2564,13 +2640,20 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Common_OK" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>; </value>
+    <comment>Between the names of a list inside a sentence.</comment>
+  </data>
   <data name="Export_Header" xml:space="preserve">
     <value>Exporterar böcker…</value>
   </data>
   <data name="Export_Status_Querying" xml:space="preserve">
     <value>Hämtar böcker…</value>
   </data>
-  <data name="Export_Status_WritingBooks" xml:space="preserve">
+  <data name="Export_Status_WritingBooks_One" xml:space="preserve">
+    <value>Skriver {0:N0} bok…</value>
+  </data>
+  <data name="Export_Status_WritingBooks_Other" xml:space="preserve">
     <value>Skriver {0:N0} böcker…</value>
   </data>
   <data name="Export_Status_WritingRow" xml:space="preserve">
@@ -2673,28 +2756,19 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
     <value>Det gick inte att skapa samlingen. Namnet kanske redan används.</value>
   </data>
   <data name="Import_Step1_PreviewFailed" xml:space="preserve">
-    <value>Förhandsgranskningen misslyckades: {0}</value>
+    <value>Säkerhetskopian kunde inte läsas. Loggen har detaljerna.</value>
   </data>
-  <data name="Import_Duplicate_Overwrite" xml:space="preserve">
-    <value>Skriv över</value>
-  </data>
-  <data name="Import_Duplicate_OverwriteAll" xml:space="preserve">
-    <value>Skriv över alla</value>
-  </data>
-  <data name="Import_Duplicate_Skip" xml:space="preserve">
-    <value>Hoppa över</value>
-  </data>
-  <data name="Import_Duplicate_SkipAll" xml:space="preserve">
-    <value>Hoppa över alla</value>
-  </data>
-  <data name="Import_Duplicate_CancelImport" xml:space="preserve">
-    <value>Avbryt import</value>
+  <data name="Import_Step1_NoBookFile" xml:space="preserve">
+    <value>Det här är ingen säkerhetskopia från Readerware: den har ingen READERWARE-fil. Välj säkerhetskopians zip-fil eller mappen den packades upp i.</value>
   </data>
   <data name="Settings_Tab_ApplicationAccess" xml:space="preserve">
     <value>Programåtkomst</value>
   </data>
   <data name="Settings_AppAccess_Intro" xml:space="preserve">
     <value>Lägg till BookDB i systemet så att du kan starta programmet utan att leta upp programfilen.</value>
+  </data>
+  <data name="Settings_AppAccess_StoreInstall" xml:space="preserve">
+    <value>BookDB installerades från Microsoft Store, som lade till det på Start-menyn och skrivbordet. Här finns inget att lägga till.</value>
   </data>
   <data name="Settings_AppAccess_StartMenuButton" xml:space="preserve">
     <value>Lägg till i Start-menyn</value>
@@ -2794,6 +2868,48 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   </data>
   <data name="Maintenance_TablesOptimized" xml:space="preserve">
     <value>Optimerade tabeller: {0}</value>
+  </data>
+  <data name="Maintenance_Status_Interrupted" xml:space="preserve">
+    <value>Kontrollen avbröts. Inga problem hittades i de tabeller den hann med.</value>
+  </data>
+  <data name="Maintenance_CheckStoppedAtTable" xml:space="preserve">
+    <value>Stoppade vid tabellen {0}: den tog längre tid än tillåtet och avbröts, så den kontrollerades inte.</value>
+  </data>
+  <data name="Maintenance_RepairInterrupted" xml:space="preserve">
+    <value>Reparationen avbröts.</value>
+  </data>
+  <data name="Maintenance_RepairStoppedAtTable" xml:space="preserve">
+    <value>Stoppade vid tabellen {0}: den tog längre tid än tillåtet och avbröts. Tabellen är oskadd.</value>
+  </data>
+  <data name="Maintenance_TablesNotReached" xml:space="preserve">
+    <value>Hanns inte med: {0}</value>
+  </data>
+  <data name="Maintenance_NormalizeText" xml:space="preserve">
+    <value>Normalisera text</value>
+  </data>
+  <data name="Maintenance_NormalizeTextTip" xml:space="preserve">
+    <value>Lagrar bokstäver med accent i en och samma form i hela biblioteket, så att sortering och sökning behandlar dem lika. En säkerhetskopia skapas först.</value>
+  </data>
+  <data name="Maintenance_Step_NormalizingText" xml:space="preserve">
+    <value>Normaliserar text…</value>
+  </data>
+  <data name="Maintenance_NormalizeDone" xml:space="preserve">
+    <value>Texten är normaliserad.</value>
+  </data>
+  <data name="Maintenance_NormalizeNothing" xml:space="preserve">
+    <value>Ingen text behövde normaliseras.</value>
+  </data>
+  <data name="Maintenance_NormalizeFailed" xml:space="preserve">
+    <value>Textnormaliseringen misslyckades. Inget ändrades.</value>
+  </data>
+  <data name="Maintenance_NormalizedRows" xml:space="preserve">
+    <value>Normaliserade rader, per tabell och kolumn:</value>
+  </data>
+  <data name="Maintenance_NormalizeMerged" xml:space="preserve">
+    <value>{0} "{1}": sammanslagen med posten med samma namn.</value>
+  </data>
+  <data name="Maintenance_NormalizeLeftAsIs" xml:space="preserve">
+    <value>{0} "{1}": lämnad som den är, eftersom en annan post har samma namn. Byt namn på eller ta bort en av dem.</value>
   </data>
   <data name="Settings_Tab_Database" xml:space="preserve">
     <value>Databas</value>
@@ -2900,16 +3016,28 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="ConnectDialog_ConnectAnyway_Waiting" xml:space="preserve">
     <value>Anslut ändå ({0})</value>
   </data>
-  <data name="ConnectDialog_Age_Seconds" xml:space="preserve">
+  <data name="ConnectDialog_Age_Seconds_One" xml:space="preserve">
+    <value>för {0} sekund sedan</value>
+  </data>
+  <data name="ConnectDialog_Age_Seconds_Other" xml:space="preserve">
     <value>för {0} sekunder sedan</value>
   </data>
-  <data name="ConnectDialog_Age_Minutes" xml:space="preserve">
+  <data name="ConnectDialog_Age_Minutes_One" xml:space="preserve">
+    <value>för {0} minut sedan</value>
+  </data>
+  <data name="ConnectDialog_Age_Minutes_Other" xml:space="preserve">
     <value>för {0} minuter sedan</value>
   </data>
-  <data name="ConnectDialog_Age_Hours" xml:space="preserve">
+  <data name="ConnectDialog_Age_Hours_One" xml:space="preserve">
+    <value>för {0} timme sedan</value>
+  </data>
+  <data name="ConnectDialog_Age_Hours_Other" xml:space="preserve">
     <value>för {0} timmar sedan</value>
   </data>
-  <data name="ConnectDialog_Age_Days" xml:space="preserve">
+  <data name="ConnectDialog_Age_Days_One" xml:space="preserve">
+    <value>för {0} dag sedan</value>
+  </data>
+  <data name="ConnectDialog_Age_Days_Other" xml:space="preserve">
     <value>för {0} dagar sedan</value>
   </data>
   <data name="Settings_RestartConfirm_Title" xml:space="preserve">
@@ -2927,13 +3055,19 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Settings_Database_Testing" xml:space="preserve">
     <value>Testar…</value>
   </data>
-  <data name="Settings_Database_TestSuccess" xml:space="preserve">
+  <data name="Settings_Database_TestSuccess_One" xml:space="preserve">
+    <value>Ansluten — PostgreSQL {0}, {1} bok.</value>
+  </data>
+  <data name="Settings_Database_TestSuccess_Other" xml:space="preserve">
     <value>Ansluten — PostgreSQL {0}, {1} böcker.</value>
   </data>
   <data name="Settings_Database_TestSuccessUninitialized" xml:space="preserve">
     <value>Ansluten — PostgreSQL {0}. Inga BookDB-data hittades i databasen ännu.</value>
   </data>
-  <data name="Settings_Database_TestSuccess_MySql" xml:space="preserve">
+  <data name="Settings_Database_TestSuccess_MySql_One" xml:space="preserve">
+    <value>Ansluten — {0}, {1} bok.</value>
+  </data>
+  <data name="Settings_Database_TestSuccess_MySql_Other" xml:space="preserve">
     <value>Ansluten — {0}, {1} böcker.</value>
   </data>
   <data name="Settings_Database_TestSuccessUninitialized_MySql" xml:space="preserve">
@@ -3050,7 +3184,10 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="MoveLibrary_Target_Empty" xml:space="preserve">
     <value>Målet är tomt — redo att ta emot biblioteket.</value>
   </data>
-  <data name="MoveLibrary_Target_HasData" xml:space="preserve">
+  <data name="MoveLibrary_Target_HasData_One" xml:space="preserve">
+    <value>⚠ Målet innehåller redan {0} bok — Flytta ERSÄTTER all data.</value>
+  </data>
+  <data name="MoveLibrary_Target_HasData_Other" xml:space="preserve">
     <value>⚠ Målet innehåller redan {0} böcker — Flytta ERSÄTTER all data.</value>
   </data>
   <data name="MoveLibrary_Acknowledge" xml:space="preserve">
@@ -3215,7 +3352,10 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Delete_LoanedOut_Single_Message" xml:space="preserve">
     <value>Ta bort ”{0}”? Den är utlånad till {1} – även lånehistoriken tas bort. Detta kan inte ångras.</value>
   </data>
-  <data name="Delete_LoanedOut_Multiple_Message" xml:space="preserve">
+  <data name="Delete_LoanedOut_Multiple_Message_One" xml:space="preserve">
+    <value>Ta bort {0} böcker? {1} av dem är utlånad – även dess lånehistorik tas bort. Detta kan inte ångras.</value>
+  </data>
+  <data name="Delete_LoanedOut_Multiple_Message_Other" xml:space="preserve">
     <value>Ta bort {0} böcker? {1} av dem är utlånade – även deras lånehistorik tas bort. Detta kan inte ångras.</value>
   </data>
   <data name="Error_ActionFailed_Title" xml:space="preserve">
@@ -3223,6 +3363,9 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   </data>
   <data name="Error_ActionFailed_Message" xml:space="preserve">
     <value>Åtgärden kunde inte slutföras. Kontrollera att databasen är nåbar och försök igen. Se loggen för detaljer.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Message" xml:space="preserve">
+    <value>Boken kunde inte sparas. Ändringarna finns kvar. Kontrollera att databasen är nåbar och försök spara igen. Se loggen för detaljer.</value>
   </data>
   <data name="Statistics_Column_Author" xml:space="preserve">
     <value>Författare</value>
@@ -3308,6 +3451,9 @@ Möjliga dubletter: {3}  |  Med omslag: {4}</value>
   <data name="Settings_Companion_FirewallHint" xml:space="preserve">
     <value>Windows frågar om BookDB ska släppas igenom brandväggen — tillåt det på privata nätverk så att din enhet kan ansluta.</value>
   </data>
+  <data name="Settings_Companion_FirewallHintStore" xml:space="preserve">
+    <value>Microsoft Store-paketet låser den här porten till {0} och släpper igenom BookDB på den i Windows-brandväggen, TCP och UDP.</value>
+  </data>
   <data name="Settings_Companion_FirewallHintMac" xml:space="preserve">
     <value>Om macOS frågar om BookDB ska få ta emot inkommande anslutningar, tillåt det — annars kan din enhet inte ansluta. Brandväggen är avstängd som standard, så du kanske inte får någon fråga alls; du kan kontrollera det under Systeminställningar › Nätverk › Brandvägg.</value>
   </data>
@@ -3353,10 +3499,28 @@ Via UDP hittar en enhet den här datorn igen när dess adress ändras.</value>
   <data name="Maintenance_DevicesHeader" xml:space="preserve">
     <value>Enheter</value>
   </data>
+  <data name="Maintenance_DiagnosticsHeader" xml:space="preserve">
+    <value>Diagnostik</value>
+  </data>
+  <data name="Diagnostics_CompanionSwitch" xml:space="preserve">
+    <value>Logga mobilskannerns sökningar och anslutningar</value>
+  </data>
+  <data name="Diagnostics_CompanionDescription" xml:space="preserve">
+    <value>Skriver i en egen logg, bredvid BookDB:s, när en telefon letar efter den här datorn, svaret den får, mobilskannerns portar och varje anslutning när den öppnas och stängs. Böcker, foton, kopplingskoder, certifikat och nycklar loggas aldrig.</value>
+  </data>
+  <data name="Diagnostics_OpenLogFolder" xml:space="preserve">
+    <value>Öppna loggmappen</value>
+  </data>
+  <data name="Diagnostics_OpenLogFolderFailed" xml:space="preserve">
+    <value>Mappen kunde inte öppnas. Loggarna finns i {0}</value>
+  </data>
   <data name="Devices_Intro" xml:space="preserve">
     <value>Telefoner och surfplattor som är kopplade till den här datorn.</value>
   </data>
-  <data name="Devices_CountOfMax" xml:space="preserve">
+  <data name="Devices_CountOfMax_One" xml:space="preserve">
+    <value>{0} av {1} enheter används</value>
+  </data>
+  <data name="Devices_CountOfMax_Other" xml:space="preserve">
     <value>{0} av {1} enheter används</value>
   </data>
   <data name="Devices_AtLimit" xml:space="preserve">
@@ -3421,5 +3585,367 @@ Via UDP hittar en enhet den här datorn igen när dess adress ändras.</value>
   </data>
   <data name="Pairing_NotRunning" xml:space="preserve">
     <value>Mobilskannern körs inte, så det finns ingen kopplingskod att visa.</value>
+  </data>
+  <data name="Import_Message_VersionFileMissing" xml:space="preserve">
+    <value>Filen DBCATALOG40 hittades inte: säkerhetskopian är kanske inte i Readerware 4.x-format.</value>
+  </data>
+  <data name="Import_Message_BadCsvData" xml:space="preserve">
+    <value>{0} har en felaktig post, som kanske inte fördes över så som den var skriven: {1}</value>
+  </data>
+  <data name="Import_Message_RowSkipped" xml:space="preserve">
+    <value>{0} (rad {1} i säkerhetskopians bokfil) kunde inte läsas och hoppades över. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_ImageDataTooShort" xml:space="preserve">
+    <value>{0}, rad {1}: bilddatan är för kort, så bilden hoppades över.</value>
+  </data>
+  <data name="Import_Message_ImageFormatUnrecognized" xml:space="preserve">
+    <value>{0}, rad {1}: bildformatet känns inte igen, så bilden hoppades över.</value>
+  </data>
+  <data name="Import_Message_ImageDataInvalid" xml:space="preserve">
+    <value>{0}, rad {1}: bilddatan är ogiltig, så bilden hoppades över. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_UnmappedValue" xml:space="preserve">
+    <value>{0}: {1} innehåller ”{2}”, som importen inte för över.</value>
+  </data>
+  <data name="Import_Message_UnknownColumn" xml:space="preserve">
+    <value>Säkerhetskopian har en kolumn som importen inte känner till, {0}, så dess värden importerades inte.</value>
+  </data>
+  <data name="Import_Message_UnreadableValue" xml:space="preserve">
+    <value>{0}: {1} innehåller ”{2}”, som importen inte kan läsa, så det fördes inte över.</value>
+  </data>
+  <data name="Import_Message_BatchFailed" xml:space="preserve">
+    <value>Omgång {0} misslyckades, så en del av dess böcker kanske inte importerades. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_VolumesAndChaptersFailed" xml:space="preserve">
+    <value>Volymer och kapitel kunde inte importeras. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_CoverImageFailed" xml:space="preserve">
+    <value>Omslagsbilderna för '{0}' kunde inte sparas. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_ThumbnailImageFailed" xml:space="preserve">
+    <value>Miniatyrbilderna för '{0}' kunde inte sparas. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_BookFailed" xml:space="preserve">
+    <value>'{0}' kunde inte importeras. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_ImportFailed" xml:space="preserve">
+    <value>Importen stoppades av ett oväntat fel. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_BorrowerStatusUnknown" xml:space="preserve">
+    <value>{0}: statusen ”{1}” finns inte i BookDB, så låntagaren fördes över som aktiv.</value>
+  </data>
+  <data name="Import_Message_KeyNamesNothing" xml:space="preserve">
+    <value>{0}: {1} hänvisar till rad {2}, som säkerhetskopian inte har, så inget fördes över från den.</value>
+  </data>
+  <data name="Import_Message_LoanBookMissing" xml:space="preserve">
+    <value>Utlåningen av {0} till {1} fördes inte över, eftersom boken inte importerades.</value>
+  </data>
+  <data name="Import_Message_LoanBorrowerMissing" xml:space="preserve">
+    <value>Utlåningen av {0} fördes inte över, eftersom säkerhetskopian inte har någon låntagare på rad {1}.</value>
+  </data>
+  <data name="Import_Message_MoreThanOneCopyOut" xml:space="preserve">
+    <value>{0} har mer än ett exemplar utlånat. Alla utlåningar fördes över.</value>
+  </data>
+  <data name="Import_Message_VolumesKept" xml:space="preserve">
+    <value>{0} har redan volymer och behåller sina egna. Säkerhetskopians volymer och kapitel fördes inte över.</value>
+  </data>
+  <data name="Import_Message_IsbnRepeated" xml:space="preserve">
+    <value>{0}: en tidigare bok i säkerhetskopian har samma ISBN, {1}. Ett bibliotek har en bok för varje ISBN, så den här läggs inte till som en egen bok.</value>
+  </data>
+  <data name="Import_Message_FiledUnderLibraryName" xml:space="preserve">
+    <value>"{0}" i säkerhetskopian läggs in som bibliotekets "{1}": databasen räknar de två som samma namn.</value>
+  </data>
+  <data name="Import_Message_BorrowersFailed" xml:space="preserve">
+    <value>Låntagarna och deras utlåningar kunde inte importeras. Loggen har detaljerna.</value>
+  </data>
+  <data name="Import_Message_LoansFailed" xml:space="preserve">
+    <value>Låntagarna importerades, men utlåningarna kunde inte importeras. Loggen har detaljerna.</value>
+  </data>
+  <data name="Startup_UpgradeFailed" xml:space="preserve">
+    <value>BookDB kunde inte uppdatera biblioteket till den här versionen och måste avslutas. Det görs ett nytt försök nästa gång BookDB startas.
+
+Vad som gick fel: {0}</value>
+  </data>
+  <data name="Startup_UpgradeFailedWithCopy" xml:space="preserve">
+    <value>BookDB kunde inte uppdatera biblioteket till den här versionen och måste avslutas. En kopia av biblioteket från strax före uppdateringen finns sparad här:
+{0}
+
+Vad som gick fel: {1}</value>
+  </data>
+  <data name="Startup_UpgradeCopyNotWritten" xml:space="preserve">
+    <value>BookDB kunde inte spara en kopia av biblioteket innan det uppdaterades, så biblioteket uppdaterades inte och är oförändrat. Kontrollera att det går att skriva till den här mappen och att det finns ledigt utrymme, och starta sedan BookDB igen:
+{0}
+
+Vad som gick fel: {1}</value>
+  </data>
+  <data name="Error_UnexpectedFault_Message" xml:space="preserve">
+    <value>Åtgärden misslyckades på grund av ett oväntat fel. BookDB körs fortfarande. Detaljerna finns i loggen:
+{0}</value>
+  </data>
+  <data name="Crash_Note_WithLog" xml:space="preserve">
+    <value>BookDB stötte på ett oväntat fel och måste avslutas.
+
+Detaljerna har skrivits till loggen:
+{0}
+
+Vad som gick fel: {1}</value>
+  </data>
+  <data name="Crash_Note_WithoutLog" xml:space="preserve">
+    <value>BookDB stötte på ett oväntat fel och måste avslutas.
+
+Ingen logg kunde skrivas till:
+{0}
+
+Alla detaljer följer här.
+
+{1}</value>
+  </data>
+  <data name="Automation_RemoveContributor" xml:space="preserve">
+    <value>Ta bort medverkande</value>
+  </data>
+  <data name="Automation_LoadingMoreBooks" xml:space="preserve">
+    <value>Läser in fler böcker</value>
+  </data>
+  <data name="Automation_OpenCollectionFilter" xml:space="preserve">
+    <value>Öppna samlingsfiltret</value>
+  </data>
+  <data name="Automation_LookupQueueProgress" xml:space="preserve">
+    <value>Förlopp för sökkön</value>
+  </data>
+  <data name="Automation_StartMergeReview" xml:space="preserve">
+    <value>Starta sammanslagningsgranskning för väntande poster</value>
+  </data>
+  <data name="Automation_IsbnInput" xml:space="preserve">
+    <value>ISBN-inmatning – en per rad</value>
+  </data>
+  <data name="Automation_ToggleDetailPanel" xml:space="preserve">
+    <value>Växla detaljpanelen</value>
+  </data>
+  <data name="Automation_StartupProgress" xml:space="preserve">
+    <value>Startförlopp</value>
+  </data>
+  <data name="Settings_General_DefaultCurrency" xml:space="preserve">
+    <value>Standardvaluta</value>
+  </data>
+  <data name="Import_Step3_CurrenciesHeading" xml:space="preserve">
+    <value>Valutor</value>
+  </data>
+  <data name="Import_Step3_CurrenciesHelp" xml:space="preserve">
+    <value>Readerware sparar en valutasymbol med varje bok, inte själva valutan. Välj vilken valuta varje symbol står för. Beloppen ändras inte.</value>
+  </data>
+  <data name="Import_Step3_CurrencyNoSymbol" xml:space="preserve">
+    <value>(ingen symbol)</value>
+  </data>
+  <data name="Import_Step3_CurrencyBooks_One" xml:space="preserve">
+    <value>{0} bok</value>
+  </data>
+  <data name="Import_Step3_CurrencyBooks_Other" xml:space="preserve">
+    <value>{0} böcker</value>
+  </data>
+  <data name="Import_Step3_CurrenciesUnanswered" xml:space="preserve">
+    <value>Välj en valuta för varje symbol innan du importerar.</value>
+  </data>
+  <data name="CurrencyBox_For" xml:space="preserve">
+    <value>Valuta för {0}</value>
+  </data>
+  <data name="CurrencyBox_NotACode" xml:space="preserve">
+    <value>Inte en valutakod enligt ISO 4217</value>
+  </data>
+  <data name="CurrencyBox_StoredNotACode" xml:space="preserve">
+    <value>Behålls som den är sparad: inte en valutakod enligt ISO 4217</value>
+  </data>
+  <data name="Maintenance_CurrenciesHeader" xml:space="preserve">
+    <value>Valutor</value>
+  </data>
+  <data name="Currencies_Intro" xml:space="preserve">
+    <value>Varje valuta som böckernas priser har, med hur många böcker som har den. Att byta en valuta märker om den på alla böcker: beloppen räknas inte om. Ett värde som är markerat som ingen valutakod skrevs av en tidigare import; byt det till koden det står för.</value>
+  </data>
+  <data name="Currencies_Column_Currency" xml:space="preserve">
+    <value>Valuta</value>
+  </data>
+  <data name="Currencies_Column_Books" xml:space="preserve">
+    <value>Böcker</value>
+  </data>
+  <data name="Currencies_Column_ChangeTo" xml:space="preserve">
+    <value>Byt till</value>
+  </data>
+  <data name="Currencies_None" xml:space="preserve">
+    <value>Inget pris i biblioteket har en valuta.</value>
+  </data>
+  <data name="Currencies_Change" xml:space="preserve">
+    <value>Byt</value>
+  </data>
+  <data name="Currencies_ChangeConfirm_One" xml:space="preserve">
+    <value>Byta {0} till {1} på {2} bok?
+
+Bara valutan ändras; beloppet räknas inte om, så 100 {0} blir 100 {1}. En säkerhetskopia tas först.</value>
+  </data>
+  <data name="Currencies_ChangeConfirm_Other" xml:space="preserve">
+    <value>Byta {0} till {1} på {2} böcker?
+
+Bara valutan ändras; beloppen räknas inte om, så 100 {0} blir 100 {1}. En säkerhetskopia tas först.</value>
+  </data>
+  <data name="Currencies_Changed_One" xml:space="preserve">
+    <value>{0} bytt till {1} på {2} bok.</value>
+  </data>
+  <data name="Currencies_Changed_Other" xml:space="preserve">
+    <value>{0} bytt till {1} på {2} böcker.</value>
+  </data>
+  <data name="Currencies_ChangeFailed" xml:space="preserve">
+    <value>Ändringen misslyckades. Inget ändrades.</value>
+  </data>
+  <data name="Currencies_ReadFailed" xml:space="preserve">
+    <value>Bibliotekets valutor kunde inte läsas.</value>
+  </data>
+  <data name="Currencies_ZeroPricesHeading" xml:space="preserve">
+    <value>Nollpriser</value>
+  </data>
+  <data name="Currencies_ZeroPrices_None" xml:space="preserve">
+    <value>Ingen bok har ett pris, artikelvärde eller en försäljningsranking på noll.</value>
+  </data>
+  <data name="Currencies_ZeroPrices_One" xml:space="preserve">
+    <value>{0} bok har ett pris, artikelvärde eller en försäljningsranking på noll. Readerware skrev en nolla där inget var ifyllt, och en tidigare import behöll den.</value>
+  </data>
+  <data name="Currencies_ZeroPrices_Other" xml:space="preserve">
+    <value>{0} böcker har ett pris, artikelvärde eller en försäljningsranking på noll. Readerware skrev en nolla där inget var ifyllt, och en tidigare import behöll den.</value>
+  </data>
+  <data name="Currencies_ClearZeroPrices" xml:space="preserve">
+    <value>Töm nollpriser</value>
+  </data>
+  <data name="Currencies_ClearConfirm_One" xml:space="preserve">
+    <value>Tömma nollpriserna på {0} bok?
+
+Ett inköps- eller listpris, Amazonpris eller en försäljningsranking på noll, ett försäljningspris på noll utan försäljningsdatum och ett artikelvärde på noll utan värderingsdatum blir tomma, ett pris med sin valuta. En nolla som angetts avsiktligt töms också. En säkerhetskopia tas först.</value>
+  </data>
+  <data name="Currencies_ClearConfirm_Other" xml:space="preserve">
+    <value>Tömma nollpriserna på {0} böcker?
+
+Ett inköps- eller listpris, Amazonpris eller en försäljningsranking på noll, ett försäljningspris på noll utan försäljningsdatum och ett artikelvärde på noll utan värderingsdatum blir tomma, ett pris med sin valuta. En nolla som angetts avsiktligt töms också. En säkerhetskopia tas först.</value>
+  </data>
+  <data name="Currencies_Cleared_One" xml:space="preserve">
+    <value>Nollpriser tömda på {0} bok.</value>
+  </data>
+  <data name="Currencies_Cleared_Other" xml:space="preserve">
+    <value>Nollpriser tömda på {0} böcker.</value>
+  </data>
+  <data name="ImportFill_Field_AmazonAsin" xml:space="preserve">
+    <value>ASIN</value>
+  </data>
+  <data name="ImportFill_Field_Count" xml:space="preserve">
+    <value>{0}, antal</value>
+  </data>
+  <data name="ImportFill_Field_DateLastRead" xml:space="preserve">
+    <value>Senast läst</value>
+  </data>
+  <data name="ImportFill_Field_Loans" xml:space="preserve">
+    <value>Lån</value>
+  </data>
+  <data name="ImportFill_Field_Volumes" xml:space="preserve">
+    <value>Volymer och kapitel</value>
+  </data>
+  <data name="ImportFill_Value_Contents" xml:space="preserve">
+    <value>Volymer: {0}, kapitel: {1}</value>
+  </data>
+  <data name="ImportFill_Value_Images_One" xml:space="preserve">
+    <value>{0} bild</value>
+  </data>
+  <data name="ImportFill_Value_Images_Other" xml:space="preserve">
+    <value>{0} bilder</value>
+  </data>
+  <data name="ImportFill_Value_Loan" xml:space="preserve">
+    <value>till {0}, {1}</value>
+  </data>
+  <data name="ImportFill_Value_LoanUndated" xml:space="preserve">
+    <value>till {0}</value>
+  </data>
+  <data name="ImportFill_Value_Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="ImportPolicy_AddNewOnly" xml:space="preserve">
+    <value>Lägg bara till nya böcker</value>
+  </data>
+  <data name="ImportPolicy_FillMissing" xml:space="preserve">
+    <value>Fyll i det som saknas</value>
+  </data>
+  <data name="ImportPolicy_Overwrite" xml:space="preserve">
+    <value>Skriv över med säkerhetskopians värden</value>
+  </data>
+  <data name="Import_Matched_AddNewOnlyNote" xml:space="preserve">
+    <value>Dessa böcker lämnas som de är. Deras lån förs ändå över.</value>
+  </data>
+  <data name="Import_Matched_Choice" xml:space="preserve">
+    <value>För dessa böcker:</value>
+  </data>
+  <data name="Import_Matched_Column_Book" xml:space="preserve">
+    <value>Bok</value>
+  </data>
+  <data name="Import_Matched_Column_Field" xml:space="preserve">
+    <value>Fält</value>
+  </data>
+  <data name="Import_Matched_Column_Value" xml:space="preserve">
+    <value>Från säkerhetskopian</value>
+  </data>
+  <data name="Import_Matched_Heading" xml:space="preserve">
+    <value>Böcker som redan finns i biblioteket: {0}</value>
+  </data>
+  <data name="Import_Matched_NothingToFill" xml:space="preserve">
+    <value>Inget saknas i dessa böcker.</value>
+  </data>
+  <data name="Import_Matched_OverwriteNote" xml:space="preserve">
+    <value>I dessa böcker ersätter varje värde i säkerhetskopian bibliotekets.</value>
+  </data>
+  <data name="Import_Matched_WillBeFilled" xml:space="preserve">
+    <value>Fylls i:</value>
+  </data>
+  <data name="Import_Step5_Filled" xml:space="preserve">
+    <value>Ifyllt från säkerhetskopian ({0})</value>
+  </data>
+  <data name="Import_StepTitle_Matched" xml:space="preserve">
+    <value>Böcker som redan finns i biblioteket</value>
+  </data>
+  <data name="NumberBox_NotANumber" xml:space="preserve">
+    <value>Inte ett tal</value>
+  </data>
+  <data name="BookEdit_SaveRefused_NoTitle" xml:space="preserve">
+    <value>Boken sparades inte, eftersom den saknar titel. Ändringarna finns kvar. Ange en titel och spara igen.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_Values" xml:space="preserve">
+    <value>Boken sparades inte, eftersom de här fälten innehåller något som inte kan lagras: {0}. Ändringarna finns kvar. Rätta fälten och spara igen.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_ChangedElsewhere" xml:space="preserve">
+    <value>Boken sparades inte, eftersom den har ändrats någon annanstans sedan du började redigera den. Ändringarna finns kvar. Förkasta dem för att se boken som den är nu, eller spara igen för att ersätta den med det som formuläret visar.</value>
+  </data>
+  <data name="DateBox_NotADate" xml:space="preserve">
+    <value>Inte ett datum. Skriv året först, till exempel 2024-05-31</value>
+  </data>
+  <data name="Crash_Note_UnknownCause" xml:space="preserve">
+    <value>(okänt)</value>
+  </data>
+  <data name="BatchQueue_StopWarning_Body" xml:space="preserve">
+    <value>En batch-sökning körs fortfarande och kommer att stoppas. Fortsätta?</value>
+  </data>
+  <data name="BatchQueue_StopWarning_Stop" xml:space="preserve">
+    <value>Stoppa sökningen</value>
+  </data>
+  <data name="Settings_Import_ExistingBooks" xml:space="preserve">
+    <value>Böcker som redan finns i biblioteket</value>
+  </data>
+  <data name="Maintenance_CheckFailed" xml:space="preserve">
+    <value>Kontrollen kunde inte slutföras.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_DuplicateIsbn" xml:space="preserve">
+    <value>Boken sparades inte, eftersom en annan bok i biblioteket har ISBN {0}. Ändringarna finns kvar. Ändra eller ta bort ISBN och spara igen.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_ImageTypes" xml:space="preserve">
+    <value>Boken sparades inte, eftersom mer än en bild har fått typen {0}. Ändringarna finns kvar. Ge en av dem en annan typ eller ta bort den och spara igen.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Images" xml:space="preserve">
+    <value>Boken sparades, men inte alla ändringar av dess bilder. De finns kvar här. Kontrollera att databasen är nåbar och försök spara igen. Se loggen för detaljer.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Partial" xml:space="preserve">
+    <value>Bokens uppgifter sparades, men inte dess medverkande eller kategorier. Ändringarna finns kvar. Kontrollera att databasen är nåbar och försök spara igen. Se loggen för detaljer.</value>
+  </data>
+  <data name="BookEdit_OpenFailed" xml:space="preserve">
+    <value>Boken kunde inte öppnas för redigering. Kontrollera att databasen är nåbar och försök igen. Se loggen för detaljer.</value>
   </data>
 </root>

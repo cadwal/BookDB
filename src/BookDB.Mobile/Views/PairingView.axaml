@@ -22,9 +22,19 @@
 
       <views:CameraAccessNotice DataContext="{Binding CameraAccess}"/>
 
+      <!-- Above the name field, where the eye goes after the scan; below the buttons it was read as nothing having
+           happened. MinHeight, not a tidier layout: on Android a wrapped block is sometimes arranged one line tall
+           and paints only its first line, and the screen then stays wrong until some later pass comes out clean.
+           It is the message that changes length as you go, so reserving its height is what keeps the pass
+           honest. -->
+      <TextBlock Text="{Binding StatusMessage}"
+                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                 TextWrapping="Wrap" Opacity="0.9" MinHeight="96"/>
+
       <StackPanel Spacing="6">
         <TextBlock Text="{x:Static res:Resources.Pairing_DeviceNameLabel}" FontSize="12" Opacity="0.7"/>
-        <TextBox Text="{Binding DeviceName}"/>
+        <TextBox Text="{Binding DeviceName}"
+                 views:FocusWhen.IsTrue="{Binding HasScannedCode}"/>
       </StackPanel>
 
       <Button Command="{Binding PairCommand}"
@@ -33,13 +43,19 @@
               Padding="0,16"
               Content="{x:Static res:Resources.Pairing_PairButton}"/>
 
-      <!-- MinHeight, not a tidier layout: on Android a wrapped block is sometimes arranged one line tall and
-           paints only its first line, and the screen then stays wrong until some later pass comes out clean.
-           It is the message that changes length as you go, so reserving its height is what keeps the pass
-           honest; the reserve costs nothing visible here because nothing follows it. -->
-      <TextBlock Text="{Binding StatusMessage}"
-                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                 TextWrapping="Wrap" Opacity="0.9" MinHeight="96"/>
+      <!-- The same switch as Settings', which an unpaired phone cannot reach: a pairing that fails is what most
+           needs a log. -->
+      <TextBlock Text="{x:Static res:Resources.Settings_DiagnosticsHeading}"
+                 FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,8,0,0"/>
+      <CheckBox IsChecked="{Binding Diagnostics.IsEnabled}">
+        <TextBlock Text="{x:Static res:Resources.Settings_Diagnostics}" TextWrapping="Wrap"/>
+      </CheckBox>
+      <TextBlock Text="{x:Static res:Resources.Settings_DiagnosticsCaption}"
+                 FontSize="12" Opacity="0.6" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding Diagnostics.Message}"
+                 IsVisible="{Binding Diagnostics.Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                 TextWrapping="Wrap"/>
+
     </StackPanel>
   </ScrollViewer>
 

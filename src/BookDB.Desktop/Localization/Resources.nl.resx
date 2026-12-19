@@ -145,9 +145,6 @@
   <data name="CollectionSelector_Uncategorized" xml:space="preserve">
     <value>Niet-gecategoriseerd</value>
   </data>
-  <data name="FilterPanel_EmptyState" xml:space="preserve">
-    <value>Geen filters beschikbaar</value>
-  </data>
   <data name="BookList_EmptyState" xml:space="preserve">
     <value>Geen boeken om weer te geven</value>
   </data>
@@ -223,10 +220,10 @@
   <data name="Toolbar_Search_Clear" xml:space="preserve">
     <value>Zoeken wissen</value>
   </data>
-  <data name="BookList_NoResults" xml:space="preserve">
-    <value>Geen boeken komen overeen met je zoekopdracht. Wis filters of pas je zoektermen aan.</value>
+  <data name="BulkEdit_Apply_Button_One" xml:space="preserve">
+    <value>Toepassen op {0} boek</value>
   </data>
-  <data name="BulkEdit_Apply_Button" xml:space="preserve">
+  <data name="BulkEdit_Apply_Button_Other" xml:space="preserve">
     <value>Toepassen op {0} boeken</value>
   </data>
   <data name="BulkEdit_Cancel_Button" xml:space="preserve">
@@ -244,9 +241,6 @@
   <data name="Cover_AttachUrl" xml:space="preserve">
     <value>Van URL...</value>
   </data>
-  <data name="Cover_NoImage" xml:space="preserve">
-    <value>Geen omslagafbeelding</value>
-  </data>
   <data name="Tab_BasicInfo" xml:space="preserve">
     <value>Basisinfo</value>
   </data>
@@ -255,9 +249,6 @@
   </data>
   <data name="Tab_Acquisition" xml:space="preserve">
     <value>Aanschaf</value>
-  </data>
-  <data name="Tab_Contributors" xml:space="preserve">
-    <value>Medewerkers</value>
   </data>
   <data name="Tab_ContributorsAdmin" xml:space="preserve">
     <value>Medewerkers &amp; Beheer</value>
@@ -280,15 +271,6 @@
   <data name="FullDetails_WindowTitle" xml:space="preserve">
     <value>Boekdetails — {0}</value>
   </data>
-  <data name="Error_SaveFailed" xml:space="preserve">
-    <value>Kan wijzigingen niet opslaan. Controleer of de database toegankelijk is en probeer het opnieuw.</value>
-  </data>
-  <data name="Error_CoverLoadFailed" xml:space="preserve">
-    <value>Kan omslagafbeelding niet laden. Voeg opnieuw toe via Bladeren of slepen-en-neerzetten.</value>
-  </data>
-  <data name="Error_SearchFailed" xml:space="preserve">
-    <value>Zoeken mislukt. Probeer het opnieuw of herstart de applicatie.</value>
-  </data>
   <data name="LookupWizard_Title" xml:space="preserve">
     <value>Catalogiseren op ISBN</value>
   </data>
@@ -304,11 +286,11 @@
   <data name="LookupWizard_BrowseLink" xml:space="preserve">
     <value>Bladeren...</value>
   </data>
-  <data name="LookupWizard_IsbnCount" xml:space="preserve">
-    <value>{0} ISBN('s) gereed</value>
+  <data name="LookupWizard_IsbnCount_One" xml:space="preserve">
+    <value>{0} ISBN gereed</value>
   </data>
-  <data name="LookupWizard_NoResults" xml:space="preserve">
-    <value>Geen resultaten gevonden voor dit ISBN. Controleer het nummer en probeer het opnieuw, of voer de boekgegevens handmatig in.</value>
+  <data name="LookupWizard_IsbnCount_Other" xml:space="preserve">
+    <value>{0} ISBN's gereed</value>
   </data>
   <data name="LookupWizard_ManualEntryButton" xml:space="preserve">
     <value>Details handmatig invoeren</value>
@@ -382,17 +364,17 @@
   <data name="BatchQueue_CompleteHeader" xml:space="preserve">
     <value>Opzoeken voltooid</value>
   </data>
-  <data name="BatchQueue_CurrentItem" xml:space="preserve">
-    <value>Momenteel opzoeken: {0}</value>
-  </data>
   <data name="BatchQueue_ProgressCounts" xml:space="preserve">
     <value>{0} van {1}</value>
   </data>
   <data name="BatchQueue_StatusComplete" xml:space="preserve">
     <value>Batch voltooid</value>
   </data>
-  <data name="BatchQueue_StatusProcessing" xml:space="preserve">
-    <value>{0} bronresultaat/resultaten verwerken…</value>
+  <data name="BatchQueue_StatusProcessing_One" xml:space="preserve">
+    <value>{0} bronresultaat verwerken…</value>
+  </data>
+  <data name="BatchQueue_StatusProcessing_Other" xml:space="preserve">
+    <value>{0} bronresultaten verwerken…</value>
   </data>
   <data name="BatchQueue_StatusQuerying" xml:space="preserve">
     <value>Bronnen opvragen voor {0}…</value>
@@ -421,21 +403,6 @@
   <data name="BatchQueue_StartReviewButton" xml:space="preserve">
     <value>Resultaten controleren</value>
   </data>
-  <data name="BatchQueue_Summary_Saved" xml:space="preserve">
-    <value>Opgeslagen: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_AutoAccepted" xml:space="preserve">
-    <value>Automatisch geaccepteerd: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_NotFound" xml:space="preserve">
-    <value>Niet gevonden: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_PendingReview" xml:space="preserve">
-    <value>Wacht op controle: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_Skipped" xml:space="preserve">
-    <value>Overgeslagen: {0}</value>
-  </data>
   <data name="BatchQueue_ShutdownWarning_Title" xml:space="preserve">
     <value>Batch-opzoeken bezig</value>
   </data>
@@ -457,8 +424,20 @@
   <data name="StatusBar_BatchQueue_ToReview" xml:space="preserve">
     <value>{0} te beoordelen</value>
   </data>
-  <data name="StatusBar_BatchQueue_Failed" xml:space="preserve">
+  <data name="StatusBar_BatchQueue_Failed_One" xml:space="preserve">
     <value>{0} mislukt</value>
+  </data>
+  <data name="StatusBar_BatchQueue_Failed_Other" xml:space="preserve">
+    <value>{0} mislukt</value>
+  </data>
+  <data name="StatusBar_NotIdentified_One" xml:space="preserve">
+    <value>{0} boek van de telefoon niet herkend</value>
+  </data>
+  <data name="StatusBar_NotIdentified_Other" xml:space="preserve">
+    <value>{0} boeken van de telefoon niet herkend</value>
+  </data>
+  <data name="NotIdentified_Title" xml:space="preserve">
+    <value>Niet herkend</value>
   </data>
   <data name="StatusBar_BatchQueue_WithOutcome" xml:space="preserve">
     <value>{0} — {1}</value>
@@ -478,15 +457,6 @@
   <data name="Recatalog_SaveIsbn_Body" xml:space="preserve">
     <value>ISBN {0} opslaan bij '{1}'? Zo niet, dan wordt de ISBN alleen voor deze zoekopdracht gebruikt.</value>
   </data>
-  <data name="EditForm_RecatalogButton" xml:space="preserve">
-    <value>Opnieuw catalogiseren</value>
-  </data>
-  <data name="CoverPopup_SourceOnly" xml:space="preserve">
-    <value>{0}</value>
-  </data>
-  <data name="CoverPopup_WithMetadata" xml:space="preserve">
-    <value>{0} — {1}×{2} {3}</value>
-  </data>
   <data name="Label_ISSN" xml:space="preserve">
     <value>ISSN</value>
   </data>
@@ -504,6 +474,30 @@
   </data>
   <data name="Label_Weight" xml:space="preserve">
     <value>Gewicht</value>
+  </data>
+  <data name="WeightUnit_Ounce" xml:space="preserve">
+    <value>ounces</value>
+  </data>
+  <data name="WeightUnit_Pound" xml:space="preserve">
+    <value>pounds</value>
+  </data>
+  <data name="WeightUnit_Gram" xml:space="preserve">
+    <value>gram</value>
+  </data>
+  <data name="WeightUnit_Kilogram" xml:space="preserve">
+    <value>kilogram</value>
+  </data>
+  <data name="WeightUnit_Ounce_Symbol" xml:space="preserve">
+    <value>oz</value>
+  </data>
+  <data name="WeightUnit_Pound_Symbol" xml:space="preserve">
+    <value>lb</value>
+  </data>
+  <data name="WeightUnit_Gram_Symbol" xml:space="preserve">
+    <value>g</value>
+  </data>
+  <data name="WeightUnit_Kilogram_Symbol" xml:space="preserve">
+    <value>kg</value>
   </data>
   <data name="Label_ItemValue" xml:space="preserve">
     <value>Artikelwaarde</value>
@@ -531,9 +525,6 @@
   </data>
   <data name="ManageLookups_CancelMerge" xml:space="preserve">
     <value>Samenvoegen annuleren</value>
-  </data>
-  <data name="ManageLookups_CannotDelete" xml:space="preserve">
-    <value>Kan niet verwijderen — gebruikt door {0} boeken</value>
   </data>
   <data name="ManageLookups_ConfirmMerge" xml:space="preserve">
     <value>Samenvoegen bevestigen</value>
@@ -607,9 +598,6 @@
   <data name="ManageLookups_Gear_Series" xml:space="preserve">
     <value>Reeksen beheren</value>
   </data>
-  <data name="ManageLookups_KeepingThis" xml:space="preserve">
-    <value>Dit behouden ✓</value>
-  </data>
   <data name="ManageLookups_KeepThis" xml:space="preserve">
     <value>Dit behouden</value>
   </data>
@@ -617,7 +605,7 @@
     <value>Samenvoegen met...</value>
   </data>
   <data name="ManageLookups_MergeConfirmBody" xml:space="preserve">
-    <value>De boeken van de niet-behouden persoon worden toegewezen aan de behouden persoon.</value>
+    <value>De boeken van de niet-behouden persoon worden toegewezen aan de behouden persoon. Gegevens die bij de behouden persoon ontbreken, worden van de andere overgenomen.</value>
   </data>
   <data name="ManageLookups_MergePickerConfirmHint" xml:space="preserve">
     <value>'{0}' wordt samengevoegd met '{1}' en verwijderd.</value>
@@ -634,7 +622,10 @@
   <data name="Person_Cleanup_ViewIgnored" xml:space="preserve">
     <value>Genegeerde weergeven…</value>
   </data>
-  <data name="Person_Cleanup_IgnoredCount" xml:space="preserve">
+  <data name="Person_Cleanup_IgnoredCount_One" xml:space="preserve">
+    <value>{0} genegeerd</value>
+  </data>
+  <data name="Person_Cleanup_IgnoredCount_Other" xml:space="preserve">
     <value>{0} genegeerd</value>
   </data>
   <data name="Person_Cleanup_IgnoredTitle" xml:space="preserve">
@@ -666,6 +657,9 @@
   </data>
   <data name="Person_Cleanup_ErrorUnignoreFailed" xml:space="preserve">
     <value>Kan het voorstel niet herstellen.</value>
+  </data>
+  <data name="Person_Cleanup_SplitDetailsLost" xml:space="preserve">
+    <value>Bij het splitsen worden de biografische gegevens verwijderd van: {0}</value>
   </data>
   <data name="ManageLookups_NoCleanup" xml:space="preserve">
     <value>Geen opschoning nodig.</value>
@@ -718,10 +712,16 @@
   <data name="ManageLookups_Title" xml:space="preserve">
     <value>Lijsten beheren</value>
   </data>
-  <data name="ManageLookups_UsedByBooks" xml:space="preserve">
+  <data name="ManageLookups_UsedByBooks_One" xml:space="preserve">
+    <value>Gebruikt door {0} boek</value>
+  </data>
+  <data name="ManageLookups_UsedByBooks_Other" xml:space="preserve">
     <value>Gebruikt door {0} boeken</value>
   </data>
-  <data name="ManageLookups_UsedInBooks" xml:space="preserve">
+  <data name="ManageLookups_UsedInBooks_One" xml:space="preserve">
+    <value>Gebruikt in {0} boek</value>
+  </data>
+  <data name="ManageLookups_UsedInBooks_Other" xml:space="preserve">
     <value>Gebruikt in {0} boeken</value>
   </data>
   <data name="ManageLookups_UseSuggested" xml:space="preserve">
@@ -816,12 +816,6 @@
   </data>
   <data name="Menu_AdvancedSearch" xml:space="preserve">
     <value>_Geavanceerd zoeken...</value>
-  </data>
-  <data name="Menu_BackupCsv" xml:space="preserve">
-    <value>Back-up (CSV-archief)...</value>
-  </data>
-  <data name="Menu_BackupSqlite" xml:space="preserve">
-    <value>Back-up (SQLite)...</value>
   </data>
   <data name="Menu_BulkEdit" xml:space="preserve">
     <value>_Bulkselectie bewerken...</value>
@@ -1042,6 +1036,24 @@
   <data name="BookEditForm_Label_PurchaseDate" xml:space="preserve">
     <value>Aankoopdatum</value>
   </data>
+  <data name="BookEditForm_Label_Barcode" xml:space="preserve">
+    <value>Streepjescode</value>
+  </data>
+  <data name="BookEditForm_Label_UserNumber" xml:space="preserve">
+    <value>Eigen nummer</value>
+  </data>
+  <data name="BookEditForm_Label_CoverCondition" xml:space="preserve">
+    <value>Staat van het omslag</value>
+  </data>
+  <data name="BookEditForm_Label_SalePrice" xml:space="preserve">
+    <value>Verkoopprijs</value>
+  </data>
+  <data name="BookEditForm_Label_SaleDate" xml:space="preserve">
+    <value>Verkoopdatum</value>
+  </data>
+  <data name="BookEditForm_Flag_BuyerWaiting" xml:space="preserve">
+    <value>Koper wacht</value>
+  </data>
   <data name="BookEditForm_Label_PurchasePlace" xml:space="preserve">
     <value>Aankoopplaats</value>
   </data>
@@ -1083,9 +1095,6 @@
   </data>
   <data name="BookEditForm_Tab_Images" xml:space="preserve">
     <value>Afbeeldingen</value>
-  </data>
-  <data name="BookEditForm_Watermark_Usd" xml:space="preserve">
-    <value>USD</value>
   </data>
   <data name="BookList_AdvancedSearch_Button" xml:space="preserve">
     <value>Geavanceerd zoeken</value>
@@ -1279,16 +1288,6 @@
   <data name="BookList_Thumbnail_Badge_Tooltip" xml:space="preserve">
     <value>Dubbele afbeeldingstypen — controleer het tabblad Afbeeldingen</value>
   </data>
-  <data name="Import_Ask_Body" xml:space="preserve">
-    <value>Er bestaat al een boek met hetzelfde ISBN:
-
-"{0}"
-
-Overschrijven met de importgegevens?</value>
-  </data>
-  <data name="Import_Ask_Title" xml:space="preserve">
-    <value>Duplicaat boek — Overschrijven?</value>
-  </data>
   <data name="Import_BackButton" xml:space="preserve">
     <value>Terug</value>
   </data>
@@ -1340,11 +1339,20 @@ Overschrijven met de importgegevens?</value>
   <data name="Import_Step2_Column_Title" xml:space="preserve">
     <value>Titel</value>
   </data>
-  <data name="Import_Step2_WarningsHeader" xml:space="preserve">
-    <value>{0} item(s) gemarkeerd tijdens de analyse — klik voor details</value>
+  <data name="Import_Step2_WarningsHeader_One" xml:space="preserve">
+    <value>{0} item gemarkeerd tijdens de analyse — klik voor details</value>
   </data>
-  <data name="Import_Step2_PotentialDuplicates" xml:space="preserve">
-    <value>Mogelijke duplicaten:</value>
+  <data name="Import_Step2_WarningsHeader_Other" xml:space="preserve">
+    <value>{0} items gemarkeerd tijdens de analyse — klik voor details</value>
+  </data>
+  <data name="Import_Step2_AlreadyInLibrary" xml:space="preserve">
+    <value>Al in je bibliotheek:</value>
+  </data>
+  <data name="Import_Step2_Borrowers" xml:space="preserve">
+    <value>Leners:</value>
+  </data>
+  <data name="Import_Step2_Loans" xml:space="preserve">
+    <value>Uitleningen:</value>
   </data>
   <data name="Import_Step2_TotalRecords" xml:space="preserve">
     <value>Totaal aantal records:</value>
@@ -1364,10 +1372,21 @@ Overschrijven met de importgegevens?</value>
   <data name="Import_Step3_ReviewLabel" xml:space="preserve">
     <value>Controleer en bevestig je import:</value>
   </data>
-  <data name="Import_Step3_Summary" xml:space="preserve">
+  <data name="Import_Step3_Summary_One" xml:space="preserve">
+    <value>Klaar om {0} record te importeren
+Met ISBN: {1}  |  Zonder ISBN: {2}
+Al in je bibliotheek: {3}  |  Met omslag: {4}</value>
+  </data>
+  <data name="Import_Step3_Summary_Other" xml:space="preserve">
     <value>Klaar om {0} records te importeren
 Met ISBN: {1}  |  Zonder ISBN: {2}
-Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
+Al in je bibliotheek: {3}  |  Met omslag: {4}</value>
+  </data>
+  <data name="Import_Step3_NewBooksHeading" xml:space="preserve">
+    <value>Boeken die worden toegevoegd: {0}</value>
+  </data>
+  <data name="Import_Step3_NoNewBooks" xml:space="preserve">
+    <value>Er worden geen nieuwe boeken toegevoegd.</value>
   </data>
   <data name="Import_Step4_CancelButton" xml:space="preserve">
     <value>Import annuleren</value>
@@ -1378,7 +1397,10 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Import_Step4_Importing" xml:space="preserve">
     <value>Records importeren...</value>
   </data>
-  <data name="Import_Step4_Progress" xml:space="preserve">
+  <data name="Import_Step4_Progress_One" xml:space="preserve">
+    <value>{0} van {1} record</value>
+  </data>
+  <data name="Import_Step4_Progress_Other" xml:space="preserve">
     <value>{0} van {1} records</value>
   </data>
   <data name="Import_Step5_Cancelled" xml:space="preserve">
@@ -1387,8 +1409,23 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Import_Step5_ErrorsLabel" xml:space="preserve">
     <value>Fouten:</value>
   </data>
+  <data name="Import_Step5_NotesLabel" xml:space="preserve">
+    <value>Opmerkingen:</value>
+  </data>
   <data name="Import_Step5_FlaggedNoIsbn" xml:space="preserve">
     <value>Gemarkeerd (geen ISBN):</value>
+  </data>
+  <data name="Import_Step5_BorrowersAdded" xml:space="preserve">
+    <value>Toegevoegde leners:</value>
+  </data>
+  <data name="Import_Step5_BorrowersAlreadyPresent" xml:space="preserve">
+    <value>Leners al aanwezig:</value>
+  </data>
+  <data name="Import_Step5_LoansAdded" xml:space="preserve">
+    <value>Toegevoegde uitleningen:</value>
+  </data>
+  <data name="Import_Step5_LoansAlreadyPresent" xml:space="preserve">
+    <value>Uitleningen al aanwezig:</value>
   </data>
   <data name="Import_Step5_Heading" xml:space="preserve">
     <value>Importresultaten</value>
@@ -1688,19 +1725,22 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Print_Footer_PageFormat" xml:space="preserve">
     <value>Pagina {0} van {1}</value>
   </data>
-  <data name="Print_ScopeSummary_Multiple" xml:space="preserve">
+  <data name="Print_ScopeSummary_Other" xml:space="preserve">
     <value>{0} boeken afdrukken uit het huidige filter.</value>
   </data>
   <data name="Print_ScopeSummary_None" xml:space="preserve">
     <value>Geen boeken komen overeen met het huidige filter. Niets om af te drukken.</value>
   </data>
-  <data name="Print_ScopeSummary_Single" xml:space="preserve">
+  <data name="Print_ScopeSummary_One" xml:space="preserve">
     <value>{0} boek afdrukken uit het huidige filter.</value>
   </data>
   <data name="Print_Status_Querying" xml:space="preserve">
     <value>Boeken opvragen…</value>
   </data>
-  <data name="Print_Status_GeneratingPdf" xml:space="preserve">
+  <data name="Print_Status_GeneratingPdf_One" xml:space="preserve">
+    <value>PDF voor {0:N0} boek genereren…</value>
+  </data>
+  <data name="Print_Status_GeneratingPdf_Other" xml:space="preserve">
     <value>PDF voor {0:N0} boeken genereren…</value>
   </data>
   <data name="Print_StandardPresetDisplayName" xml:space="preserve">
@@ -1720,9 +1760,6 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   </data>
   <data name="Settings_Advanced_Browse" xml:space="preserve">
     <value>Bladeren…</value>
-  </data>
-  <data name="Settings_Advanced_Logging_Label" xml:space="preserve">
-    <value>Logboekregistratie</value>
   </data>
   <data name="Settings_Advanced_Logging_Level_Label" xml:space="preserve">
     <value>Logniveau</value>
@@ -1772,11 +1809,17 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Settings_General_LanguageRestartNote" xml:space="preserve">
     <value>Taalwijziging wordt van kracht bij de volgende start.</value>
   </data>
+  <data name="Settings_General_StoreUpdates" xml:space="preserve">
+    <value>BookDB wordt bijgewerkt via de Microsoft Store.</value>
+  </data>
+  <data name="Settings_General_UpdateCheck" xml:space="preserve">
+    <value>Eén keer per week naar een nieuwe versie zoeken</value>
+  </data>
+  <data name="Settings_General_UpdateCheckNote" xml:space="preserve">
+    <value>BookDB vraagt GitHub (of winget) naar het nieuwste versienummer. Er wordt niets over jou of je bibliotheek verzonden.</value>
+  </data>
   <data name="Settings_General_DefaultCollection" xml:space="preserve">
     <value>Standaard collectie</value>
-  </data>
-  <data name="Settings_Import_OverwritePolicy" xml:space="preserve">
-    <value>Overschrijfbeleid</value>
   </data>
   <data name="Settings_Import_ReaderwareToolPath" xml:space="preserve">
     <value>Readerware-hulpprogrammamap</value>
@@ -1880,9 +1923,6 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Statistics_FullTables" xml:space="preserve">
     <value>Volledige tabellen</value>
   </data>
-  <data name="Statistics_Section_Summary" xml:space="preserve">
-    <value>Samenvatting</value>
-  </data>
   <data name="Statistics_UnknownCategory" xml:space="preserve">
     <value>Onbekend</value>
   </data>
@@ -1931,7 +1971,10 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="AdvancedSearch_EditTitle" xml:space="preserve">
     <value>Zoekopdracht bewerken</value>
   </data>
-  <data name="AdvancedSearch_MatchCountFormat" xml:space="preserve">
+  <data name="AdvancedSearch_MatchCountFormat_One" xml:space="preserve">
+    <value>{0} overeenkomend boek</value>
+  </data>
+  <data name="AdvancedSearch_MatchCountFormat_Other" xml:space="preserve">
     <value>{0} overeenkomende boeken</value>
   </data>
   <data name="AdvancedSearch_TestButton" xml:space="preserve">
@@ -1976,13 +2019,19 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="BatchQueue_Resume" xml:space="preserve">
     <value>Hervatten</value>
   </data>
-  <data name="BulkEdit_ConfirmSummary" xml:space="preserve">
+  <data name="BulkEdit_ConfirmSummary_One" xml:space="preserve">
+    <value>{0} wijzigen naar "{1}" voor {2} boek.</value>
+  </data>
+  <data name="BulkEdit_ConfirmSummary_Other" xml:space="preserve">
     <value>{0} wijzigen naar "{1}" voor {2} boeken.</value>
   </data>
   <data name="BulkEdit_FieldLabel" xml:space="preserve">
     <value>Te wijzigen veld:</value>
   </data>
-  <data name="BulkEdit_Header" xml:space="preserve">
+  <data name="BulkEdit_Header_One" xml:space="preserve">
+    <value>{0} boek bulkbewerken</value>
+  </data>
+  <data name="BulkEdit_Header_Other" xml:space="preserve">
     <value>{0} boeken bulkbewerken</value>
   </data>
   <data name="BulkEdit_ValueLabel" xml:space="preserve">
@@ -2065,6 +2114,9 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   </data>
   <data name="Person_Merge_Heading" xml:space="preserve">
     <value>Personen samenvoegen</value>
+  </data>
+  <data name="Person_Merge_DetailsLost" xml:space="preserve">
+    <value>Deze gegevens van {0} wijken af en worden verwijderd:</value>
   </data>
   <data name="Person_Section_Bio" xml:space="preserve">
     <value>Biografische gegevens</value>
@@ -2330,11 +2382,11 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="DuplicateIsbn_UpdateExisting" xml:space="preserve">
     <value>Bestaande bijwerken</value>
   </data>
-  <data name="DuplicateIsbn_AddAsNew" xml:space="preserve">
-    <value>Als nieuw toevoegen</value>
+  <data name="DuplicateIsbn_AddCopy" xml:space="preserve">
+    <value>Exemplaar toevoegen</value>
   </data>
   <data name="DuplicateIsbn_Body" xml:space="preserve">
-    <value>Er bestaat al een boek met ISBN {0} ({1}). Bestaand boek bijwerken of als nieuw toevoegen?</value>
+    <value>Er bestaat al een boek met ISBN {0} ({1}). Bestaand boek bijwerken of een exemplaar toevoegen?</value>
   </data>
   <data name="Delete_Dialog_Title" xml:space="preserve">
     <value>Verwijdering bevestigen</value>
@@ -2345,13 +2397,22 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Recatalog_NoIsbn_LookUp" xml:space="preserve">
     <value>Opzoeken</value>
   </data>
-  <data name="StatusBar_BookCount_All" xml:space="preserve">
+  <data name="StatusBar_BookCount_All_One" xml:space="preserve">
+    <value>{0:N0} boek</value>
+  </data>
+  <data name="StatusBar_BookCount_All_Other" xml:space="preserve">
     <value>{0:N0} boeken</value>
   </data>
-  <data name="StatusBar_BookCount_Filtered" xml:space="preserve">
+  <data name="StatusBar_BookCount_Filtered_One" xml:space="preserve">
+    <value>{0:N0} boek (van {1:N0})</value>
+  </data>
+  <data name="StatusBar_BookCount_Filtered_Other" xml:space="preserve">
     <value>{0:N0} boeken (van {1:N0})</value>
   </data>
-  <data name="RecatalogAll_Confirm" xml:space="preserve">
+  <data name="RecatalogAll_Confirm_One" xml:space="preserve">
+    <value>{0} boek opnieuw catalogiseren? Dit kan even duren.</value>
+  </data>
+  <data name="RecatalogAll_Confirm_Other" xml:space="preserve">
     <value>Alle {0} boeken opnieuw catalogiseren? Dit kan even duren.</value>
   </data>
   <data name="RecatalogAll_ConfirmTitle" xml:space="preserve">
@@ -2483,6 +2544,21 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="LoanHistory_EmptyState" xml:space="preserve">
     <value>Geen uitleengeschiedenis voor dit boek.</value>
   </data>
+  <data name="Tab_Contents" xml:space="preserve">
+    <value>Inhoud</value>
+  </data>
+  <data name="Contents_EmptyState" xml:space="preserve">
+    <value>Dit boek heeft geen delen of hoofdstukken.</value>
+  </data>
+  <data name="Contents_Volume" xml:space="preserve">
+    <value>Deel {0}</value>
+  </data>
+  <data name="Contents_VolumeWithTitle" xml:space="preserve">
+    <value>Deel {0}: {1}</value>
+  </data>
+  <data name="Contents_PersonWithRole" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="LoanHistory_Column_Borrower" xml:space="preserve">
     <value>Lener</value>
   </data>
@@ -2564,13 +2640,20 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Common_OK" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>; </value>
+    <comment>Between the names of a list inside a sentence.</comment>
+  </data>
   <data name="Export_Header" xml:space="preserve">
     <value>Boeken exporteren…</value>
   </data>
   <data name="Export_Status_Querying" xml:space="preserve">
     <value>Boeken opvragen…</value>
   </data>
-  <data name="Export_Status_WritingBooks" xml:space="preserve">
+  <data name="Export_Status_WritingBooks_One" xml:space="preserve">
+    <value>{0:N0} boek schrijven…</value>
+  </data>
+  <data name="Export_Status_WritingBooks_Other" xml:space="preserve">
     <value>{0:N0} boeken schrijven…</value>
   </data>
   <data name="Export_Status_WritingRow" xml:space="preserve">
@@ -2673,28 +2756,19 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
     <value>Kan de collectie niet aanmaken. De naam is mogelijk al in gebruik.</value>
   </data>
   <data name="Import_Step1_PreviewFailed" xml:space="preserve">
-    <value>Voorbeeld mislukt: {0}</value>
+    <value>De back-up kon niet worden gelezen. Het logboek bevat de details.</value>
   </data>
-  <data name="Import_Duplicate_Overwrite" xml:space="preserve">
-    <value>Overschrijven</value>
-  </data>
-  <data name="Import_Duplicate_OverwriteAll" xml:space="preserve">
-    <value>Alles overschrijven</value>
-  </data>
-  <data name="Import_Duplicate_Skip" xml:space="preserve">
-    <value>Overslaan</value>
-  </data>
-  <data name="Import_Duplicate_SkipAll" xml:space="preserve">
-    <value>Alles overslaan</value>
-  </data>
-  <data name="Import_Duplicate_CancelImport" xml:space="preserve">
-    <value>Import annuleren</value>
+  <data name="Import_Step1_NoBookFile" xml:space="preserve">
+    <value>Dit is geen Readerware-back-up: het bestand READERWARE ontbreekt. Kies het zipbestand van de back-up of de map waarin deze is uitgepakt.</value>
   </data>
   <data name="Settings_Tab_ApplicationAccess" xml:space="preserve">
     <value>Toegang tot de toepassing</value>
   </data>
   <data name="Settings_AppAccess_Intro" xml:space="preserve">
     <value>Voeg BookDB toe aan je systeem zodat je het kunt starten zonder het programmabestand te zoeken.</value>
+  </data>
+  <data name="Settings_AppAccess_StoreInstall" xml:space="preserve">
+    <value>BookDB is geïnstalleerd via de Microsoft Store, die het aan het Startmenu en het bureaublad heeft toegevoegd. Hier valt niets toe te voegen.</value>
   </data>
   <data name="Settings_AppAccess_StartMenuButton" xml:space="preserve">
     <value>Aan Startmenu toevoegen</value>
@@ -2794,6 +2868,48 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   </data>
   <data name="Maintenance_TablesOptimized" xml:space="preserve">
     <value>Geoptimaliseerde tabellen: {0}</value>
+  </data>
+  <data name="Maintenance_Status_Interrupted" xml:space="preserve">
+    <value>De controle is onderbroken. In de tabellen die tot dan toe zijn gecontroleerd, zijn geen problemen gevonden.</value>
+  </data>
+  <data name="Maintenance_CheckStoppedAtTable" xml:space="preserve">
+    <value>Gestopt bij tabel {0}: die duurde langer dan toegestaan en is afgebroken, dus is niet gecontroleerd.</value>
+  </data>
+  <data name="Maintenance_RepairInterrupted" xml:space="preserve">
+    <value>Reparatie onderbroken.</value>
+  </data>
+  <data name="Maintenance_RepairStoppedAtTable" xml:space="preserve">
+    <value>Gestopt bij tabel {0}: die duurde langer dan toegestaan en is afgebroken. De tabel is intact.</value>
+  </data>
+  <data name="Maintenance_TablesNotReached" xml:space="preserve">
+    <value>Niet bereikt: {0}</value>
+  </data>
+  <data name="Maintenance_NormalizeText" xml:space="preserve">
+    <value>Tekst normaliseren</value>
+  </data>
+  <data name="Maintenance_NormalizeTextTip" xml:space="preserve">
+    <value>Slaat letters met accenten overal in de bibliotheek in één vorm op, zodat sorteren en zoeken ze gelijk behandelen. Eerst wordt een back-up gemaakt.</value>
+  </data>
+  <data name="Maintenance_Step_NormalizingText" xml:space="preserve">
+    <value>Tekst normaliseren…</value>
+  </data>
+  <data name="Maintenance_NormalizeDone" xml:space="preserve">
+    <value>Tekst genormaliseerd.</value>
+  </data>
+  <data name="Maintenance_NormalizeNothing" xml:space="preserve">
+    <value>Er hoefde geen tekst genormaliseerd te worden.</value>
+  </data>
+  <data name="Maintenance_NormalizeFailed" xml:space="preserve">
+    <value>Normaliseren van tekst mislukt. Er is niets gewijzigd.</value>
+  </data>
+  <data name="Maintenance_NormalizedRows" xml:space="preserve">
+    <value>Genormaliseerde rijen, per tabel en kolom:</value>
+  </data>
+  <data name="Maintenance_NormalizeMerged" xml:space="preserve">
+    <value>{0} "{1}": samengevoegd met het item met dezelfde naam.</value>
+  </data>
+  <data name="Maintenance_NormalizeLeftAsIs" xml:space="preserve">
+    <value>{0} "{1}": ongewijzigd gelaten, omdat een ander item dezelfde naam heeft. Hernoem of verwijder een van beide.</value>
   </data>
   <data name="Settings_Tab_Database" xml:space="preserve">
     <value>Database</value>
@@ -2900,16 +3016,28 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="ConnectDialog_ConnectAnyway_Waiting" xml:space="preserve">
     <value>Toch verbinden ({0})</value>
   </data>
-  <data name="ConnectDialog_Age_Seconds" xml:space="preserve">
+  <data name="ConnectDialog_Age_Seconds_One" xml:space="preserve">
+    <value>{0} seconde geleden</value>
+  </data>
+  <data name="ConnectDialog_Age_Seconds_Other" xml:space="preserve">
     <value>{0} seconden geleden</value>
   </data>
-  <data name="ConnectDialog_Age_Minutes" xml:space="preserve">
+  <data name="ConnectDialog_Age_Minutes_One" xml:space="preserve">
+    <value>{0} minuut geleden</value>
+  </data>
+  <data name="ConnectDialog_Age_Minutes_Other" xml:space="preserve">
     <value>{0} minuten geleden</value>
   </data>
-  <data name="ConnectDialog_Age_Hours" xml:space="preserve">
+  <data name="ConnectDialog_Age_Hours_One" xml:space="preserve">
     <value>{0} uur geleden</value>
   </data>
-  <data name="ConnectDialog_Age_Days" xml:space="preserve">
+  <data name="ConnectDialog_Age_Hours_Other" xml:space="preserve">
+    <value>{0} uur geleden</value>
+  </data>
+  <data name="ConnectDialog_Age_Days_One" xml:space="preserve">
+    <value>{0} dag geleden</value>
+  </data>
+  <data name="ConnectDialog_Age_Days_Other" xml:space="preserve">
     <value>{0} dagen geleden</value>
   </data>
   <data name="Settings_RestartConfirm_Title" xml:space="preserve">
@@ -2927,13 +3055,19 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Settings_Database_Testing" xml:space="preserve">
     <value>Bezig met testen…</value>
   </data>
-  <data name="Settings_Database_TestSuccess" xml:space="preserve">
+  <data name="Settings_Database_TestSuccess_One" xml:space="preserve">
+    <value>Verbonden — PostgreSQL {0}, {1} boek.</value>
+  </data>
+  <data name="Settings_Database_TestSuccess_Other" xml:space="preserve">
     <value>Verbonden — PostgreSQL {0}, {1} boeken.</value>
   </data>
   <data name="Settings_Database_TestSuccessUninitialized" xml:space="preserve">
     <value>Verbonden — PostgreSQL {0}. Nog geen BookDB-gegevens gevonden in deze database.</value>
   </data>
-  <data name="Settings_Database_TestSuccess_MySql" xml:space="preserve">
+  <data name="Settings_Database_TestSuccess_MySql_One" xml:space="preserve">
+    <value>Verbonden — {0}, {1} boek.</value>
+  </data>
+  <data name="Settings_Database_TestSuccess_MySql_Other" xml:space="preserve">
     <value>Verbonden — {0}, {1} boeken.</value>
   </data>
   <data name="Settings_Database_TestSuccessUninitialized_MySql" xml:space="preserve">
@@ -3050,7 +3184,10 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="MoveLibrary_Target_Empty" xml:space="preserve">
     <value>Doel is leeg — klaar om de bibliotheek te ontvangen.</value>
   </data>
-  <data name="MoveLibrary_Target_HasData" xml:space="preserve">
+  <data name="MoveLibrary_Target_HasData_One" xml:space="preserve">
+    <value>⚠ Doel bevat al {0} boek — Verplaatsen VERVANGT alle gegevens.</value>
+  </data>
+  <data name="MoveLibrary_Target_HasData_Other" xml:space="preserve">
     <value>⚠ Doel bevat al {0} boeken — Verplaatsen VERVANGT alle gegevens.</value>
   </data>
   <data name="MoveLibrary_Acknowledge" xml:space="preserve">
@@ -3215,7 +3352,10 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Delete_LoanedOut_Single_Message" xml:space="preserve">
     <value>"{0}" verwijderen? Het is uitgeleend aan {1} — ook de uitleengeschiedenis wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</value>
   </data>
-  <data name="Delete_LoanedOut_Multiple_Message" xml:space="preserve">
+  <data name="Delete_LoanedOut_Multiple_Message_One" xml:space="preserve">
+    <value>{0} boeken verwijderen? {1} is uitgeleend — ook de uitleengeschiedenis ervan wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</value>
+  </data>
+  <data name="Delete_LoanedOut_Multiple_Message_Other" xml:space="preserve">
     <value>{0} boeken verwijderen? {1} zijn uitgeleend — ook hun uitleengeschiedenis wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</value>
   </data>
   <data name="Error_ActionFailed_Title" xml:space="preserve">
@@ -3223,6 +3363,9 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   </data>
   <data name="Error_ActionFailed_Message" xml:space="preserve">
     <value>De actie kon niet worden voltooid. Controleer of de database bereikbaar is en probeer het opnieuw. Zie het logboek voor details.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Message" xml:space="preserve">
+    <value>Het boek kon niet worden opgeslagen. De wijzigingen zijn nog aanwezig. Controleer of de database bereikbaar is en probeer het opnieuw op te slaan. Zie het logboek voor details.</value>
   </data>
   <data name="Statistics_Column_Author" xml:space="preserve">
     <value>Auteur</value>
@@ -3308,6 +3451,9 @@ Mogelijke duplicaten: {3}  |  Met omslag: {4}</value>
   <data name="Settings_Companion_FirewallHint" xml:space="preserve">
     <value>Windows vraagt of BookDB via de firewall wordt toegestaan — sta dit toe op privénetwerken zodat je apparaat verbinding kan maken.</value>
   </data>
+  <data name="Settings_Companion_FirewallHintStore" xml:space="preserve">
+    <value>Het Microsoft Store-pakket legt deze poort vast op {0} en laat BookDB daarop door Windows Firewall, TCP en UDP.</value>
+  </data>
   <data name="Settings_Companion_FirewallHintMac" xml:space="preserve">
     <value>Als macOS vraagt of inkomende verbindingen voor BookDB zijn toegestaan, sta ze dan toe, anders kan je apparaat geen verbinding maken. De firewall staat standaard uit, dus mogelijk wordt er niets gevraagd — je kunt dit nakijken via Systeeminstellingen › Netwerk › Firewall.</value>
   </data>
@@ -3353,10 +3499,28 @@ Via UDP vindt een apparaat deze computer terug wanneer het adres verandert.</val
   <data name="Maintenance_DevicesHeader" xml:space="preserve">
     <value>Apparaten</value>
   </data>
+  <data name="Maintenance_DiagnosticsHeader" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="Diagnostics_CompanionSwitch" xml:space="preserve">
+    <value>Zoeken en verbindingen van de metgezel loggen</value>
+  </data>
+  <data name="Diagnostics_CompanionDescription" xml:space="preserve">
+    <value>Schrijft in een eigen logboek, naast dat van BookDB, wanneer een telefoon deze computer zoekt, het antwoord dat hij krijgt, de poorten van de metgezel en elke verbinding bij openen en sluiten. Boeken, foto’s, koppelcodes, certificaten en sleutels worden nooit gelogd.</value>
+  </data>
+  <data name="Diagnostics_OpenLogFolder" xml:space="preserve">
+    <value>Logmap openen</value>
+  </data>
+  <data name="Diagnostics_OpenLogFolderFailed" xml:space="preserve">
+    <value>De map kon niet worden geopend. De logboeken staan in {0}</value>
+  </data>
   <data name="Devices_Intro" xml:space="preserve">
     <value>Telefoons en tablets die aan deze computer zijn gekoppeld.</value>
   </data>
-  <data name="Devices_CountOfMax" xml:space="preserve">
+  <data name="Devices_CountOfMax_One" xml:space="preserve">
+    <value>{0} van {1} apparaten in gebruik</value>
+  </data>
+  <data name="Devices_CountOfMax_Other" xml:space="preserve">
     <value>{0} van {1} apparaten in gebruik</value>
   </data>
   <data name="Devices_AtLimit" xml:space="preserve">
@@ -3421,5 +3585,367 @@ Via UDP vindt een apparaat deze computer terug wanneer het adres verandert.</val
   </data>
   <data name="Pairing_NotRunning" xml:space="preserve">
     <value>De metgezel draait niet, dus er is geen koppelingscode om te tonen.</value>
+  </data>
+  <data name="Import_Message_VersionFileMissing" xml:space="preserve">
+    <value>Het bestand DBCATALOG40 is niet gevonden: de back-up heeft mogelijk niet de Readerware 4.x-indeling.</value>
+  </data>
+  <data name="Import_Message_BadCsvData" xml:space="preserve">
+    <value>{0} bevat een onjuist record, dat mogelijk niet is overgenomen zoals het was geschreven: {1}</value>
+  </data>
+  <data name="Import_Message_RowSkipped" xml:space="preserve">
+    <value>{0} (rij {1} van het boekenbestand van de back-up) kon niet worden gelezen en is overgeslagen. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_ImageDataTooShort" xml:space="preserve">
+    <value>{0}, rij {1}: de afbeeldingsgegevens zijn te kort, dus de afbeelding is overgeslagen.</value>
+  </data>
+  <data name="Import_Message_ImageFormatUnrecognized" xml:space="preserve">
+    <value>{0}, rij {1}: de afbeeldingsindeling wordt niet herkend, dus de afbeelding is overgeslagen.</value>
+  </data>
+  <data name="Import_Message_ImageDataInvalid" xml:space="preserve">
+    <value>{0}, rij {1}: de afbeeldingsgegevens zijn ongeldig, dus de afbeelding is overgeslagen. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_UnmappedValue" xml:space="preserve">
+    <value>{0}: {1} bevat ‘{2}’, dat de import niet overneemt.</value>
+  </data>
+  <data name="Import_Message_UnknownColumn" xml:space="preserve">
+    <value>De back-up heeft een kolom die de import niet kent, {0}, dus de waarden ervan zijn niet geïmporteerd.</value>
+  </data>
+  <data name="Import_Message_UnreadableValue" xml:space="preserve">
+    <value>{0}: {1} bevat ‘{2}’, dat de import niet kan lezen, dus het is niet overgenomen.</value>
+  </data>
+  <data name="Import_Message_BatchFailed" xml:space="preserve">
+    <value>Batch {0} is mislukt, dus sommige boeken ervan zijn mogelijk niet geïmporteerd. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_VolumesAndChaptersFailed" xml:space="preserve">
+    <value>De delen en hoofdstukken konden niet worden geïmporteerd. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_CoverImageFailed" xml:space="preserve">
+    <value>De omslagen van '{0}' konden niet worden opgeslagen. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_ThumbnailImageFailed" xml:space="preserve">
+    <value>De miniaturen van '{0}' konden niet worden opgeslagen. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_BookFailed" xml:space="preserve">
+    <value>'{0}' kon niet worden geïmporteerd. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_ImportFailed" xml:space="preserve">
+    <value>De import is gestopt door een onverwachte fout. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_BorrowerStatusUnknown" xml:space="preserve">
+    <value>{0}: de status ‘{1}’ bestaat niet in BookDB, dus de lener is als actief overgenomen.</value>
+  </data>
+  <data name="Import_Message_KeyNamesNothing" xml:space="preserve">
+    <value>{0}: {1} verwijst naar rij {2}, die de back-up niet heeft, dus er is niets uit overgenomen.</value>
+  </data>
+  <data name="Import_Message_LoanBookMissing" xml:space="preserve">
+    <value>De uitlening van {0} aan {1} is niet overgenomen, omdat het boek niet is geïmporteerd.</value>
+  </data>
+  <data name="Import_Message_LoanBorrowerMissing" xml:space="preserve">
+    <value>De uitlening van {0} is niet overgenomen, omdat de back-up geen lener in rij {1} heeft.</value>
+  </data>
+  <data name="Import_Message_MoreThanOneCopyOut" xml:space="preserve">
+    <value>Van {0} is meer dan één exemplaar uitgeleend. Alle uitleningen zijn overgenomen.</value>
+  </data>
+  <data name="Import_Message_VolumesKept" xml:space="preserve">
+    <value>{0} heeft al delen en behoudt die. De delen en hoofdstukken uit de back-up zijn niet geïmporteerd.</value>
+  </data>
+  <data name="Import_Message_IsbnRepeated" xml:space="preserve">
+    <value>{0}: een eerder boek in de back-up heeft hetzelfde ISBN, {1}. Een bibliotheek bevat één boek per ISBN, dus dit wordt niet als apart boek toegevoegd.</value>
+  </data>
+  <data name="Import_Message_FiledUnderLibraryName" xml:space="preserve">
+    <value>"{0}" uit de back-up wordt opgeslagen als "{1}", de naam in de bibliotheek: de database ziet beide als dezelfde naam.</value>
+  </data>
+  <data name="Import_Message_BorrowersFailed" xml:space="preserve">
+    <value>De leners en hun uitleningen konden niet worden geïmporteerd. Het logboek bevat de details.</value>
+  </data>
+  <data name="Import_Message_LoansFailed" xml:space="preserve">
+    <value>De leners zijn geïmporteerd, maar de uitleningen konden niet worden geïmporteerd. Het logboek bevat de details.</value>
+  </data>
+  <data name="Startup_UpgradeFailed" xml:space="preserve">
+    <value>BookDB kon de bibliotheek niet bijwerken naar deze versie en moet afsluiten. Bij de volgende start van BookDB wordt het opnieuw geprobeerd.
+
+Wat er misging: {0}</value>
+  </data>
+  <data name="Startup_UpgradeFailedWithCopy" xml:space="preserve">
+    <value>BookDB kon de bibliotheek niet bijwerken naar deze versie en moet afsluiten. Een kopie van de bibliotheek van vlak vóór de update is opgeslagen op:
+{0}
+
+Wat er misging: {1}</value>
+  </data>
+  <data name="Startup_UpgradeCopyNotWritten" xml:space="preserve">
+    <value>BookDB kon geen kopie van de bibliotheek opslaan voordat die werd bijgewerkt, dus de bibliotheek is niet bijgewerkt en ongewijzigd. Zorg dat er in deze map geschreven kan worden en dat er vrije ruimte is, en start BookDB daarna opnieuw:
+{0}
+
+Wat er misging: {1}</value>
+  </data>
+  <data name="Error_UnexpectedFault_Message" xml:space="preserve">
+    <value>De actie is mislukt door een onverwachte fout. BookDB draait nog. De details staan in het logboek:
+{0}</value>
+  </data>
+  <data name="Crash_Note_WithLog" xml:space="preserve">
+    <value>BookDB is op een onverwachte fout gestuit en moet afsluiten.
+
+De details zijn in het logboek geschreven:
+{0}
+
+Wat er misging: {1}</value>
+  </data>
+  <data name="Crash_Note_WithoutLog" xml:space="preserve">
+    <value>BookDB is op een onverwachte fout gestuit en moet afsluiten.
+
+Er kon geen logboek worden geschreven naar:
+{0}
+
+Hieronder volgen alle details.
+
+{1}</value>
+  </data>
+  <data name="Automation_RemoveContributor" xml:space="preserve">
+    <value>Medewerker verwijderen</value>
+  </data>
+  <data name="Automation_LoadingMoreBooks" xml:space="preserve">
+    <value>Meer boeken laden</value>
+  </data>
+  <data name="Automation_OpenCollectionFilter" xml:space="preserve">
+    <value>Collectiefilter openen</value>
+  </data>
+  <data name="Automation_LookupQueueProgress" xml:space="preserve">
+    <value>Voortgang van de zoekwachtrij</value>
+  </data>
+  <data name="Automation_StartMergeReview" xml:space="preserve">
+    <value>Samenvoegcontrole starten voor openstaande items</value>
+  </data>
+  <data name="Automation_IsbnInput" xml:space="preserve">
+    <value>ISBN-invoer, één per regel</value>
+  </data>
+  <data name="Automation_ToggleDetailPanel" xml:space="preserve">
+    <value>Detailpaneel tonen of verbergen</value>
+  </data>
+  <data name="Automation_StartupProgress" xml:space="preserve">
+    <value>Voortgang opstarten</value>
+  </data>
+  <data name="Settings_General_DefaultCurrency" xml:space="preserve">
+    <value>Standaardvaluta</value>
+  </data>
+  <data name="Import_Step3_CurrenciesHeading" xml:space="preserve">
+    <value>Valuta's</value>
+  </data>
+  <data name="Import_Step3_CurrenciesHelp" xml:space="preserve">
+    <value>Readerware slaat bij elk boek een valutasymbool op, niet de valuta zelf. Kies de valuta waarvoor elk symbool staat. De bedragen worden niet gewijzigd.</value>
+  </data>
+  <data name="Import_Step3_CurrencyNoSymbol" xml:space="preserve">
+    <value>(geen symbool)</value>
+  </data>
+  <data name="Import_Step3_CurrencyBooks_One" xml:space="preserve">
+    <value>{0} boek</value>
+  </data>
+  <data name="Import_Step3_CurrencyBooks_Other" xml:space="preserve">
+    <value>{0} boeken</value>
+  </data>
+  <data name="Import_Step3_CurrenciesUnanswered" xml:space="preserve">
+    <value>Kies voor elk symbool een valuta voordat je importeert.</value>
+  </data>
+  <data name="CurrencyBox_For" xml:space="preserve">
+    <value>Valuta voor {0}</value>
+  </data>
+  <data name="CurrencyBox_NotACode" xml:space="preserve">
+    <value>Geen ISO 4217-valutacode</value>
+  </data>
+  <data name="CurrencyBox_StoredNotACode" xml:space="preserve">
+    <value>Bewaard zoals opgeslagen: geen ISO 4217-valutacode</value>
+  </data>
+  <data name="Maintenance_CurrenciesHeader" xml:space="preserve">
+    <value>Valuta's</value>
+  </data>
+  <data name="Currencies_Intro" xml:space="preserve">
+    <value>Elke valuta die de prijzen van je boeken dragen, met het aantal boeken. Een valuta wijzigen hernoemt die bij elk boek: de bedragen worden niet omgerekend. Een waarde die als geen valutacode is gemarkeerd, is door een eerdere import geschreven; wijzig die in de code waarvoor ze staat.</value>
+  </data>
+  <data name="Currencies_Column_Currency" xml:space="preserve">
+    <value>Valuta</value>
+  </data>
+  <data name="Currencies_Column_Books" xml:space="preserve">
+    <value>Boeken</value>
+  </data>
+  <data name="Currencies_Column_ChangeTo" xml:space="preserve">
+    <value>Wijzigen in</value>
+  </data>
+  <data name="Currencies_None" xml:space="preserve">
+    <value>Geen enkele prijs in de bibliotheek heeft een valuta.</value>
+  </data>
+  <data name="Currencies_Change" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="Currencies_ChangeConfirm_One" xml:space="preserve">
+    <value>{0} wijzigen in {1} bij {2} boek?
+
+Alleen de valuta verandert; het bedrag wordt niet omgerekend, dus 100 {0} wordt 100 {1}. Eerst wordt een veiligheidsback-up gemaakt.</value>
+  </data>
+  <data name="Currencies_ChangeConfirm_Other" xml:space="preserve">
+    <value>{0} wijzigen in {1} bij {2} boeken?
+
+Alleen de valuta verandert; de bedragen worden niet omgerekend, dus 100 {0} wordt 100 {1}. Eerst wordt een veiligheidsback-up gemaakt.</value>
+  </data>
+  <data name="Currencies_Changed_One" xml:space="preserve">
+    <value>{0} gewijzigd in {1} bij {2} boek.</value>
+  </data>
+  <data name="Currencies_Changed_Other" xml:space="preserve">
+    <value>{0} gewijzigd in {1} bij {2} boeken.</value>
+  </data>
+  <data name="Currencies_ChangeFailed" xml:space="preserve">
+    <value>De wijziging is mislukt. Er is niets gewijzigd.</value>
+  </data>
+  <data name="Currencies_ReadFailed" xml:space="preserve">
+    <value>De valuta's van de bibliotheek konden niet worden gelezen.</value>
+  </data>
+  <data name="Currencies_ZeroPricesHeading" xml:space="preserve">
+    <value>Nulprijzen</value>
+  </data>
+  <data name="Currencies_ZeroPrices_None" xml:space="preserve">
+    <value>Geen enkel boek heeft een prijs, artikelwaarde of verkoopranglijst van nul.</value>
+  </data>
+  <data name="Currencies_ZeroPrices_One" xml:space="preserve">
+    <value>{0} boek heeft een prijs, artikelwaarde of verkoopranglijst van nul. Readerware schreef een nul waar niets was ingevuld, en een eerdere import heeft die bewaard.</value>
+  </data>
+  <data name="Currencies_ZeroPrices_Other" xml:space="preserve">
+    <value>{0} boeken hebben een prijs, artikelwaarde of verkoopranglijst van nul. Readerware schreef een nul waar niets was ingevuld, en een eerdere import heeft die bewaard.</value>
+  </data>
+  <data name="Currencies_ClearZeroPrices" xml:space="preserve">
+    <value>Nulprijzen wissen</value>
+  </data>
+  <data name="Currencies_ClearConfirm_One" xml:space="preserve">
+    <value>De nulprijzen van {0} boek wissen?
+
+Een aankoop- of catalogusprijs, Amazon-prijs of verkoopranglijst van nul, een verkoopprijs van nul zonder verkoopdatum en een artikelwaarde van nul zonder waarderingsdatum worden leeggemaakt, een prijs met zijn valuta. Een nul die bewust is ingevoerd, wordt ook gewist. Eerst wordt een veiligheidsback-up gemaakt.</value>
+  </data>
+  <data name="Currencies_ClearConfirm_Other" xml:space="preserve">
+    <value>De nulprijzen van {0} boeken wissen?
+
+Een aankoop- of catalogusprijs, Amazon-prijs of verkoopranglijst van nul, een verkoopprijs van nul zonder verkoopdatum en een artikelwaarde van nul zonder waarderingsdatum worden leeggemaakt, een prijs met zijn valuta. Een nul die bewust is ingevoerd, wordt ook gewist. Eerst wordt een veiligheidsback-up gemaakt.</value>
+  </data>
+  <data name="Currencies_Cleared_One" xml:space="preserve">
+    <value>Nulprijzen gewist bij {0} boek.</value>
+  </data>
+  <data name="Currencies_Cleared_Other" xml:space="preserve">
+    <value>Nulprijzen gewist bij {0} boeken.</value>
+  </data>
+  <data name="ImportFill_Field_AmazonAsin" xml:space="preserve">
+    <value>ASIN</value>
+  </data>
+  <data name="ImportFill_Field_Count" xml:space="preserve">
+    <value>{0}, aantal</value>
+  </data>
+  <data name="ImportFill_Field_DateLastRead" xml:space="preserve">
+    <value>Laatst gelezen</value>
+  </data>
+  <data name="ImportFill_Field_Loans" xml:space="preserve">
+    <value>Uitleningen</value>
+  </data>
+  <data name="ImportFill_Field_Volumes" xml:space="preserve">
+    <value>Delen en hoofdstukken</value>
+  </data>
+  <data name="ImportFill_Value_Contents" xml:space="preserve">
+    <value>Delen: {0}, hoofdstukken: {1}</value>
+  </data>
+  <data name="ImportFill_Value_Images_One" xml:space="preserve">
+    <value>{0} afbeelding</value>
+  </data>
+  <data name="ImportFill_Value_Images_Other" xml:space="preserve">
+    <value>{0} afbeeldingen</value>
+  </data>
+  <data name="ImportFill_Value_Loan" xml:space="preserve">
+    <value>aan {0}, {1}</value>
+  </data>
+  <data name="ImportFill_Value_LoanUndated" xml:space="preserve">
+    <value>aan {0}</value>
+  </data>
+  <data name="ImportFill_Value_Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="ImportPolicy_AddNewOnly" xml:space="preserve">
+    <value>Alleen nieuwe boeken toevoegen</value>
+  </data>
+  <data name="ImportPolicy_FillMissing" xml:space="preserve">
+    <value>Aanvullen wat ontbreekt</value>
+  </data>
+  <data name="ImportPolicy_Overwrite" xml:space="preserve">
+    <value>Overschrijven met de waarden uit de back-up</value>
+  </data>
+  <data name="Import_Matched_AddNewOnlyNote" xml:space="preserve">
+    <value>Deze boeken blijven zoals ze zijn. Hun uitleningen worden wel overgenomen.</value>
+  </data>
+  <data name="Import_Matched_Choice" xml:space="preserve">
+    <value>Voor deze boeken:</value>
+  </data>
+  <data name="Import_Matched_Column_Book" xml:space="preserve">
+    <value>Boek</value>
+  </data>
+  <data name="Import_Matched_Column_Field" xml:space="preserve">
+    <value>Veld</value>
+  </data>
+  <data name="Import_Matched_Column_Value" xml:space="preserve">
+    <value>Uit de back-up</value>
+  </data>
+  <data name="Import_Matched_Heading" xml:space="preserve">
+    <value>Boeken die al in je bibliotheek staan: {0}</value>
+  </data>
+  <data name="Import_Matched_NothingToFill" xml:space="preserve">
+    <value>Er ontbreekt niets aan deze boeken.</value>
+  </data>
+  <data name="Import_Matched_OverwriteNote" xml:space="preserve">
+    <value>In deze boeken vervangt elke waarde uit de back-up die van de bibliotheek.</value>
+  </data>
+  <data name="Import_Matched_WillBeFilled" xml:space="preserve">
+    <value>Wordt aangevuld:</value>
+  </data>
+  <data name="Import_Step5_Filled" xml:space="preserve">
+    <value>Aangevuld uit de back-up ({0})</value>
+  </data>
+  <data name="Import_StepTitle_Matched" xml:space="preserve">
+    <value>Boeken die al in je bibliotheek staan</value>
+  </data>
+  <data name="NumberBox_NotANumber" xml:space="preserve">
+    <value>Geen getal</value>
+  </data>
+  <data name="BookEdit_SaveRefused_NoTitle" xml:space="preserve">
+    <value>Het boek is niet opgeslagen, omdat het geen titel heeft. De wijzigingen zijn nog aanwezig. Geef een titel op en sla opnieuw op.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_Values" xml:space="preserve">
+    <value>Het boek is niet opgeslagen, omdat deze velden iets bevatten dat niet kan worden opgeslagen: {0}. De wijzigingen zijn nog aanwezig. Verbeter de velden en sla opnieuw op.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_ChangedElsewhere" xml:space="preserve">
+    <value>Het boek is niet opgeslagen, omdat het elders is gewijzigd nadat u het begon te bewerken. De wijzigingen zijn nog aanwezig. Verwerp ze om het boek te zien zoals het nu is, of sla opnieuw op om het te vervangen door wat dit formulier toont.</value>
+  </data>
+  <data name="DateBox_NotADate" xml:space="preserve">
+    <value>Geen datum. Schrijf het jaar eerst, bijvoorbeeld 2024-05-31</value>
+  </data>
+  <data name="Crash_Note_UnknownCause" xml:space="preserve">
+    <value>(onbekend)</value>
+  </data>
+  <data name="BatchQueue_StopWarning_Body" xml:space="preserve">
+    <value>Er is nog een batch-opzoeken actief. Het wordt gestopt. Doorgaan?</value>
+  </data>
+  <data name="BatchQueue_StopWarning_Stop" xml:space="preserve">
+    <value>Opzoeken stoppen</value>
+  </data>
+  <data name="Settings_Import_ExistingBooks" xml:space="preserve">
+    <value>Boeken die al in je bibliotheek staan</value>
+  </data>
+  <data name="Maintenance_CheckFailed" xml:space="preserve">
+    <value>De controle kon niet worden voltooid.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_DuplicateIsbn" xml:space="preserve">
+    <value>Het boek is niet opgeslagen, omdat een ander boek in de bibliotheek het ISBN {0} heeft. Je wijzigingen zijn nog aanwezig. Wijzig of wis het ISBN en sla opnieuw op.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_ImageTypes" xml:space="preserve">
+    <value>Het boek is niet opgeslagen, omdat meer dan één afbeelding het type {0} heeft gekregen. Je wijzigingen zijn nog aanwezig. Geef een ervan een ander type of verwijder die en sla opnieuw op.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Images" xml:space="preserve">
+    <value>Het boek is opgeslagen, maar niet alle wijzigingen in de afbeeldingen. Die zijn nog aanwezig. Controleer of de database bereikbaar is en probeer het opnieuw op te slaan. Zie het logboek voor details.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Partial" xml:space="preserve">
+    <value>De gegevens van het boek zijn opgeslagen, maar niet de medewerkers of categorieën. De wijzigingen zijn nog aanwezig. Controleer of de database bereikbaar is en probeer het opnieuw op te slaan. Zie het logboek voor details.</value>
+  </data>
+  <data name="BookEdit_OpenFailed" xml:space="preserve">
+    <value>Het boek kon niet worden geopend om te bewerken. Controleer of de database bereikbaar is en probeer het opnieuw. Zie het logboek voor details.</value>
   </data>
 </root>

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using BookDB.TestSupport;
 using Xunit;
 
 namespace BookDB.Desktop.Tests;
@@ -10,28 +10,13 @@ namespace BookDB.Desktop.Tests;
 /// Static-analysis tests that scan source files for logging severity contract violations:
 ///  - No Log.Warning(ex,...) or _logger.LogWarning(ex,...) calls in src/.
 ///  - BookListViewModel thumbnail/tooltip hot-path catches use Log.Debug.
-///  - Resources.resx and Resources.sv.resx each contain 6 Settings_Advanced_Logging_* keys.
 /// </summary>
 public sealed class LogSeverityContractTests
 {
-    // Resolve repo root by walking up from the test assembly directory until BookDB.slnx is found.
-    private static string GetRepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "BookDB.slnx")))
-                return dir.FullName;
-            dir = dir.Parent;
-        }
-        throw new InvalidOperationException(
-            "Could not locate repo root (BookDB.slnx not found walking up from " + AppContext.BaseDirectory + ")");
-    }
-
-    private static string SrcPath() => Path.Combine(GetRepoRoot(), "src");
+    private static string SrcPath() => Path.Combine(RepoRoot.Path, "src");
 
     private static IEnumerable<string> EnumerateCsFiles(string root)
-        => Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories);
+        => SourceFiles.Under(root, "*.cs");
 
     [Fact]
     public void NoLogWarningWithExceptionArgument_InSrcDirectory()
@@ -76,15 +61,15 @@ public sealed class LogSeverityContractTests
     }
 
     [Fact]
-    public void BookListViewModel_ThumbnailAndTooltipCatches_UseLogDebug()
+    public void BookListThumbnailLoader_ThumbnailAndTooltipCatches_UseLogDebug()
     {
-        // Per-thumbnail and per-tooltip catches in BookListViewModel use Log.Debug
-        var bookListVmPath = Path.Combine(
-            SrcPath(), "BookDB.Desktop", "ViewModels", "BookListViewModel.cs");
-        Assert.True(File.Exists(bookListVmPath),
-            $"BookListViewModel.cs not found at: {bookListVmPath}");
+        // Per-thumbnail and per-tooltip catches in BookListThumbnailLoader use Log.Debug
+        var loaderPath = Path.Combine(
+            SrcPath(), "BookDB.Desktop", "Books", "BookListThumbnailLoader.cs");
+        Assert.True(File.Exists(loaderPath),
+            $"BookListThumbnailLoader.cs not found at: {loaderPath}");
 
-        var content = File.ReadAllText(bookListVmPath);
+        var content = File.ReadAllText(loaderPath);
 
         Assert.Contains(
             "Log.Debug(ex, \"Failed to load thumbnail",
@@ -93,49 +78,5 @@ public sealed class LogSeverityContractTests
         Assert.Contains(
             "Log.Debug(ex, \"Failed to load tooltip image",
             content);
-    }
-
-    [Fact]
-    public void ResourcesResx_ContainsSixSettingsAdvancedLoggingKeys()
-    {
-        // Resources.resx contains 6 Settings_Advanced_Logging_* keys
-        var resxPath = Path.Combine(
-            SrcPath(), "BookDB.Desktop", "Localization", "Resources.resx");
-        Assert.True(File.Exists(resxPath),
-            $"Resources.resx not found at: {resxPath}");
-
-        var content = File.ReadAllText(resxPath);
-        var count = CountOccurrences(content, "Settings_Advanced_Logging");
-
-        Assert.True(count >= 6,
-            $"Resources.resx contains {count} 'Settings_Advanced_Logging' occurrence(s), expected >= 6.");
-    }
-
-    [Fact]
-    public void ResourcesSvResx_ContainsSixSettingsAdvancedLoggingKeys()
-    {
-        // Resources.sv.resx contains 6 Settings_Advanced_Logging_* keys
-        var resxPath = Path.Combine(
-            SrcPath(), "BookDB.Desktop", "Localization", "Resources.sv.resx");
-        Assert.True(File.Exists(resxPath),
-            $"Resources.sv.resx not found at: {resxPath}");
-
-        var content = File.ReadAllText(resxPath);
-        var count = CountOccurrences(content, "Settings_Advanced_Logging");
-
-        Assert.True(count >= 6,
-            $"Resources.sv.resx contains {count} 'Settings_Advanced_Logging' occurrence(s), expected >= 6.");
-    }
-
-    private static int CountOccurrences(string source, string pattern)
-    {
-        int count = 0;
-        int index = 0;
-        while ((index = source.IndexOf(pattern, index, StringComparison.Ordinal)) >= 0)
-        {
-            count++;
-            index += pattern.Length;
-        }
-        return count;
     }
 }

@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interfaces;
 using BookDB.Models.Entities;

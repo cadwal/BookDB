@@ -1,11 +1,11 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using BookDB.Mobile.Scanning;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
-using BookDB.Mobile.Services;
 using Google.MLKit.Vision.Documentscanner;
 
 namespace BookDB.Mobile.Android;

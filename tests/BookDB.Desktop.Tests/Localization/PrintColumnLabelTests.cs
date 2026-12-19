@@ -1,6 +1,6 @@
 using System.Globalization;
 using BookDB.Desktop.Localization;
-using BookDB.Logic.Services;
+using BookDB.Logic.Output;
 using Xunit;
 
 namespace BookDB.Desktop.Tests.Localization;

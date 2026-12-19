@@ -5,18 +5,50 @@ on:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to name the Android artifacts (no release is created; the bundle goes to the Play track below)"
+        required: true
+        default: "0.0.0"
+      track:
+        description: "Play track for the bundle. Production is deliberately not offered."
+        required: true
+        default: internal
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
 
 permissions:
-  contents: write
-
-env:
-  DOTNET_VERSION: "10.x"
+  contents: read
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  # Every build waits for this. A tag pushed without the version bump would give packages named for the tag with the
+  # previous version inside, and the phone's bundle would reach Play before anyone saw it.
+  check-version:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+
+      # A manual run has no tag to compare.
+      - name: Compare the tag with the version the code carries
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          $properties = ([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup
+          $version = @($properties | ForEach-Object { $_.Version } | Where-Object { $_ })[0]
+          if ($env:GITHUB_REF_NAME -cne "v$version") {
+            Write-Output "::error::The tag is $env:GITHUB_REF_NAME, and Directory.Build.props has version $version."
+            exit 1
+          }
+
+  build-windows:
+    needs: check-version
+    runs-on: windows-latest
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
 
       - name: Validate tag format
         shell: pwsh
@@ -26,9 +58,9 @@ jobs:
             exit 1
           }
 
-      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2  # v5.3.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Get version from tag
         id: version
@@ -49,7 +81,11 @@ jobs:
           Compress-Archive -Path publish/win-x64/* `
             -DestinationPath "BookDB-v$ver-win-x64.zip"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      - name: Check the licence and notices
+        shell: pwsh
+        run: ./scripts/check-package-notices.ps1 (Get-ChildItem BookDB-v*-win-x64.zip).FullName
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: win-x64
           path: BookDB-v*-win-x64.zip
@@ -68,16 +104,22 @@ jobs:
           Compress-Archive -Path publish/win-x64-fdd/* `
             -DestinationPath "BookDB-v$ver-win-x64-fdd.zip"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      - name: Check the licence and notices
+        shell: pwsh
+        run: ./scripts/check-package-notices.ps1 (Get-ChildItem BookDB-v*-win-x64-fdd.zip).FullName
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: win-x64-fdd
           path: BookDB-v*-win-x64-fdd.zip
 
   build-windows-arm64:
+    needs: check-version
     runs-on: windows-latest
     continue-on-error: true
+    if: github.event_name == 'push'
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
 
       - name: Validate tag format
         shell: pwsh
@@ -87,9 +129,9 @@ jobs:
             exit 1
           }
 
-      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2  # v5.3.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Get version from tag
         id: version
@@ -111,7 +153,11 @@ jobs:
           Compress-Archive -Path publish/win-arm64/* `
             -DestinationPath "BookDB-v$ver-win-arm64.zip"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      - name: Check the licence and notices
+        shell: pwsh
+        run: ./scripts/check-package-notices.ps1 (Get-ChildItem BookDB-v*-win-arm64.zip).FullName
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: win-arm64
           path: BookDB-v*-win-arm64.zip
@@ -130,16 +176,57 @@ jobs:
           Compress-Archive -Path publish/win-arm64-fdd/* `
             -DestinationPath "BookDB-v$ver-win-arm64-fdd.zip"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      - name: Check the licence and notices
+        shell: pwsh
+        run: ./scripts/check-package-notices.ps1 (Get-ChildItem BookDB-v*-win-arm64-fdd.zip).FullName
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: win-arm64-fdd
           path: BookDB-v*-win-arm64-fdd.zip
 
+  # The Store's bundle, in a job of its own so that only the store job waits on it.
+  build-msix:
+    needs: check-version
+    runs-on: windows-latest
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+
+      - name: Validate tag format
+        shell: pwsh
+        run: |
+          if ('${{ github.ref }}' -notmatch '^refs/tags/v\d+\.\d+\.\d+$') {
+            Write-Error "This workflow must be triggered from a version tag (v*.*.*), not a branch. Got: ${{ github.ref }}"
+            exit 1
+          }
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
+        with:
+          global-json-file: global.json
+
+      - name: Get version from tag
+        id: version
+        shell: pwsh
+        run: echo "version=$('${{ github.ref_name }}'.TrimStart('v'))" >> $env:GITHUB_OUTPUT
+
+      - name: Build the Store bundle
+        shell: pwsh
+        run: ./scripts/build-msix.ps1 -Version ${{ steps.version.outputs.version }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: msix
+          path: publish/msix/BookDB-v*.msixbundle
+          if-no-files-found: error
+
   build-linux:
+    needs: check-version
     runs-on: ubuntu-latest
     continue-on-error: true
+    if: github.event_name == 'push'
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
 
       - name: Validate tag format
         env:
@@ -150,9 +237,9 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2  # v5.3.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Get version from tag
         id: version
@@ -172,8 +259,15 @@ jobs:
       - name: Build AppImage
         run: bash scripts/make-appimage.sh "${{ steps.version.outputs.version }}"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      # Runs even when the AppImage failed, so the tarball is still checked before it is uploaded.
+      - name: Check the licence and notices
+        id: notices
         if: always()
+        shell: pwsh
+        run: ./scripts/check-package-notices.ps1 (Get-ChildItem BookDB-v*-linux-x64.tar.gz, BookDB-v*-x86_64.AppImage -ErrorAction Ignore).FullName
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always() && steps.notices.outcome == 'success'
         with:
           name: linux-x64
           path: |
@@ -183,10 +277,12 @@ jobs:
   # Native ARM64 Linux runner (free on public repos) so appimagetool packages the aarch64
   # AppImage natively — cleaner than cross-building an arm64 AppImage on an x64 host.
   build-linux-arm64:
+    needs: check-version
     runs-on: ubuntu-24.04-arm
     continue-on-error: true
+    if: github.event_name == 'push'
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
 
       - name: Validate tag format
         env:
@@ -197,9 +293,9 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2  # v5.3.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Get version from tag
         id: version
@@ -219,8 +315,15 @@ jobs:
       - name: Build AppImage
         run: bash scripts/make-appimage.sh "${{ steps.version.outputs.version }}" aarch64
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      # Runs even when the AppImage failed, so the tarball is still checked before it is uploaded.
+      - name: Check the licence and notices
+        id: notices
         if: always()
+        shell: pwsh
+        run: ./scripts/check-package-notices.ps1 (Get-ChildItem BookDB-v*-linux-arm64.tar.gz, BookDB-v*-aarch64.AppImage -ErrorAction Ignore).FullName
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always() && steps.notices.outcome == 'success'
         with:
           name: linux-arm64
           path: |
@@ -228,8 +331,10 @@ jobs:
             BookDB-v*-aarch64.AppImage
 
   build-macos:
+    needs: check-version
     runs-on: macos-latest
     continue-on-error: true
+    if: github.event_name == 'push'
     strategy:
       matrix:
         include:
@@ -238,7 +343,7 @@ jobs:
           - arch: arm64
             rid: osx-arm64
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
 
       - name: Validate tag format
         env:
@@ -249,9 +354,9 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2  # v5.3.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Get version from tag
         id: version
@@ -266,94 +371,209 @@ jobs:
       - name: Build App Bundle and DMG
         run: bash scripts/make-appbundle.sh "${{ matrix.arch }}" "${{ steps.version.outputs.version }}"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
-        if: always()
+      - name: Check the licence and notices
+        shell: pwsh
+        run: ./scripts/check-package-notices.ps1 (Get-ChildItem BookDB-v*-osx-${{ matrix.arch }}.dmg).FullName
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: osx-${{ matrix.arch }}
           path: BookDB-v*-osx-${{ matrix.arch }}.dmg
 
   # The Android companion app. Non-blocking like the other secondary platforms: a desktop release must not
   # wait on the phone. The APK is attached to the release only when it can be signed with the project's own
-  # release key — see docs/android-signing.md. Without that key the job deliberately produces nothing rather
-  # than publish a debug-signed APK: Android refuses to upgrade an installed app with one signed by a
+  # release key, restored from the ANDROID_* secrets. Without that key the job deliberately produces nothing
+  # rather than publish a debug-signed APK: Android refuses to upgrade an installed app with one signed by a
   # different key, so a stopgap build would strand everyone who installed it.
   build-android:
+    needs: check-version
     runs-on: ubuntu-latest
     continue-on-error: true
     env:
       KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+      # A step's `if:` cannot read the secrets context, so presence is tested through env — the same shape
+      # the keystore guard above already uses.
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
 
-      - name: Validate tag format
+      # A tag push is a release. A manual run takes its version from the input, produces the same two artifacts,
+      # sends the bundle to the chosen Play track when the credential is set, and never reaches the release job.
+      - name: Resolve the version
+        id: version
         env:
           GH_REF: ${{ github.ref }}
+          GH_REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "${GH_REF}" != refs/tags/v[0-9]*.[0-9]*.[0-9]* ]]; then
-            echo "Error: This workflow must be triggered from a version tag (v*.*.*). Got: ${GH_REF}"
-            exit 1
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            if [[ "${GH_REF}" != refs/tags/v[0-9]*.[0-9]*.[0-9]* ]]; then
+              echo "Error: a push must come from a version tag (v*.*.*). Got: ${GH_REF}"
+              exit 1
+            fi
+            echo "version=${GH_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            # Empty when the input is not declared on the default branch yet: GitHub can resolve dispatch
+            # inputs against that copy rather than this ref's. A manual run only needs a name for its files.
+            echo "version=${INPUT_VERSION:-0.0.0}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Report a missing signing key
-        if: env.KEYSTORE_BASE64 == ''
+        if: env.KEYSTORE_BASE64 == '' || env.UPLOAD_KEYSTORE_BASE64 == ''
         run: |
-          echo "::notice::ANDROID_KEYSTORE_BASE64 is not set, so no companion APK is attached to this" \
-               "release. See docs/android-signing.md to create the key and add the secrets."
+          echo "::notice::Both Android signing keys are needed and at least one is unset, so no" \
+               "companion artifacts are attached. Set eight repository secrets: ANDROID_KEYSTORE_BASE64" \
+               "(the release keystore, base64-encoded; it signs the APK) with ANDROID_KEYSTORE_PASSWORD," \
+               "ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD; and ANDROID_UPLOAD_KEYSTORE_BASE64 (the" \
+               "Play upload keystore, base64-encoded; it signs the bundle) with" \
+               "ANDROID_UPLOAD_KEYSTORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS and" \
+               "ANDROID_UPLOAD_KEY_PASSWORD. Use the release key earlier APKs were signed with: an APK" \
+               "signed by any other key cannot upgrade an installed one."
 
-      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2  # v5.3.0
-        if: env.KEYSTORE_BASE64 != ''
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Install Android workload
-        if: env.KEYSTORE_BASE64 != ''
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
         run: dotnet workload install android
 
-      - name: Restore the signing key
-        if: env.KEYSTORE_BASE64 != ''
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bookdb-release.keystore"
-
-      # Version name and code come from Directory.Build.props via the csproj, so the APK carries the same
-      # version as the desktop without this workflow restating it.
-      - name: Build the signed APK
-        if: env.KEYSTORE_BASE64 != ''
+      # Every signing tool below reads its password from a file, which keeps all four secrets off the
+      # command line and out of the runner's process list.
+      - name: Restore the signing keys
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bookdb-release.keystore"
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bookdb-upload.keystore"
+          printf '%s' "$KEYSTORE_PASSWORD" > "$RUNNER_TEMP/release.store"
+          printf '%s' "$KEY_PASSWORD" > "$RUNNER_TEMP/release.key"
+          printf '%s' "$UPLOAD_KEYSTORE_PASSWORD" > "$RUNNER_TEMP/upload.store"
+          printf '%s' "$UPLOAD_KEY_PASSWORD" > "$RUNNER_TEMP/upload.key"
+
+      # Version name and code come from Directory.Build.props via the csproj, so the artifacts carry the
+      # same version as the desktop without this workflow restating it.
+      #
+      # The publish signs with the release key, which is the APK's identity and has shipped since 4.0.0.
+      # MSBuild's env: password prefix stops working once the format includes aab, so the passwords are
+      # read from files instead — which also keeps them out of the runner's process list.
+      - name: Publish, signing the APK with the release key
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
+        env:
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           dotnet publish src/BookDB.Mobile.Android/BookDB.Mobile.Android.csproj \
             -c Release \
             -p:AndroidKeyStore=true \
             -p:AndroidSigningKeyStore="$RUNNER_TEMP/bookdb-release.keystore" \
-            -p:AndroidSigningStorePass="$KEYSTORE_PASSWORD" \
+            -p:AndroidSigningStorePass="file:$RUNNER_TEMP/release.store" \
             -p:AndroidSigningKeyAlias="$KEY_ALIAS" \
-            -p:AndroidSigningKeyPass="$KEY_PASSWORD" \
+            -p:AndroidSigningKeyPass="file:$RUNNER_TEMP/release.key" \
             -o publish/android
 
-      - name: Name the APK after the release
-        if: env.KEYSTORE_BASE64 != ''
+      - name: Name the APK and print its certificate
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          ver="${GITHUB_REF_NAME#v}"
           apk=$(ls publish/android/*-Signed.apk)
-          mv "$apk" "BookDB-Companion-v${ver}.apk"
+          mv "$apk" "BookDB-Companion-v${VERSION}.apk"
+          # The APK's identity is the one people upgrade across, and a wrong key is only discovered when
+          # someone cannot install the update. It goes in the log every release rather than being assumed.
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "BookDB-Companion-v${VERSION}.apk"
 
-      - name: Delete the signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/bookdb-release.keystore"
+      # The publish leaves three artifacts and the useful pair is not the obvious one: the signed bundle
+      # beside the signed APK carries the release key, and Play rejects that on submission. The UNSIGNED
+      # bundle is the only one that can still take the upload key, so it is the single artifact signed by
+      # hand here. There is no unsigned APK to match — the publish does not emit one.
+      - name: Sign the bundle with the upload key
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
+        env:
+          UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mapfile -t candidates < <(ls publish/android/*.aab | grep -v -- '-Signed\.aab$')
+          if [ "${#candidates[@]}" -ne 1 ]; then
+            echo "Expected one unsigned bundle, found ${#candidates[@]}: ${candidates[*]}"
+            exit 1
+          fi
+          # A bundle is a JAR-signed archive rather than an APK, so apksigner cannot read it at either end:
+          # jarsigner writes the signature and keytool reads it back.
+          "$JAVA_HOME/bin/jarsigner" \
+            -keystore "$RUNNER_TEMP/bookdb-upload.keystore" \
+            -storepass:file "$RUNNER_TEMP/upload.store" \
+            -keypass:file "$RUNNER_TEMP/upload.key" \
+            -signedjar "BookDB-Companion-v${VERSION}.aab" \
+            "${candidates[0]}" \
+            "$UPLOAD_KEY_ALIAS"
+          "$JAVA_HOME/bin/keytool" -printcert -jarfile "BookDB-Companion-v${VERSION}.aab"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
-        if: env.KEYSTORE_BASE64 != ''
+      - name: Check the licence and notices
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
+        shell: pwsh
+        run: ./scripts/check-package-notices.ps1 BookDB-Companion-v${{ steps.version.outputs.version }}.apk BookDB-Companion-v${{ steps.version.outputs.version }}.aab
+
+      # Before the Play upload, so that a bundle Play refuses does not take the release page's APK with it.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
         with:
           name: android
           path: BookDB-Companion-v*.apk
           if-no-files-found: error
 
+      # Kept in its own artifact because the bundle belongs to Play, not to the release page — Play re-signs
+      # it with the app signing key, so publishing it beside the APK would offer two files that look
+      # interchangeable and are not.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
+        with:
+          name: android-bundle
+          path: BookDB-Companion-v*.aab
+          if-no-files-found: error
+
+      # Uploading to `internal` even for a tag push is deliberate: promotion to a track real users see is
+      # a decision made in the Console, not a side effect of cutting a release. The step is not
+      # continue-on-error, so a genuine API error — a reused versionCode above all — fails it loudly
+      # instead of being swallowed into a green run.
+      - name: Upload the bundle to Play
+        if: env.PLAY_SERVICE_ACCOUNT_JSON != '' && env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5  # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.bookdb.companion
+          releaseFiles: BookDB-Companion-v${{ steps.version.outputs.version }}.aab
+          tracks: ${{ inputs.track || 'internal' }}
+          status: completed
+
+      # Only with both keys set: without them nothing was built, and the missing-key notice above says so.
+      - name: Report a missing Play credential
+        if: env.PLAY_SERVICE_ACCOUNT_JSON == '' && env.KEYSTORE_BASE64 != '' && env.UPLOAD_KEYSTORE_BASE64 != ''
+        run: |
+          echo "::notice::PLAY_SERVICE_ACCOUNT_JSON is not set, so the bundle was built and signed but" \
+               "not uploaded to Play. The GitHub release is unaffected — it carries the APK. To upload," \
+               "set that repository secret to the JSON key of a Play Developer API service account with" \
+               "release access to the app's testing tracks."
+
+      - name: Delete the signing keys
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP"/bookdb-release.keystore "$RUNNER_TEMP"/bookdb-upload.keystore \
+                "$RUNNER_TEMP"/release.store "$RUNNER_TEMP"/release.key \
+                "$RUNNER_TEMP"/upload.store "$RUNNER_TEMP"/upload.key
+
   release:
     needs: [build-windows, build-windows-arm64, build-linux, build-linux-arm64, build-macos, build-android]
-    if: always() && needs.build-windows.result == 'success'
+    if: always() && github.event_name == 'push' && needs.build-windows.result == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Validate tag format
         env:
@@ -364,13 +584,76 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+      # Named, not every artifact: the app bundles stay off the release page. Play re-signs its bundle with
+      # the app signing key, so it is not the file anyone installs by hand, and the Store bundle is unsigned
+      # until the Store signs it, so it installs from nowhere else.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
+          pattern: '{win-*,linux-*,osx-*,android}'
           merge-multiple: true
           path: artifacts/
 
-      - uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda  # v3.0.0
+      - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
         with:
           draft: true
           fail_on_unmatched_files: false
           files: artifacts/**/*
+
+  # After the release, so a failed upload never holds back the other channels; re-run this job alone to retry.
+  # It leaves a draft: a submission sent to certification can no longer be edited, and each release's
+  # What's new text is written in Partner Center before a person sends it.
+  store:
+    needs: [build-msix, release]
+    if: always() && github.event_name == 'push' && needs.release.result == 'success' && needs.build-msix.result == 'success'
+    runs-on: windows-latest
+    env:
+      MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+      MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+      MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+      MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+      STORE_PRODUCT_ID: 9MZHP1JPZT8H
+    steps:
+      - name: Report a missing Store credential
+        if: env.MSSTORE_TENANT_ID == '' || env.MSSTORE_CLIENT_ID == '' || env.MSSTORE_CLIENT_SECRET == '' || env.MSSTORE_SELLER_ID == ''
+        shell: pwsh
+        run: |
+          Write-Output ("::notice::At least one of MSSTORE_TENANT_ID, MSSTORE_CLIENT_ID, MSSTORE_CLIENT_SECRET and " +
+            "MSSTORE_SELLER_ID is not set, so the bundle was built but not uploaded to the Microsoft Store. " +
+            "The GitHub release is unaffected. To upload, set all four repository secrets from the Entra " +
+            "application Partner Center knows, then re-run this job.")
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: env.MSSTORE_TENANT_ID != '' && env.MSSTORE_CLIENT_ID != '' && env.MSSTORE_CLIENT_SECRET != '' && env.MSSTORE_SELLER_ID != ''
+        with:
+          name: msix
+          path: msix/
+
+      # The CLI is handed the client secret, so it is a pinned release checked against its hash, never "latest".
+      - name: Install the Microsoft Store CLI
+        if: env.MSSTORE_TENANT_ID != '' && env.MSSTORE_CLIENT_ID != '' && env.MSSTORE_CLIENT_SECRET != '' && env.MSSTORE_SELLER_ID != ''
+        shell: pwsh
+        env:
+          MSSTORE_CLI_VERSION: v0.4.5
+          MSSTORE_CLI_SHA256: a47aac4fc8e48ea7a46d9ac6e99988a881000eb9750ecdc9632b90cd05389060
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'MSStoreCLI-win-x64.zip'
+          Invoke-WebRequest -Uri "https://github.com/microsoft/msstore-cli/releases/download/$env:MSSTORE_CLI_VERSION/MSStoreCLI-win-x64.zip" -OutFile $archive
+          $actual = (Get-FileHash -Algorithm SHA256 $archive).Hash
+          if ($actual -ne $env:MSSTORE_CLI_SHA256) {
+            Write-Output "::error::MSStoreCLI-win-x64.zip $env:MSSTORE_CLI_VERSION has SHA256 $actual, expected $env:MSSTORE_CLI_SHA256."
+            exit 1
+          }
+          $tool = Join-Path $env:RUNNER_TEMP 'msstore-cli'
+          Expand-Archive -Path $archive -DestinationPath $tool
+          Add-Content -Path $env:GITHUB_PATH -Value $tool
+
+      - name: Upload the bundle to a Store draft
+        if: env.MSSTORE_TENANT_ID != '' && env.MSSTORE_CLIENT_ID != '' && env.MSSTORE_CLIENT_SECRET != '' && env.MSSTORE_SELLER_ID != ''
+        shell: pwsh
+        # msstore takes the secret only as an argument. The runner is a fresh machine that runs nothing but this job.
+        run: |
+          msstore reconfigure --tenantId $env:MSSTORE_TENANT_ID --sellerId $env:MSSTORE_SELLER_ID `
+            --clientId $env:MSSTORE_CLIENT_ID --clientSecret $env:MSSTORE_CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msstore publish (Get-ChildItem msix/BookDB-v*.msixbundle).FullName -id $env:STORE_PRODUCT_ID --noCommit
+          exit $LASTEXITCODE

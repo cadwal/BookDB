@@ -1,5 +1,5 @@
 using BookDB.Data.Interfaces;
-using BookDB.Models;
+using BookDB.Models.Progress;
 using BookDB.Models.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 

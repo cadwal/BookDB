@@ -33,7 +33,8 @@ public static class PostgresProviderServiceCollectionExtensions
             // customizer only pins DateTime columns to `timestamp without time zone` (timezone-independent).
             options.ReplaceService<IModelCustomizer, PostgresModelCustomizer>();
             options.AddInterceptors(
-                new DataChangeCommandInterceptor(sp.GetRequiredService<IDataChangeTracker>()));
+                new DataChangeCommandInterceptor(sp.GetRequiredService<IDataChangeTracker>()),
+                new ForUpdateCommandInterceptor());
         });
 
         services.AddSingleton<IDbUpRunner>(sp =>

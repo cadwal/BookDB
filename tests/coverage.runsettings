@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <!-- enabled="false": collection stays opt-in on the command line, so a plain
+           `dotnet test` is unchanged; the collect switch enables this entry and takes
+           its configuration from here. -->
+      <DataCollector friendlyName="XPlat code coverage" enabled="false">
+        <Configuration>
+          <Format>cobertura</Format>
+          <!-- Test assemblies are production code to coverlet as soon as another test
+               project references them (Mobile.UITests -> Mobile.Tests); IncludeTestAssembly
+               only covers the assembly currently running. -->
+          <Exclude>[*.Tests]*,[*.UITests]*,[*]CompiledAvaloniaXaml.*</Exclude>
+          <ExcludeByFile>**/*.Designer.cs,**/*.g.cs</ExcludeByFile>
+          <!-- GeneratedCode only. CompilerGenerated would hide every lambda and async state machine. -->
+          <ExcludeByAttribute>GeneratedCodeAttribute</ExcludeByAttribute>
+          <IncludeTestAssembly>false</IncludeTestAssembly>
+          <SkipAutoProps>true</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

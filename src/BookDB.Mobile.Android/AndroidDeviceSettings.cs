@@ -1,7 +1,7 @@
+using BookDB.Mobile.Platform;
 using Android.Content;
 using Android.Net;
 using Android.Provider;
-using BookDB.Mobile.Services;
 
 namespace BookDB.Mobile.Android;
 

@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Models;
+using BookDB.Models.Progress;
 
 namespace BookDB.Data.Interfaces;
 

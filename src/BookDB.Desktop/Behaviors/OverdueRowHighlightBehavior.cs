@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
-using BookDB.Desktop.ViewModels;
+using BookDB.Desktop.Books;
 
 namespace BookDB.Desktop.Behaviors;
 

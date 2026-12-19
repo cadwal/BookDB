@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interfaces;
+using BookDB.Logic.Books;
 using BookDB.Models.Entities;
 using BookDB.Models.Enums;
 using BookDB.Models.Interfaces;
@@ -127,11 +127,36 @@ public abstract class MySqlBookSearchProviderTests
     }
 
     [Fact]
-    public async Task Fts_NoMatch_ReturnsEmpty()
+    public async Task DecomposedText_IsStoredComposed_AndADecomposedTermFindsIt()
     {
         Assert.SkipUnless(_fixture.IsAvailable, _fixture.SkipReason);
         var ct = TestContext.Current.CancellationToken;
         var (sp, factory, provider) = await BuildAsync(ct);
+        await using var scope = sp;
+
+        var marker = Guid.NewGuid().ToString("N");
+        // "Från" with the ring as a combining mark, and composed.
+        var decomposed = $"{marker} Från";
+        var id = await SeedBookAsync(factory, new Book { Title = decomposed }, ct);
+
+        await using (var db = await factory.CreateDbContextAsync(ct))
+        {
+            var stored = await db.Books.Where(b => b.BookId == id).Select(b => b.Title).SingleAsync(ct);
+            Assert.Equal($"{marker} Från", stored);
+        }
+
+        var search = new BookSearchService(factory, provider);
+        Assert.Contains(id, await search.SearchBookIdsAsync(decomposed, ct));
+        Assert.Contains((long)id, await search.SearchByConditionsAsync(
+            [new SearchCondition(SearchField.Title, SearchOperator.Contains, decomposed)], "AND", ct));
+    }
+
+    [Fact]
+    public async Task Fts_NoMatch_ReturnsEmpty()
+    {
+        Assert.SkipUnless(_fixture.IsAvailable, _fixture.SkipReason);
+        var ct = TestContext.Current.CancellationToken;
+        var (sp, _, provider) = await BuildAsync(ct);
         await using var scope = sp;
 
         var ids = await provider.SearchBookIdsAsync(Guid.NewGuid().ToString("N"), ct);
@@ -310,6 +335,28 @@ public abstract class MySqlBookSearchProviderTests
             var ids = await RunRelationAsync(factory, provider, field, op, "anything", ct);
             Assert.NotNull(ids);
         }
+    }
+
+    [Fact]
+    public async Task EveryFieldWithEveryOperatorBuildsAndRuns()
+    {
+        Assert.SkipUnless(_fixture.IsAvailable, _fixture.SkipReason);
+        var ct = TestContext.Current.CancellationToken;
+        var (sp, factory, provider) = await BuildAsync(ct);
+        await using var scope = sp;
+        var search = new BookSearchService(factory, provider);
+
+        foreach (var field in Enum.GetValues<SearchField>())
+        foreach (var op in Enum.GetValues<SearchOperator>())
+        {
+            var ids = await search.SearchByConditionsAsync([new SearchCondition(field, op, "anything")], "AND", ct);
+            Assert.NotNull(ids);
+        }
+
+        var all = (from field in Enum.GetValues<SearchField>()
+                   from op in Enum.GetValues<SearchOperator>()
+                   select new SearchCondition(field, op, "anything")).ToList();
+        Assert.NotNull(await search.SearchByConditionsAsync(all, "OR", ct));
     }
 }
 

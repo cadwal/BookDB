@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,19 +16,6 @@ public interface IImportService
         string path,
         int collectionId,
         IProgress<ImportProgress>? progress = null,
-        Func<string, CancellationToken, Task<ImportDuplicateResolution>>? askCallback = null,
+        IReadOnlyDictionary<string, string>? currencyBySymbol = null,
         CancellationToken cancellationToken = default);
-}
-
-/// <summary>
-/// The user's choice when an imported book duplicates an existing ISBN (with "Ask" duplicate handling).
-/// The <c>*All</c> variants apply the same choice to every remaining duplicate in the run.
-/// </summary>
-public enum ImportDuplicateResolution
-{
-    Overwrite,
-    OverwriteAll,
-    Skip,
-    SkipAll,
-    CancelImport,
 }

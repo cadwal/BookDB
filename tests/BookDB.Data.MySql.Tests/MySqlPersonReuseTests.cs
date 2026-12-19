@@ -1,9 +1,8 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using BookDB.Data.DbContexts;
-using BookDB.Logic.Services;
+using BookDB.Logic.Books;
 using BookDB.Models.Entities;
 using BookDB.Models.Interfaces;
 using Microsoft.EntityFrameworkCore;

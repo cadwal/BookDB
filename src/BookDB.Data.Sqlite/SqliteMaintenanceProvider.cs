@@ -6,7 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interfaces;
-using BookDB.Models;
+using BookDB.Models.Configuration;
+using BookDB.Models.Results;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -19,12 +20,12 @@ namespace BookDB.Data.Sqlite;
 /// </summary>
 public sealed class SqliteMaintenanceProvider : IMaintenanceProvider
 {
-    // Application tables only: exclude SQLite's internal sqlite_% tables and the FTS5 index fts_books plus its
-    // shadow tables (all named fts_books*), so the reported list is the tables the user recognises. integrity_check
+    // Application tables only: exclude SQLite's internal sqlite_% tables and the FTS5 search indexes plus their
+    // shadow tables (all named fts_*), so the reported list is the tables the user recognises. integrity_check
     // and VACUUM are whole-database, so this is "the tables covered", not a per-table operation list.
     private const string UserTablesSql =
         "SELECT name FROM sqlite_master WHERE type='table' " +
-        "AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'fts\\_books%' ESCAPE '\\' ORDER BY name";
+        "AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'fts\\_%' ESCAPE '\\' ORDER BY name";
 
     private readonly IDbContextFactory<BookDbContext> _factory;
     private readonly AppSettings _appSettings;

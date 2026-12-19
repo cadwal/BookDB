@@ -1,10 +1,8 @@
-using BookDB.Data;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interceptors;
 using BookDB.Data.Interfaces;
 using BookDB.Models.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -13,13 +11,12 @@ namespace BookDB.Data.Sqlite;
 public static class SqliteProviderServiceCollectionExtensions
 {
     public static IServiceCollection AddSqliteProvider(
-        this IServiceCollection services, string connectionString)
+        this IServiceCollection services, string connectionString, string? preUpgradeFolder = null)
     {
         services.AddDbContextFactory<BookDbContext>((sp, options) =>
         {
-            options.UseSqlite(connectionString);
+            options.UseBookDbSqlite(connectionString);
             options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
-            options.ReplaceService<IModelCustomizer, SqliteModelCustomizer>();
             options.AddInterceptors(
                 new SqlitePragmaInterceptor(),
                 new DataChangeCommandInterceptor(sp.GetRequiredService<IDataChangeTracker>()));
@@ -28,7 +25,8 @@ public static class SqliteProviderServiceCollectionExtensions
         services.AddSingleton<IDbUpRunner>(sp =>
             new SqliteDbUpRunner(
                 connectionString,
-                sp.GetRequiredService<ILogger<DatabaseStartupService>>()));
+                sp.GetRequiredService<ILogger<DatabaseStartupService>>(),
+                preUpgradeFolder));
 
         services.AddSingleton<IBookSearchProvider, SqliteBookSearchProvider>();
         services.AddSingleton<IMaintenanceProvider, SqliteMaintenanceProvider>();

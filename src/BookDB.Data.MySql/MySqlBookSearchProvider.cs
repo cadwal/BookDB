@@ -11,34 +11,43 @@ using BookDB.Data.Interfaces;
 using BookDB.Models.Entities;
 using BookDB.Models.Enums;
 using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
+using Serilog;
 
 namespace BookDB.Data.MySql;
 
 /// <summary>
-/// MySQL/MariaDB search: ranked full-text over the InnoDB <c>FULLTEXT</c> index (replacing SQLite FTS5 /
-/// Postgres tsvector) and case-insensitive text/relation predicates via <c>LIKE</c>. Case-insensitivity is
-/// native here — the schema's <c>utf8mb4_unicode_ci</c> collation makes <c>LIKE</c> ignore case, so no ILIKE
-/// plumbing is needed (the Postgres analog's only structural difference). User input is wildcard-escaped so it
-/// can never inject LIKE metacharacters, and full-text tokens are stripped to alphanumerics before being handed
-/// to <c>AGAINST … IN BOOLEAN MODE</c> so no boolean operator from raw input survives.
+/// MySQL/MariaDB search: full-text over the InnoDB <c>FULLTEXT</c> keys of books and their people, series and
+/// publishers (replacing SQLite FTS5 / Postgres tsvector) and case-insensitive text/relation predicates via
+/// <c>LIKE</c>. Case-insensitivity is native here — the schema's <c>utf8mb4_unicode_ci</c> collation makes <c>LIKE</c>
+/// ignore case, so no ILIKE plumbing is needed (the Postgres analog's only structural difference). User input is
+/// wildcard-escaped so it can never inject LIKE metacharacters, and full-text tokens are stripped to alphanumerics
+/// before being handed to <c>AGAINST … IN BOOLEAN MODE</c> so no boolean operator from raw input survives.
 /// </summary>
 public sealed class MySqlBookSearchProvider : IBookSearchProvider
 {
     private const string EscapeChar = LikeEscaping.EscapeChar;
 
-    // InnoDB FULLTEXT silently ignores tokens shorter than innodb_ft_min_token_size (default 3), so a query with
-    // any shorter token is routed to a LIKE fallback instead — short terms still match (parity with SQLite FTS5 /
-    // Postgres tsquery, which both index short tokens). Assuming the default is safe: a token at/above this length
-    // that still doesn't match is a genuine miss, not a silently-dropped short token.
+    // InnoDB FULLTEXT silently ignores tokens shorter than innodb_ft_min_token_size (default 3), so a shorter term
+    // goes to LIKE on the same columns instead — short terms still match (parity with SQLite FTS5 / Postgres
+    // tsquery, which both index short tokens). Assuming the default is safe: a token at/above this length that still
+    // doesn't match is a genuine miss, not a silently-dropped short token.
     private const int MinFullTextTokenLength = 3;
+
+    // The column lists must match the FULLTEXT keys exactly (V001's IX_Book_SearchVector, V009–V011), or MySQL raises
+    // "Can't find FULLTEXT index matching the column list".
+    private static readonly string[] BookColumns = ["Title", "Subtitle", "Keywords", "Comments", "BookInfo", "ExternalId"];
+    private static readonly string[] PersonColumns = ["DisplayName", "SortName", "Bio", "BirthPlace", "DeathPlace", "Website"];
+    private static readonly string[] NameColumn = ["Name"];
 
     private static readonly MethodInfo LikeMethod = typeof(DbFunctionsExtensions).GetMethod(
         nameof(DbFunctionsExtensions.Like),
         new[] { typeof(DbFunctions), typeof(string), typeof(string), typeof(string) })!;
 
     private readonly IDbContextFactory<BookDbContext> _factory;
+    private IReadOnlySet<string>? _stopwords;
 
-    private record FtsResult(int BookId);
+    private sealed record FtsResult(int BookId);
 
     public MySqlBookSearchProvider(IDbContextFactory<BookDbContext> factory)
     {
@@ -51,29 +60,74 @@ public sealed class MySqlBookSearchProvider : IBookSearchProvider
         if (tokens.Count == 0) return Array.Empty<int>();
 
         await using var dbContext = await _factory.CreateDbContextAsync(ct);
+        var stopwords = await StopwordsAsync(dbContext, ct);
 
-        // Any token below the FULLTEXT floor would make MATCH … AGAINST drop it and the AND-combined query return
-        // nothing, so fall back to a LIKE scan over the same columns when a short token is present.
-        if (tokens.Any(token => token.Length < MinFullTextTokenLength))
-            return await SearchByLikeAsync(dbContext, tokens, ct);
+        // Parameter 0 is the LIKE escape character; term i's value is parameter i + 1.
+        var parameters = new List<object> { EscapeChar };
+        var terms = new List<string>();
+        foreach (var token in tokens)
+        {
+            var parameter = $"{{{parameters.Count}}}";
+            var useFullText = token.Length >= MinFullTextTokenLength && !stopwords.Contains(token);
+            parameters.Add(useFullText ? token + "*" : ContainsPattern(token));
+            string Matches(string[] columns) =>
+                useFullText ? FullTextMatch(columns, parameter) : LikeAny(columns, parameter);
+            terms.Add(TermBookIdsSql(Matches(BookColumns), Matches(PersonColumns), Matches(NameColumn)));
+        }
 
-        // Prefix-matching, AND-combined boolean query (e.g. "+foo* +bar*"); the trailing '*' is the boolean-mode
-        // prefix wildcard. The MATCH column list is a literal (never user input) and must match
-        // V001_CreateSchema.sql's IX_Book_SearchVector index exactly, or MySQL raises "Can't find FULLTEXT index
-        // matching the column list". Only booleanQuery is parameterized; SqlQuery turns every interpolation into a
-        // parameter.
-        var booleanQuery = string.Join(" ", tokens.Select(token => "+" + token + "*"));
+        // The terms are intersected by joining their id sets: MySQL has INTERSECT only from 8.0.31, below the floor
+        // BookDB supports. Each set is a UNION, so it holds a book once and the join repeats none.
+        var sql = "SELECT term0.`BookId` FROM (" + terms[0] + ") term0" + string.Concat(terms.Skip(1).Select((term, i) =>
+            $" JOIN ({term}) term{i + 1} ON term{i + 1}.`BookId` = term0.`BookId`"));
+
         var results = await dbContext.Database
-            .SqlQuery<FtsResult>($"""
-                SELECT `BookId` FROM `Book`
-                WHERE MATCH(`Title`, `Subtitle`, `Keywords`, `Comments`, `BookInfo`, `ExternalId`)
-                      AGAINST({booleanQuery} IN BOOLEAN MODE)
-                ORDER BY MATCH(`Title`, `Subtitle`, `Keywords`, `Comments`, `BookInfo`, `ExternalId`)
-                      AGAINST({booleanQuery} IN BOOLEAN MODE) DESC
-                """)
+            .SqlQueryRaw<FtsResult>(sql, parameters.ToArray())
             .ToListAsync(ct);
         return results.Select(r => r.BookId).ToList();
     }
+
+    // InnoDB leaves its stopwords ("the", "with") out of every FULLTEXT index, so such a term goes to LIKE as a short one
+    // does. The list is fixed in the server, so it is read once.
+    private async Task<IReadOnlySet<string>> StopwordsAsync(BookDbContext dbContext, CancellationToken cancellationToken)
+    {
+        if (_stopwords is { } known)
+            return known;
+        try
+        {
+            var words = await dbContext.Database
+                .SqlQueryRaw<string>("SELECT `value` AS `Value` FROM `information_schema`.`INNODB_FT_DEFAULT_STOPWORD`")
+                .ToListAsync(cancellationToken);
+            return _stopwords = words.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        catch (MySqlException ex) when (ex.ErrorCode is MySqlErrorCode.SpecifiedAccessDeniedError)
+        {
+            // A server may keep the list from an account without the PROCESS privilege. Every other word still matches.
+            Log.Warning("MySqlBookSearchProvider: the server's stopwords could not be read: {Reason}", ex.Message);
+            return _stopwords = new HashSet<string>();
+        }
+    }
+
+    // A term's books: its own text, its people (on the book or on one of its chapters), its series, its publisher.
+    private static string TermBookIdsSql(string bookMatches, string personMatches, string nameMatches) =>
+        $"""
+        SELECT `BookId` FROM `Book` WHERE {bookMatches}
+        UNION SELECT `BookId` FROM `BookContributor`
+            WHERE `PersonId` IN (SELECT `PersonId` FROM `Person` WHERE {personMatches})
+        UNION SELECT volume.`BookId` FROM `BookChapterContributor` contributor
+            JOIN `BookChapter` chapter ON chapter.`BookChapterId` = contributor.`BookChapterId`
+            JOIN `BookVolume` volume ON volume.`BookVolumeId` = chapter.`BookVolumeId`
+            WHERE contributor.`PersonId` IN (SELECT `PersonId` FROM `Person` WHERE {personMatches})
+        UNION SELECT `BookId` FROM `Book`
+            WHERE `SeriesId` IN (SELECT `SeriesId` FROM `Series` WHERE {nameMatches})
+        UNION SELECT `BookId` FROM `Book`
+            WHERE `PublisherId` IN (SELECT `PublisherId` FROM `Publisher` WHERE {nameMatches})
+        """;
+
+    private static string FullTextMatch(string[] columns, string parameter) =>
+        $"MATCH({string.Join(", ", columns.Select(column => $"`{column}`"))}) AGAINST({parameter} IN BOOLEAN MODE)";
+
+    private static string LikeAny(string[] columns, string parameter) =>
+        "(" + string.Join(" OR ", columns.Select(column => $"`{column}` LIKE {parameter} ESCAPE {{0}}")) + ")";
 
     // Each whitespace token is reduced to its letters/digits so no boolean operator (+ - * " ( ) ~ < >) survives
     // — every token is then safe to hand to AGAINST or to wildcard-escape for LIKE.
@@ -83,27 +137,6 @@ public sealed class MySqlBookSearchProvider : IBookSearchProvider
             .Select(SanitizeToken)
             .Where(token => token.Length > 0)
             .ToList();
-
-    // LIKE fallback for queries the FULLTEXT index can't serve (short tokens). Each term must appear in at least
-    // one of the same columns MATCH searches; terms are AND-combined. No FULLTEXT ranking here — an unranked id
-    // set is acceptable for the rare short-token query.
-    private static async Task<IReadOnlyList<int>> SearchByLikeAsync(
-        BookDbContext dbContext, IReadOnlyList<string> tokens, CancellationToken ct)
-    {
-        IQueryable<Book> query = dbContext.Books;
-        foreach (var token in tokens)
-        {
-            var pattern = ContainsPattern(token);
-            query = query.Where(b =>
-                EF.Functions.Like(b.Title, pattern, EscapeChar)
-                || (b.Subtitle != null && EF.Functions.Like(b.Subtitle, pattern, EscapeChar))
-                || (b.Keywords != null && EF.Functions.Like(b.Keywords, pattern, EscapeChar))
-                || (b.Comments != null && EF.Functions.Like(b.Comments, pattern, EscapeChar))
-                || (b.BookInfo != null && EF.Functions.Like(b.BookInfo, pattern, EscapeChar))
-                || (b.ExternalId != null && EF.Functions.Like(b.ExternalId, pattern, EscapeChar)));
-        }
-        return await query.Select(b => b.BookId).ToListAsync(ct);
-    }
 
     private static string SanitizeToken(string token)
     {

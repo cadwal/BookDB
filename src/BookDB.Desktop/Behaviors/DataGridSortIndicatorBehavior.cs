@@ -2,11 +2,10 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
-using BookDB.Desktop.ViewModels;
+using BookDB.Desktop.Books;
 
 namespace BookDB.Desktop.Behaviors;
 

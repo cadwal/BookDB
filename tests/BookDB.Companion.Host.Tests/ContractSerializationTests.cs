@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using BookDB.Contracts;
 using ProtoBuf;
 using Xunit;
@@ -200,6 +201,7 @@ public sealed class ContractSerializationTests
             Skip = 100,
             Take = 25,
             Isbn = "9780306406157",
+            AuthorId = 12,
         });
 
         Assert.Equal("hofstadter", clone.Search);
@@ -207,6 +209,39 @@ public sealed class ContractSerializationTests
         Assert.Equal(100, clone.Skip);
         Assert.Equal(25, clone.Take);
         Assert.Equal("9780306406157", clone.Isbn);
+        Assert.Equal(12, clone.AuthorId);
+    }
+
+    [Fact]
+    public void BookQuery_NoAuthorStaysNoAuthor()
+    {
+        Assert.Null(RoundTrip(new BookQuery { Search = "boye" }).AuthorId);
+    }
+
+    [Fact]
+    public void BookDetail_RoundTripsEachAuthorByPerson()
+    {
+        var clone = RoundTrip(new BookDetail
+        {
+            Found = true,
+            Authors = "Martin Luther King, Jr., Karin Boye",
+            AuthorRefs =
+            [
+                new PersonRef { PersonId = 4, Name = "Martin Luther King, Jr." },
+                new PersonRef { PersonId = 9, Name = "Karin Boye" },
+            ],
+        });
+
+        Assert.Equal(
+            [(4, "Martin Luther King, Jr."), (9, "Karin Boye")],
+            clone.AuthorRefs.Select(author => (author.PersonId, author.Name)));
+    }
+
+    /// <summary>What a desktop that predates the list sends: the phone reads it as no list at all.</summary>
+    [Fact]
+    public void BookDetail_WithoutAuthorsByPerson_ArrivesAsAnEmptyList()
+    {
+        Assert.Empty(RoundTrip(new BookDetail { Found = true, Authors = "Karin Boye" }).AuthorRefs);
     }
 
     [Fact]

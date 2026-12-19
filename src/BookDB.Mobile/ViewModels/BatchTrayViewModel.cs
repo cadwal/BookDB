@@ -1,10 +1,9 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using BookDB.Mobile.Connection;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
 using BookDB.Mobile.Staging;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BookDB.Mobile.ViewModels;
@@ -55,7 +54,8 @@ public sealed partial class BatchTrayViewModel : PageViewModel, IDisposable
 
     public string CountLine => string.Format(CultureInfo.CurrentCulture, Resources.Batch_CountLine, Items.Count);
 
-    public string UploadLabel => string.Format(CultureInfo.CurrentCulture, Resources.Batch_Upload, Items.Count);
+    public string UploadLabel =>
+        CountedText.Format(Items.Count, Resources.Batch_Upload_One, Resources.Batch_Upload_Other);
 
     public bool IsOffline => _connection.Status != ConnectionStatus.Connected;
 

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using BookDB.TestSupport;
 using Xunit;
 
 namespace BookDB.Desktop.Tests.Localization;
@@ -14,8 +16,6 @@ namespace BookDB.Desktop.Tests.Localization;
 /// </summary>
 public class ResourceKeySyncTests
 {
-    private static readonly string[] Locales = ["de", "es", "fr", "it", "nl", "pt-BR", "pt-PT", "sv"];
-
     /// <summary>Values identical in every language; the neutral entry serves all locales via fallback.</summary>
     private static readonly HashSet<string> NeutralOnlyKeys = ["BookList_Thumbnail_Badge_Text"];
 
@@ -42,21 +42,38 @@ public class ResourceKeySyncTests
             $"Resources.{locale}.resx has keys absent from the neutral file: {string.Join(", ", orphaned)}");
     }
 
+    /// <summary>Resources.Designer.cs is maintained by hand, and each getter falls back to the English text, so a text
+    /// changed in the resx alone leaves an older one behind in the code.</summary>
+    [Fact]
+    public void DesignerFallbacks_AreTheNeutralTexts()
+    {
+        var neutral = XDocument.Load(ResxPath(null)).Root!.Elements("data")
+            .ToDictionary(data => (string)data.Attribute("name")!, data => Normalize((string)data.Element("value")!));
+        var designer = File.ReadAllText(Path.ChangeExtension(ResxPath(null), ".Designer.cs"));
+
+        var fallbacks = Regex.Matches(designer, """GetString\("([^"]+)", resourceCulture\) \?\? "((?:[^"\\]|\\.)*)";""");
+        Assert.NotEmpty(fallbacks);
+
+        var stale = fallbacks
+            .Where(match => neutral.GetValueOrDefault(match.Groups[1].Value) != Normalize(Regex.Unescape(match.Groups[2].Value)))
+            .Select(match => match.Groups[1].Value)
+            .ToList();
+        Assert.True(stale.Count == 0, $"Resources.Designer.cs falls back to an older text for: {string.Join(", ", stale)}");
+
+        static string Normalize(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
+    }
+
     private static HashSet<string> ReadKeys(string path)
     {
         Assert.True(File.Exists(path), $"resx not found at: {path}");
-        return Regex.Matches(File.ReadAllText(path), "<data name=\"([^\"]+)\"")
-            .Select(m => m.Groups[1].Value)
+        return XDocument.Load(path).Root!.Elements("data")
+            .Select(data => (string)data.Attribute("name")!)
             .ToHashSet();
     }
 
     private static string ResxPath(string? locale)
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "BookDB.slnx")))
-            dir = dir.Parent;
-        Assert.NotNull(dir);
         var name = locale is null ? "Resources.resx" : $"Resources.{locale}.resx";
-        return Path.Combine(dir.FullName, "src", "BookDB.Desktop", "Localization", name);
+        return Path.Combine(RepoRoot.Path, "src", "BookDB.Desktop", "Localization", name);
     }
 }

@@ -1,22 +1,26 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using BookDB.Data;
 using BookDB.Data.DbContexts;
-using BookDB.Logic.Helpers;
-using BookDB.Logic.Messages;
-using BookDB.Logic.Services;
+using BookDB.Logic.Books;
+using BookDB.Logic.Cataloguing;
+using BookDB.Logic.Lookups;
 using BookDB.Models.Entities;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace BookDB.Logic.Import;
 
 /// <summary>
 /// Orchestrates dry-run preview and full import of Readerware backup data.
-/// Processes records in batches of 100 using fresh DbContext per batch.
+/// Each book is written in a transaction of its own, so it comes across whole or not at all; the library's names are
+/// read again, and progress is reported, for every <see cref="BatchSize"/> books.
 /// </summary>
 public sealed class ImportService : IImportService
 {
@@ -24,19 +28,29 @@ public sealed class ImportService : IImportService
     private readonly IBackupParser _parser;
     private readonly ISettingsService _settingsService;
     private readonly ILogger<ImportService> _logger;
+    private readonly IDefaultCurrencyService? _defaultCurrency;
     private const int BatchSize = 10;
 
+    /// <summary>
+    /// <paramref name="defaultCurrency"/>, the library's default, answers the currency symbol it uses; without it, only
+    /// a symbol written as a code is answered before the user is asked.
+    /// </summary>
     public ImportService(
         IDbContextFactory<BookDbContext> factory,
         IBackupParser parser,
         ISettingsService settingsService,
-        ILogger<ImportService> logger)
+        ILogger<ImportService> logger,
+        IDefaultCurrencyService? defaultCurrency = null)
     {
         _factory = factory;
         _parser = parser;
         _settingsService = settingsService;
         _logger = logger;
+        _defaultCurrency = defaultCurrency;
     }
+
+    private async Task<string?> DefaultCurrencyAsync(CancellationToken ct)
+        => _defaultCurrency is null ? null : await _defaultCurrency.GetAsync(ct);
 
     /// <summary>
     /// Dry-run preview: parse the backup and check for duplicates but write nothing to DB.
@@ -47,24 +61,19 @@ public sealed class ImportService : IImportService
         CancellationToken ct = default)
     {
         var parsed = await _parser.ParseAsync(path, ct);
+        var defaultCurrency = await DefaultCurrencyAsync(ct);
+        var currencies = ImportCurrencies.Rows(parsed.Books, defaultCurrency);
+        ImportCurrencies.Apply(parsed.Books, ImportCurrencies.Answers(currencies));
 
-        var isbnList = parsed.Books
-            .Where(b => !string.IsNullOrWhiteSpace(b.Isbn))
-            .Select(b => b.Isbn!)
-            .ToList();
+        var recordsWithIsbn = parsed.Books.Count(b => !string.IsNullOrWhiteSpace(b.Isbn));
 
-        // Check existing ISBNs in DB
-        var duplicateIsbnCount = 0;
-        if (isbnList.Count > 0)
-        {
-            await using var dbContext = await _factory.CreateDbContextAsync(ct);
-            var existingIsbns = await dbContext.Books
-                .Where(b => b.Isbn != null && isbnList.Contains(b.Isbn))
-                .Select(b => b.Isbn!)
-                .ToListAsync(ct);
-            var existingSet = new HashSet<string>(existingIsbns, StringComparer.OrdinalIgnoreCase);
-            duplicateIsbnCount = isbnList.Count(isbn => existingSet.Contains(isbn));
-        }
+        await using var dbContext = await _factory.CreateDbContextAsync(ct);
+
+        var matches = await LibraryBookMatcher.MatchAsync(dbContext, parsed.Books, ct);
+        var matched = matches.BookIds;
+        var states = await LibraryBookState.LoadAsync(dbContext, matched.Values.Distinct().ToList(), ct);
+        var (newBorrowerCount, newLoans) = await PlanLoansAsync(dbContext, parsed, matched, ct);
+        var fills = await PlanFillsAsync(dbContext, parsed, matched, states, newLoans, collectionId, ct);
 
         var sampleRows = new List<ImportSampleRow>();
         for (int i = 0; i < Math.Min(10, parsed.Books.Count); i++)
@@ -76,19 +85,160 @@ public sealed class ImportService : IImportService
                 Isbn: book.Isbn,
                 AuthorDisplay: GetFirstContributorDisplay(book),
                 PublisherName: null, // Not resolving publisher names in preview (perf)
-                HasCover: parsed.FullImagesByRowKey.ContainsKey(book.RowKey),
+                HasCover: parsed.FullImagesByRowKey.ContainsKey(book.RowKey) || parsed.ThumbImagesByRowKey.ContainsKey(book.RowKey),
                 DuplicateNote: null));
         }
 
+        var newBooks = parsed.Books
+            .Where(book => !matched.ContainsKey(book.RowKey) && !matches.RepeatedIsbns.Contains(book.RowKey))
+            .ToList();
+
         return new ImportPreview(
             TotalRecords: parsed.Books.Count,
-            RecordsWithIsbn: isbnList.Count,
-            RecordsWithoutIsbn: parsed.Books.Count - isbnList.Count,
-            DuplicateIsbnCount: duplicateIsbnCount,
-            RecordsWithCovers: parsed.FullImagesByRowKey.Count,
-            Warnings: parsed.Warnings,
-            SampleRows: sampleRows);
+            RecordsWithIsbn: recordsWithIsbn,
+            RecordsWithoutIsbn: parsed.Books.Count - recordsWithIsbn,
+            RecordsWithCovers: parsed.FullImagesByRowKey.Keys.Union(parsed.ThumbImagesByRowKey.Keys).Count(),
+            BorrowerCount: newBorrowerCount,
+            LoanCount: newLoans.Count,
+            Warnings:
+            [
+                .. parsed.Warnings, .. parsed.Books.Where(book => matches.RepeatedIsbns.Contains(book.RowKey)).Select(IsbnRepeated),
+                .. await LibraryNameTwins.FindAsync(dbContext, newBooks, fills, ct),
+            ],
+            SampleRows: sampleRows,
+            MatchedBookCount: matched.Count,
+            Fills: fills,
+            NewBooks: newBooks.Select(BookRow).ToList(),
+            Currencies: currencies,
+            NewBookCurrencies: ImportCurrencies.Rows(newBooks, defaultCurrency),
+            MatchedBooks: parsed.Books.Where(book => matched.ContainsKey(book.RowKey))
+                .Select(BookRow).ToList());
     }
+
+    private static ImportBookRow BookRow(ParsedBook book) => new(book.Title, book.Isbn, GetFirstContributorDisplay(book));
+
+    private static ImportMessage IsbnRepeated(ParsedBook book) =>
+        new(ImportMessageKind.IsbnRepeated, Book: BookFill.BookName(book), Value: book.Isbn);
+
+    private static async Task<string> CollectionNameAsync(BookDbContext db, int collectionId, CancellationToken ct) =>
+        await db.Collections.Where(collection => collection.CollectionId == collectionId)
+            .Select(collection => collection.Name).FirstOrDefaultAsync(ct) ?? string.Empty;
+
+    /// <summary>
+    /// What filling in what is missing will write to the books already in the library, read from the library and the
+    /// backup alone; nothing is written.
+    /// </summary>
+    private static async Task<List<ImportFill>> PlanFillsAsync(
+        BookDbContext db, ParsedBackup parsed, IReadOnlyDictionary<int, int> matched, Dictionary<int, LibraryBookState> states,
+        IReadOnlyList<ParsedLoan> newLoans, int collectionId, CancellationToken ct)
+    {
+        var fills = new List<ImportFill>();
+        if (matched.Count == 0) return fills;
+
+        var collectionName = await CollectionNameAsync(db, collectionId, ct);
+        var roles = await LoadRolesAsync(db, ct);
+
+        // Two backup books may be one library book: what the first fills, the second finds filled.
+        var planned = new HashSet<(int BookId, ImportFillField Field)>();
+        foreach (var book in parsed.Books)
+        {
+            if (!matched.TryGetValue(book.RowKey, out var bookId) || !states.TryGetValue(bookId, out var state)) continue;
+            var name = BookFill.BookName(book);
+            var bookFills = BookFill.PlanFields(state.Book, book, collectionName)
+                .Select(fill => new ImportFill(book.RowKey, name, fill.Field, fill.Value))
+                .Concat(PlanLists(state, book, roles, BookPictures.Of(
+                parsed.FullImagesByRowKey.GetValueOrDefault(book.RowKey), parsed.ThumbImagesByRowKey.GetValueOrDefault(book.RowKey))));
+            fills.AddRange(bookFills.Where(fill => planned.Add((bookId, fill.Field))));
+        }
+
+        var chaptersByVolume = parsed.Chapters.ToLookup(chapter => chapter.VolumeRowKey);
+        foreach (var group in RealVolumesByBook(parsed, chaptersByVolume))
+        {
+            if (!matched.TryGetValue(group.Key, out var bookId) || !states.TryGetValue(bookId, out var state) || state.HasVolumes)
+                continue;
+            if (!planned.Add((bookId, ImportFillField.Volumes))) continue;
+            fills.Add(VolumesFill(group.Key, parsed, group.ToList(), chaptersByVolume));
+        }
+
+        var loansByBook = new Dictionary<int, List<ImportFillLoan>>();
+        foreach (var loan in newLoans.Where(loan => matched.ContainsKey(loan.BookRowKey)))
+            AddLoanFill(loansByBook, loan, parsed);
+        fills.AddRange(LoanFills(loansByBook, parsed));
+
+        return BookFill.InBackupOrder(fills, parsed.Books);
+    }
+
+    /// <summary>The borrowers and loans the import will add: those not in the library, a loan's book and borrower both in the backup.</summary>
+    private static async Task<(int BorrowerCount, List<ParsedLoan> Loans)> PlanLoansAsync(
+        BookDbContext db, ParsedBackup parsed, IReadOnlyDictionary<int, int> matched, CancellationToken ct)
+    {
+        var borrowerIds = MatchBorrowers(await db.Borrowers.AsNoTracking().ToListAsync(ct), parsed.Borrowers);
+        var present = (await db.Loans.Select(loan => new { loan.BookId, loan.BorrowerId, loan.LoanedDate }).ToListAsync(ct))
+            .Select(loan => (loan.BookId, loan.BorrowerId, loan.LoanedDate)).ToHashSet();
+        var books = parsed.Books.Select(book => book.RowKey).ToHashSet();
+        var borrowers = parsed.Borrowers.Select(borrower => borrower.RowKey).ToHashSet();
+        var loans = parsed.Loans
+            .Where(loan => books.Contains(loan.BookRowKey) && borrowers.Contains(loan.BorrowerRowKey))
+            .Where(loan => !(matched.TryGetValue(loan.BookRowKey, out var bookId)
+                && borrowerIds.TryGetValue(loan.BorrowerRowKey, out var borrowerId)
+                && present.Contains((bookId, borrowerId, loan.LoanedDate))))
+            .ToList();
+        return (parsed.Borrowers.Count - borrowerIds.Count, loans);
+    }
+
+    /// <summary>
+    /// The related lists a book already in the library has none of and the backup has: its people, categories, covers
+    /// and thumbnails.
+    /// </summary>
+    private static IEnumerable<ImportFill> PlanLists(
+        LibraryBookState state, ParsedBook parsed, ContributorRoleLookup roles, BookPictures pictures)
+    {
+        var name = BookFill.BookName(parsed);
+        if (!state.HasContributors)
+        {
+            var people = CleanContributors(roles, parsed.ResolvedContributors.Select(contributor => (contributor.Role, contributor.DisplayName)))
+                .Select(person => person.DisplayName).ToList();
+            if (people.Count > 0)
+                yield return new ImportFill(parsed.RowKey, name, ImportFillField.Contributors, people);
+        }
+        if (!state.HasCategories && parsed.ResolvedCategoryNames.Count > 0)
+            yield return new ImportFill(parsed.RowKey, name, ImportFillField.Categories,
+                parsed.ResolvedCategoryNames.Distinct(TextNormalization.IgnoreCaseAndComposition).ToList());
+        if (!state.HasCover && pictures.Covers.Count > 0)
+            yield return new ImportFill(parsed.RowKey, name, ImportFillField.CoverImages, pictures.Covers.Count);
+        if (!state.HasThumbnail && pictures.Thumbnails.Count > 0)
+            yield return new ImportFill(parsed.RowKey, name, ImportFillField.Thumbnails, pictures.Thumbnails.Count);
+    }
+
+    private static string BookName(ParsedBackup parsed, int rowKey) =>
+        parsed.Books.FirstOrDefault(book => book.RowKey == rowKey) is { } book
+            ? BookFill.BookName(book)
+            : rowKey.ToString(CultureInfo.InvariantCulture);
+
+    private static ImportFill VolumesFill(
+        int bookRowKey, ParsedBackup parsed, IReadOnlyCollection<ParsedVolume> volumes, ILookup<int, ParsedChapter> chaptersByVolume) =>
+        new(bookRowKey, BookName(parsed, bookRowKey), ImportFillField.Volumes,
+            new ImportFillContents(volumes.Count, volumes.Sum(volume => chaptersByVolume[volume.VolumeRowKey].Count())));
+
+    private static void AddLoanFill(Dictionary<int, List<ImportFillLoan>> loans, ParsedLoan loan, ParsedBackup parsed)
+    {
+        if (!loans.TryGetValue(loan.BookRowKey, out var list))
+            loans[loan.BookRowKey] = list = [];
+        var borrower = parsed.Borrowers.FirstOrDefault(candidate => candidate.RowKey == loan.BorrowerRowKey);
+        list.Add(new ImportFillLoan(
+            borrower is null ? loan.BorrowerRowKey.ToString(CultureInfo.InvariantCulture) : DisplayName(borrower), loan.LoanedDate));
+    }
+
+    private static IEnumerable<ImportFill> LoanFills(Dictionary<int, List<ImportFillLoan>> loans, ParsedBackup parsed) =>
+        loans.Select(pair => new ImportFill(pair.Key, BookName(parsed, pair.Key), ImportFillField.Loans, pair.Value));
+
+    /// <summary>The backup's real volumes (a title, or a chapter with content: not Readerware's empty default),
+    /// by the row key of their book.</summary>
+    private static List<IGrouping<int, ParsedVolume>> RealVolumesByBook(ParsedBackup parsed, ILookup<int, ParsedChapter> chaptersByVolume) =>
+        parsed.Volumes
+            .Where(volume => volume.IsReal(chaptersByVolume[volume.VolumeRowKey].Any(chapter => chapter.IsReal)))
+            .GroupBy(volume => volume.BookRowKey)
+            .ToList();
 
     private static string? GetFirstContributorDisplay(ParsedBook book)
     {
@@ -105,12 +255,15 @@ public sealed class ImportService : IImportService
     /// <summary>
     /// Full import: parse backup, write all records to DB in batches.
     /// Reports progress via IProgress. Respects CancellationToken between batches.
+    /// A book already in the library is treated as the saved <see cref="ImportPolicy"/> says. Each price takes the
+    /// currency <paramref name="currencyBySymbol"/> gives its book's symbol (the preview's rows, answered); without
+    /// the map, the symbols the preview resolves alone; a symbol with no answer leaves its prices without a currency.
     /// </summary>
     public async Task<ImportResult> ImportAsync(
         string path,
         int collectionId,
         IProgress<ImportProgress>? progress = null,
-        Func<string, CancellationToken, Task<ImportDuplicateResolution>>? askCallback = null,
+        IReadOnlyDictionary<string, string>? currencyBySymbol = null,
         CancellationToken cancellationToken = default)
     {
         var ct = cancellationToken;
@@ -118,7 +271,7 @@ public sealed class ImportService : IImportService
         _logger.LogWarning("Import started — File: {FilePath}", path);
 
         var counters = new ImportCounters();
-        var errors = new List<string>();
+        var messages = new List<ImportMessage>();
         var wasCancelled = false;
 
         // Setup phase (settings, parse, ISBN pre-load) runs before the batch loop. If the import
@@ -126,20 +279,21 @@ public sealed class ImportService : IImportService
         // than letting the OperationCanceledException escape. This mirrors the per-batch
         // cancellation handling below, so ImportAsync never throws on cancellation.
         ParsedBackup parsed;
-        string overwritePolicy;
-        HashSet<string> existingIsbns;
+        ImportRun run;
         try
         {
-            overwritePolicy = await _settingsService.GetAsync("Import.OverwritePolicy", ct) ?? "Skip";
+            var policy = ImportPolicies.Parse(await _settingsService.GetAsync(ImportPolicies.SettingKey, ct));
             parsed = await _parser.ParseAsync(path, ct);
+            ImportCurrencies.Apply(parsed.Books, currencyBySymbol
+                ?? ImportCurrencies.Answers(ImportCurrencies.Rows(parsed.Books, await DefaultCurrencyAsync(ct))));
 
-            // Pre-load existing ISBNs for duplicate detection
+            // The books already in the library, matched and read as they stand before anything is written
             await using var dbContext = await _factory.CreateDbContextAsync(ct);
-            var allIsbns = await dbContext.Books
-                .Where(b => b.Isbn != null)
-                .Select(b => b.Isbn!)
-                .ToListAsync(ct);
-            existingIsbns = new HashSet<string>(allIsbns, StringComparer.OrdinalIgnoreCase);
+            var matches = await LibraryBookMatcher.MatchAsync(dbContext, parsed.Books, ct);
+            run = new ImportRun(
+                policy, collectionId, await CollectionNameAsync(dbContext, collectionId, ct), matches,
+                await LibraryBookState.LoadAsync(dbContext, matches.BookIds.Values.Distinct().ToList(), ct),
+                await LoadRolesAsync(dbContext, ct));
         }
         catch (OperationCanceledException)
         {
@@ -147,18 +301,12 @@ public sealed class ImportService : IImportService
             _logger.LogWarning("Import cancelled during setup — File: {FilePath}", path);
             wasCancelled = true;
             WeakReferenceMessenger.Default.Send(new ImportCompleteMessage(0, 0, wasCancelled));
-            return new ImportResult(0, 0, 0, 0, wasCancelled, errors);
+            return new ImportResult(0, 0, 0, 0, wasCancelled, messages);
         }
-
-        // One resolver for the whole run, so an "apply to all" choice persists across batches.
-        var duplicateResolver = new DuplicateResolver(overwritePolicy, askCallback);
 
         var books = parsed.Books;
         var fullImages = parsed.FullImagesByRowKey;
         var thumbImages = parsed.ThumbImagesByRowKey;
-
-        // RowKey -> BookId map built during import for post-pass Volume/Chapter linking
-        var rowKeyToBookId = new Dictionary<int, int>();
 
         var batches = books
             .Select((book, index) => (book, index))
@@ -173,10 +321,7 @@ public sealed class ImportService : IImportService
             try
             {
                 ct.ThrowIfCancellationRequested();
-                await ProcessBatchAsync(
-                    batch, collectionId, fullImages, thumbImages,
-                    existingIsbns, rowKeyToBookId, counters, errors,
-                    duplicateResolver, ct);
+                await ProcessBatchAsync(batch, run, fullImages, thumbImages, counters, messages, ct);
             }
             catch (OperationCanceledException)
             {
@@ -186,7 +331,8 @@ public sealed class ImportService : IImportService
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Batch {BatchIndex} failed during import of {FilePath}", batchIdx + 1, path);
-                errors.Add($"Batch {batchIdx + 1} error: {ex.Message}");
+                messages.Add(new ImportMessage(
+                    ImportMessageKind.BatchFailed, Value: (batchIdx + 1).ToString(CultureInfo.InvariantCulture)));
             }
 
             var processed = Math.Min((batchIdx + 1) * BatchSize, books.Count);
@@ -203,7 +349,7 @@ public sealed class ImportService : IImportService
         {
             try
             {
-                await ImportVolumesAndChaptersAsync(parsed, rowKeyToBookId, errors, ct);
+                await ImportVolumesAndChaptersAsync(parsed, run, messages, ct);
             }
             catch (OperationCanceledException)
             {
@@ -211,21 +357,70 @@ public sealed class ImportService : IImportService
             }
             catch (Exception ex)
             {
-                errors.Add($"Volume/Chapter import error: {ex.Message}");
+                _logger.LogError(ex, "Volume and chapter import failed for {FilePath}", path);
+                messages.Add(new ImportMessage(ImportMessageKind.VolumesAndChaptersFailed));
+            }
+        }
+
+        if (!wasCancelled && (parsed.Borrowers.Count > 0 || parsed.Loans.Count > 0))
+        {
+            try
+            {
+                await ImportBorrowersAndLoansAsync(parsed, run, counters, messages, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                wasCancelled = true;
             }
         }
 
         sw.Stop();
         _logger.LogWarning(
-            "Import completed — Imported: {ImportedCount}, Skipped: {SkippedCount}, Errors: {ErrorCount}, Duration: {DurationMs}ms",
-            counters.Imported, counters.Skipped, errors.Count, sw.ElapsedMilliseconds);
+            "Import completed — Imported: {ImportedCount}, Skipped: {SkippedCount}, Errors: {ErrorCount}, Notes: {NoteCount}, Duration: {DurationMs}ms",
+            counters.Imported, counters.Skipped, messages.Count(message => message.IsFailure),
+            messages.Count(message => !message.IsFailure), sw.ElapsedMilliseconds);
 
-        var result = new ImportResult(counters.Imported, counters.Updated, counters.Skipped, counters.FlaggedNoIsbn, wasCancelled, errors);
+        var result = new ImportResult(
+            counters.Imported, counters.Updated, counters.Skipped, counters.FlaggedNoIsbn, wasCancelled, messages,
+            counters.BorrowersAdded, counters.BorrowersAlreadyPresent, counters.LoansAdded, counters.LoansAlreadyPresent,
+            BookFill.InBackupOrder(run.Fills, parsed.Books));
 
         // Notify book list to refresh
         WeakReferenceMessenger.Default.Send(new ImportCompleteMessage(counters.Imported, counters.Updated, wasCancelled));
 
         return result;
+    }
+
+    /// <summary>
+    /// What one import knows from its setup, and what it gathers along the way. The books already in the library are
+    /// matched and read before anything is written, as the preview reads them.
+    /// </summary>
+    private sealed class ImportRun(
+        ImportPolicy policy, int collectionId, string collectionName, LibraryMatches matches,
+        Dictionary<int, LibraryBookState> states, ContributorRoleLookup roles)
+    {
+        public ImportPolicy Policy { get; } = policy;
+        public int CollectionId { get; } = collectionId;
+        public string CollectionName { get; } = collectionName;
+
+        public LibraryMatches Matches { get; } = matches;
+
+        /// <summary>Each matched library book as it stood, by its id; updated as lists are filled.</summary>
+        public Dictionary<int, LibraryBookState> States { get; } = states;
+
+        public ContributorRoleLookup Roles { get; } = roles;
+
+        /// <summary>
+        /// RowKey -> BookId for every book the import resolves, inserted or matched to one already in the library, for
+        /// the volumes and chapters and the loans.
+        /// </summary>
+        public Dictionary<int, int> ResolvedBookIds { get; } = [];
+
+        /// <summary>ISBN -> BookId of each book this import added, so a later row with the same ISBN is that book.</summary>
+        public Dictionary<string, int> AddedIsbns { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>What was filled in the books already in the library.</summary>
+        public List<ImportFill> Fills { get; } = [];
     }
 
     private sealed class ImportCounters
@@ -234,28 +429,24 @@ public sealed class ImportService : IImportService
         public int Updated;
         public int Skipped;
         public int FlaggedNoIsbn;
+        public int BorrowersAdded;
+        public int BorrowersAlreadyPresent;
+        public int LoansAdded;
+        public int LoansAlreadyPresent;
     }
 
     private async Task ProcessBatchAsync(
         List<ParsedBook> batch,
-        int collectionId,
+        ImportRun run,
         Dictionary<int, List<(int ImageIndex, byte[] Data)>> fullImages,
         Dictionary<int, List<(int ImageIndex, byte[] Data)>> thumbImages,
-        HashSet<string> existingIsbnSet,
-        Dictionary<int, int> rowKeyToBookId,
         ImportCounters counters,
-        List<string> errors,
-        DuplicateResolver duplicateResolver,
+        List<ImportMessage> messages,
         CancellationToken ct)
     {
-        await using var dbContext = await _factory.CreateDbContextAsync(ct);
-
-        // We resolve lookup entities by name within each batch context
-        // Use a single caches instance to avoid duplicate inserts within the batch
         var caches = new ImportLookupCaches();
-
-        // Pre-load existing lookup entities into caches
-        await PreloadCachesAsync(dbContext, caches, ct);
+        await using (var dbContext = await _factory.CreateDbContextAsync(ct))
+            await PreloadCachesAsync(dbContext, caches, ct);
 
         foreach (var parsedBook in batch)
         {
@@ -267,176 +458,521 @@ public sealed class ImportService : IImportService
             fullImages.Remove(parsedBook.RowKey, out var fullImageList);
             thumbImages.Remove(parsedBook.RowKey, out var thumbImageList);
 
+            if (string.IsNullOrWhiteSpace(parsedBook.Isbn))
+                counters.FlaggedNoIsbn++;
+
+            // A book already in the library, matched before the import began, or one this import added under the
+            // same ISBN. Matching never looks at books this import added by title, so two ISBN-less books with one
+            // title and day in one backup both come across.
+            int? existingBookId = null;
+            if (run.Matches.BookIds.TryGetValue(parsedBook.RowKey, out var matchedId))
+                existingBookId = matchedId;
+            else if (!string.IsNullOrWhiteSpace(parsedBook.Isbn) && run.AddedIsbns.TryGetValue(parsedBook.Isbn, out var addedId))
+                existingBookId = addedId;
+
             try
             {
-                if (string.IsNullOrWhiteSpace(parsedBook.Isbn))
-                    counters.FlaggedNoIsbn++;
+                var written = await WriteBookAsync(
+                    caches, run, parsedBook, existingBookId, BookPictures.Of(fullImageList, thumbImageList), messages, ct);
 
-                if (!string.IsNullOrWhiteSpace(parsedBook.Isbn) &&
-                    existingIsbnSet.Contains(parsedBook.Isbn))
+                run.ResolvedBookIds[parsedBook.RowKey] = written.BookId;
+                run.Fills.AddRange(written.Fills);
+                if (written.State is not null)
+                    run.States[written.BookId] = written.State;
+                if (existingBookId is null)
                 {
-                    // Existing book — merge empty fields only.
-                    // Use the shared batch dbContext so GetOrCreateLookupAsync updates the in-batch caches;
-                    // a separate mergeDb would leave the caches stale for subsequent books in the same batch.
-                    var existing = await dbContext.Books
-                        .AsTracking()
-                        .FirstOrDefaultAsync(b => b.Isbn == parsedBook.Isbn, ct);
-
-                    if (existing is not null)
-                    {
-                        var shouldOverwrite = await duplicateResolver.ShouldOverwriteAsync(parsedBook.Title, ct);
-
-                        if (shouldOverwrite)
-                        {
-                            // BuildBookEntityAsync before MergeAll: GetOrCreateLookupAsync may call
-                            // SaveChangesAsync internally; running it first avoids premature flush.
-                            var importedBook = await BuildBookEntityAsync(parsedBook, collectionId, dbContext, caches, ct);
-                            MergeAll(existing, importedBook);
-                            await dbContext.SaveChangesAsync(ct);
-                            counters.Updated++;
-                        }
-                        else
-                        {
-                            var importedBook = await BuildBookEntityAsync(parsedBook, collectionId, dbContext, caches, ct);
-                            if (MergeEmptyOnly(existing, importedBook))
-                            {
-                                await dbContext.SaveChangesAsync(ct);
-                                counters.Updated++;
-                            }
-                            else
-                            {
-                                counters.Skipped++;
-                            }
-                        }
-                        continue;
-                    }
+                    if (!string.IsNullOrWhiteSpace(parsedBook.Isbn))
+                        run.AddedIsbns.TryAdd(parsedBook.Isbn, written.BookId);
+                    counters.Imported++;
                 }
+                else if (written.Changed)
+                    counters.Updated++;
+                else
+                    counters.Skipped++;
 
-                // New book
-                var book = await BuildBookEntityAsync(parsedBook, collectionId, dbContext, caches, ct);
-
-                book.Added = parsedBook.DateEntered ?? DateTime.UtcNow;
-                book.Updated = DateTime.UtcNow;
-
-                dbContext.Books.Add(book);
-                await dbContext.SaveChangesAsync(ct);
-
-                // Track RowKey -> BookId for post-pass volume/chapter linking
-                rowKeyToBookId[parsedBook.RowKey] = book.BookId;
-
-                // Add contributors
-                await AddContributorsAsync(dbContext, book.BookId, parsedBook, caches, ct);
-
-                // Add categories
-                await AddCategoriesAsync(dbContext, book.BookId, parsedBook, collectionId, caches, ct);
-
-                // Write FULL_IMAGES as BookImage BLOB rows
-                if (fullImageList is not null)
-                {
-                    try
-                    {
-                        foreach (var (imageIndex, bytes) in fullImageList)
-                        {
-                            var mimeType = ImageHelpers.DetectMimeType(bytes);
-                            var (typeId, isPrimary) = MapFullImageIndex(imageIndex);
-                            dbContext.BookImages.Add(new BookImage
-                            {
-                                BookId = book.BookId,
-                                ImageData = bytes,
-                                MimeType = mimeType,
-                                IsPrimary = isPrimary,
-                                DisplayOrder = imageIndex,
-                                BookImageTypeId = typeId,
-                                Added = DateTime.UtcNow
-                            });
-                        }
-                        await dbContext.SaveChangesAsync(ct);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        errors.Add($"Cover BLOB insert failed for '{parsedBook.Title}': {ex.Message}");
-                    }
-                }
-
-                // Write THUMB_IMAGES as BookImage BLOB rows
-                if (thumbImageList is not null)
-                {
-                    try
-                    {
-                        foreach (var (imageIndex, bytes) in thumbImageList)
-                        {
-                            var mimeType = ImageHelpers.DetectMimeType(bytes);
-                            dbContext.BookImages.Add(new BookImage
-                            {
-                                BookId = book.BookId,
-                                ImageData = bytes,
-                                MimeType = mimeType,
-                                IsPrimary = false,
-                                DisplayOrder = 1000 + imageIndex,
-                                BookImageTypeId = 1,
-                                Added = DateTime.UtcNow
-                            });
-                        }
-                        await dbContext.SaveChangesAsync(ct);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        errors.Add($"Thumbnail BLOB insert failed for '{parsedBook.Title}': {ex.Message}");
-                    }
-                }
-
-                if (!string.IsNullOrWhiteSpace(parsedBook.Isbn))
-                    existingIsbnSet.Add(parsedBook.Isbn);
-
-                counters.Imported++;
+                // Said only here: where the earlier book failed, this one is added as a book of its own.
+                if (existingBookId is not null && run.Matches.RepeatedIsbns.Contains(parsedBook.RowKey))
+                    messages.Add(IsbnRepeated(parsedBook));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                errors.Add($"Failed to import '{parsedBook.Title}': {ex.Message}");
-                dbContext.ChangeTracker.Clear();
+                caches.ForgetUncommitted();
+                _logger.LogError(ex, "Importing '{Title}' failed", parsedBook.Title);
+                messages.Add(new ImportMessage(ImportMessageKind.BookFailed, Book: BookFill.BookName(parsedBook)));
+            }
+        }
+        AddNotes(messages, caches);
+    }
+
+    private static void AddNotes(List<ImportMessage> messages, ImportLookupCaches caches) =>
+        messages.AddRange(caches.Notes.Where(note => !messages.Contains(note)));
+
+    /// <summary>
+    /// What writing one backup book did, taken into the run only once it is committed: the library book, whether
+    /// anything in it changed, what was filled in, and how a book that was in the library before the import now stands.
+    /// </summary>
+    private sealed record WrittenBook(int BookId, bool Changed, IReadOnlyList<ImportFill> Fills, LibraryBookState? State = null);
+
+    /// <summary>
+    /// Writes one backup book in one transaction: a new book, or what the policy gives <paramref name="existingBookId"/>.
+    /// Pictures that cannot be saved are named and left out, and the book is written again without them: a failed
+    /// statement may have ended the transaction, so the book is not continued in it.
+    /// </summary>
+    private async Task<WrittenBook> WriteBookAsync(
+        ImportLookupCaches caches,
+        ImportRun run,
+        ParsedBook parsedBook,
+        int? existingBookId,
+        BookPictures pictures,
+        List<ImportMessage> messages,
+        CancellationToken ct)
+    {
+        if (existingBookId is { } keptId && run.Policy == ImportPolicy.AddNewOnly)
+            return new WrittenBook(keptId, Changed: false, []);
+
+        var pictureFailures = new List<ImportMessage>();
+        while (true)
+        {
+            try
+            {
+                var written = await _factory.InTransactionAsync(async dbContext =>
+                {
+                    caches.ForgetUncommitted();
+                    pictures.Saving = null;
+                    return existingBookId is { } bookId
+                        ? await UpdateExistingAsync(dbContext, caches, run, parsedBook, bookId, pictures, ct)
+                        : await AddNewAsync(dbContext, caches, run, parsedBook, pictures, ct);
+                }, ct);
+                caches.KeepUncommitted();
+                messages.AddRange(pictureFailures);
+                return written;
+            }
+            catch (Exception ex) when (ex is not (OperationCanceledException or RetryLimitExceededException) && pictures.Saving is { } failed)
+            {
+                _logger.LogError(ex, "Pictures of '{Title}' could not be saved: {Kind}", parsedBook.Title, failed);
+                pictureFailures.Add(new ImportMessage(failed, Book: BookFill.BookName(parsedBook)));
+                pictures = pictures.Without(failed);
             }
         }
     }
 
-    private async Task ImportVolumesAndChaptersAsync(
-        ParsedBackup parsed,
-        Dictionary<int, int> rowKeyToBookId,
-        List<string> errors,
+    private static async Task<WrittenBook> AddNewAsync(
+        BookDbContext dbContext, ImportLookupCaches caches, ImportRun run, ParsedBook parsedBook, BookPictures pictures, CancellationToken ct)
+    {
+        var book = await BuildBookEntityAsync(parsedBook, run.CollectionId, dbContext, caches, filledInto: null, ct);
+        book.Added = parsedBook.DateEntered ?? DateTime.UtcNow;
+        book.Updated = parsedBook.DateLastUpdated ?? DateTime.UtcNow;
+        dbContext.Books.Add(book);
+        await dbContext.SaveChangesAsync(ct);
+
+        await AddContributorsAsync(dbContext, book.BookId, parsedBook, run.Roles, caches, ct);
+        await AddCategoriesAsync(dbContext, book.BookId, parsedBook, caches, ct);
+        await AddCoverImagesAsync(dbContext, book.BookId, pictures, primaryAllowed: true, ct);
+        await AddThumbnailsAsync(dbContext, book.BookId, pictures, ct);
+        return new WrittenBook(book.BookId, Changed: true, []);
+    }
+
+    /// <summary>
+    /// Fills in or overwrites a book already in the library, or one this import added under the same ISBN. Filling in
+    /// lists what it fills, for a book that was in the library before the import; one this import added is new, and is
+    /// not listed.
+    /// </summary>
+    private static async Task<WrittenBook> UpdateExistingAsync(
+        BookDbContext dbContext,
+        ImportLookupCaches caches,
+        ImportRun run,
+        ParsedBook parsedBook,
+        int bookId,
+        BookPictures pictures,
         CancellationToken ct)
     {
-        await using var dbContext = await _factory.CreateDbContextAsync(ct);
-
-        // Import Volumes — build VolumeRowKey -> BookVolumeId map
-        var volumeRowKeyToId = new Dictionary<int, int>();
-        foreach (var vol in parsed.Volumes)
+        var existing = await dbContext.Books.AsTracking().FirstAsync(book => book.BookId == bookId, ct);
+        var imported = await BuildBookEntityAsync(
+            parsedBook, run.CollectionId, dbContext, caches, run.Policy == ImportPolicy.Overwrite ? null : existing, ct);
+        if (run.Policy == ImportPolicy.Overwrite)
         {
-            if (!rowKeyToBookId.TryGetValue(vol.BookRowKey, out var bookId))
-                continue; // Book not imported — skip volume
+            BookFill.Overwrite(existing, imported);
+            if (dbContext.Entry(existing).State == EntityState.Unchanged) return new WrittenBook(bookId, Changed: false, []);
+            existing.Updated = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync(ct);
+            return new WrittenBook(bookId, Changed: true, []);
+        }
 
-            var bookVolume = new BookVolume
+        var name = BookFill.BookName(parsedBook);
+        var fills = BookFill.FillEmpty(existing, imported)
+            .Select(field => new ImportFill(parsedBook.RowKey, name, field, BookFill.ValueOf(field, parsedBook, run.CollectionName)!))
+            .ToList();
+        var state = run.States.GetValueOrDefault(bookId);
+        if (state is not null)
+            fills.AddRange(PlanLists(state, parsedBook, run.Roles, pictures));
+        if (fills.Count == 0) return new WrittenBook(bookId, Changed: false, []);
+
+        existing.Updated = DateTime.UtcNow;
+        await dbContext.SaveChangesAsync(ct);
+        if (state is null) return new WrittenBook(bookId, Changed: true, []);
+
+        bool Fills(ImportFillField field) => fills.Any(fill => fill.Field == field);
+        if (Fills(ImportFillField.Contributors))
+            await AddContributorsAsync(dbContext, bookId, parsedBook, run.Roles, caches, ct);
+        if (Fills(ImportFillField.Categories))
+            await AddCategoriesAsync(dbContext, bookId, parsedBook, caches, ct);
+        if (Fills(ImportFillField.CoverImages))
+            await AddCoverImagesAsync(dbContext, bookId, pictures, primaryAllowed: !state.HasPrimaryImage, ct);
+        if (Fills(ImportFillField.Thumbnails))
+            await AddThumbnailsAsync(dbContext, bookId, pictures, ct);
+
+        // A second backup row for the same book finds its lists no longer empty.
+        return new WrittenBook(bookId, Changed: true, fills, state with
+        {
+            HasContributors = state.HasContributors || Fills(ImportFillField.Contributors),
+            HasCategories = state.HasCategories || Fills(ImportFillField.Categories),
+            HasCover = state.HasCover || Fills(ImportFillField.CoverImages),
+            HasThumbnail = state.HasThumbnail || Fills(ImportFillField.Thumbnails),
+            HasPrimaryImage = state.HasPrimaryImage || Fills(ImportFillField.CoverImages),
+        });
+    }
+
+    /// <summary>
+    /// The pictures a backup book comes across with. Its full images are its covers, or, where it has none, its
+    /// thumbnails are, since Readerware's image editor does not make clear which of the two a picture is added as.
+    /// </summary>
+    private sealed class BookPictures(
+        IReadOnlyList<(int ImageIndex, byte[] Data)> covers, IReadOnlyList<(int ImageIndex, byte[] Data)> thumbnails)
+    {
+        public IReadOnlyList<(int ImageIndex, byte[] Data)> Covers { get; } = covers;
+        public IReadOnlyList<(int ImageIndex, byte[] Data)> Thumbnails { get; } = thumbnails;
+
+        /// <summary>While pictures are being saved, the message that says they could not be; otherwise null.</summary>
+        public ImportMessageKind? Saving { get; set; }
+
+        public static BookPictures Of(
+            List<(int ImageIndex, byte[] Data)>? fullImages, List<(int ImageIndex, byte[] Data)>? thumbnails) =>
+            fullImages is { Count: > 0 } ? new(fullImages, thumbnails ?? []) : new(thumbnails ?? [], []);
+
+        public BookPictures Without(ImportMessageKind failed) =>
+            failed == ImportMessageKind.CoverImageFailed ? new([], Thumbnails) : new(Covers, []);
+    }
+
+    /// <summary>Writes a book's covers; only the first is primary, and none when the book has a primary image already.</summary>
+    private static Task AddCoverImagesAsync(
+        BookDbContext dbContext, int bookId, BookPictures pictures, bool primaryAllowed, CancellationToken ct) =>
+        SavePicturesAsync(dbContext, pictures, ImportMessageKind.CoverImageFailed, pictures.Covers, image => new BookImage
+        {
+            BookId = bookId,
+            ImageData = image.Data,
+            MimeType = ImageHelpers.DetectMimeType(image.Data),
+            // Readerware does not say which picture an index is, so every one is a cover.
+            IsPrimary = image.ImageIndex == 0 && primaryAllowed,
+            DisplayOrder = image.ImageIndex,
+            BookImageTypeId = ImportImageTypes.Cover,
+            Added = DateTime.UtcNow
+        }, ct);
+
+    /// <summary>Writes a book's thumbnails, never primary.</summary>
+    private static Task AddThumbnailsAsync(BookDbContext dbContext, int bookId, BookPictures pictures, CancellationToken ct) =>
+        SavePicturesAsync(dbContext, pictures, ImportMessageKind.ThumbnailImageFailed, pictures.Thumbnails, image => new BookImage
+        {
+            BookId = bookId,
+            ImageData = image.Data,
+            MimeType = ImageHelpers.DetectMimeType(image.Data),
+            IsPrimary = false,
+            DisplayOrder = 1000 + image.ImageIndex,
+            BookImageTypeId = ImportImageTypes.Thumbnail,
+            Added = DateTime.UtcNow
+        }, ct);
+
+    private static async Task SavePicturesAsync(
+        BookDbContext dbContext, BookPictures pictures, ImportMessageKind failure,
+        IReadOnlyList<(int ImageIndex, byte[] Data)> images, Func<(int ImageIndex, byte[] Data), BookImage> build, CancellationToken ct)
+    {
+        if (images.Count == 0) return;
+        pictures.Saving = failure;
+        dbContext.BookImages.AddRange(images.Select(build));
+        await dbContext.SaveChangesAsync(ct);
+        pictures.Saving = null;
+    }
+
+    /// <summary>
+    /// Writes the backup's real volumes and chapters (a chapter or volume with nothing in it is Readerware's default
+    /// and is left out), all in one save. A book that came across new gets them; a book matched to one
+    /// already in the library gets them only when it has no volumes, and otherwise keeps its own and is named. With
+    /// <see cref="ImportPolicy.AddNewOnly"/>, a book already in the library gets none.
+    /// </summary>
+    private async Task ImportVolumesAndChaptersAsync(
+        ParsedBackup parsed,
+        ImportRun run,
+        List<ImportMessage> messages,
+        CancellationToken ct)
+    {
+        var chaptersByVolume = parsed.Chapters.ToLookup(chapter => chapter.VolumeRowKey);
+        var volumesByBook = RealVolumesByBook(parsed, chaptersByVolume);
+        if (volumesByBook.Count == 0) return;
+
+        await using var dbContext = await _factory.CreateDbContextAsync(ct);
+        var booksWithVolumes = (await dbContext.BookVolumes.Select(volume => volume.BookId).Distinct().ToListAsync(ct)).ToHashSet();
+        var titles = parsed.Books.GroupBy(book => book.RowKey).ToDictionary(group => group.Key, group => group.First().Title);
+        var caches = new ImportLookupCaches();
+        foreach (var rating in await dbContext.Ratings.ToListAsync(ct))
+            caches.RatingCache[rating.Name] = rating.RatingId;
+        var roles = await LoadRolesAsync(dbContext, ct);
+
+        // Built apart from the context and added together, so the lookups and people created along the way (each
+        // saved as it is made, as a book's are) never flush half a book's volumes.
+        var volumes = new List<BookVolume>();
+        var filled = new List<ImportFill>();
+        foreach (var group in volumesByBook)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!run.ResolvedBookIds.TryGetValue(group.Key, out var bookId))
+                continue; // Book not imported — skip its volumes
+
+            var wasInLibrary = run.States.ContainsKey(bookId);
+            if (wasInLibrary && run.Policy == ImportPolicy.AddNewOnly)
+                continue;
+
+            if (booksWithVolumes.Contains(bookId))
+            {
+                messages.Add(new ImportMessage(
+                    ImportMessageKind.VolumesKept,
+                    Book: titles.TryGetValue(group.Key, out var title) && title.Length > 0
+                        ? title
+                        : group.Key.ToString(CultureInfo.InvariantCulture)));
+                continue;
+            }
+
+            foreach (var parsedVolume in group)
+            {
+                var volume = new BookVolume { BookId = bookId, VolumeNumber = parsedVolume.VolumeNumber, Title = parsedVolume.Title };
+                foreach (var parsedChapter in chaptersByVolume[parsedVolume.VolumeRowKey])
+                    volume.Chapters.Add(await BuildChapterAsync(dbContext, caches, roles, parsedChapter, ct));
+                volumes.Add(volume);
+            }
+            booksWithVolumes.Add(bookId);
+            if (wasInLibrary)
+                filled.Add(VolumesFill(group.Key, parsed, group.ToList(), chaptersByVolume));
+        }
+        AddNotes(messages, caches);
+
+        dbContext.BookVolumes.AddRange(volumes);
+        await dbContext.SaveChangesAsync(ct);
+        run.Fills.AddRange(filled);
+    }
+
+    private static async Task<BookChapter> BuildChapterAsync(
+        BookDbContext db, ImportLookupCaches caches, ContributorRoleLookup roles, ParsedChapter parsed, CancellationToken ct)
+    {
+        var chapter = new BookChapter
+        {
+            ChapterNumber = parsed.ChapterNumber,
+            Title = parsed.Title,
+            RatingId = await GetOrCreateLookupAsync(db, caches, caches.RatingCache, parsed.RatingName,
+                name => new Rating { Name = name }, rating => rating.RatingId, db.Ratings, ct),
+            Favorite = parsed.Favorite,
+            ReadCount = parsed.ReadCount,
+            Comments = parsed.Comments,
+            MediaLink = parsed.MediaLink,
+        };
+        var people = await ResolveContributorsAsync(
+            db, caches, roles, (parsed.People ?? []).Select(person => (person.Role, person.DisplayName)), ct);
+        foreach (var (personId, roleId) in people.Distinct())
+            chapter.Contributors.Add(new BookChapterContributor { PersonId = personId, ContributorRoleId = roleId });
+        return chapter;
+    }
+
+    // Borrowers are written in one save, then loans in another, so a loan write that fails leaves the borrowers in
+    // and a second import completes the loans: a borrower already in the library is matched, never added again.
+    private async Task ImportBorrowersAndLoansAsync(
+        ParsedBackup parsed,
+        ImportRun run,
+        ImportCounters counters,
+        List<ImportMessage> messages,
+        CancellationToken ct)
+    {
+        Dictionary<int, int> borrowerIds;
+        try
+        {
+            borrowerIds = await ImportBorrowersAsync(parsed.Borrowers, counters, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Borrower import failed");
+            messages.Add(new ImportMessage(ImportMessageKind.BorrowersFailed));
+            return;
+        }
+
+        try
+        {
+            await ImportLoansAsync(parsed, run, borrowerIds, counters, messages, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Loan import failed");
+            messages.Add(new ImportMessage(ImportMessageKind.LoansFailed));
+        }
+    }
+
+    /// <summary>
+    /// Adds the backup's borrowers and returns each one's id by its backup row key. A borrower already in the library
+    /// is reused: by its Readerware ID, or, with none, by first name, last name and email together. Each library
+    /// borrower answers for one backup borrower at most, so two with one ID stay two.
+    /// </summary>
+    private async Task<Dictionary<int, int>> ImportBorrowersAsync(
+        IReadOnlyList<ParsedBorrower> parsedBorrowers, ImportCounters counters, CancellationToken ct)
+    {
+        if (parsedBorrowers.Count == 0) return [];
+
+        await using var dbContext = await _factory.CreateDbContextAsync(ct);
+        var borrowerIds = MatchBorrowers(await dbContext.Borrowers.AsNoTracking().ToListAsync(ct), parsedBorrowers);
+        var added = new List<(int RowKey, Borrower Borrower)>();
+
+        foreach (var parsed in parsedBorrowers)
+        {
+            if (borrowerIds.ContainsKey(parsed.RowKey))
+                continue;
+
+            var borrower = new Borrower
+            {
+                StatusId = parsed.StatusId,
+                FirstName = parsed.FirstName,
+                LastName = parsed.LastName,
+                BorrowerExternalId = parsed.BorrowerExternalId,
+                Organization = parsed.Organization,
+                Address1 = parsed.Address1,
+                Address2 = parsed.Address2,
+                City = parsed.City,
+                State = parsed.State,
+                PostalCode = parsed.PostalCode,
+                Phone1 = parsed.Phone1,
+                Phone2 = parsed.Phone2,
+                Email = parsed.Email,
+                Fax = parsed.Fax,
+            };
+            dbContext.Borrowers.Add(borrower);
+            added.Add((parsed.RowKey, borrower));
+        }
+
+        await dbContext.SaveChangesAsync(ct);
+        foreach (var (rowKey, borrower) in added)
+            borrowerIds[rowKey] = borrower.BorrowerId;
+        counters.BorrowersAdded += added.Count;
+        counters.BorrowersAlreadyPresent += parsedBorrowers.Count - added.Count;
+        return borrowerIds;
+    }
+
+    /// <summary>The library borrower each backup borrower already is, by the backup row key; the rest are new.</summary>
+    private static Dictionary<int, int> MatchBorrowers(IReadOnlyList<Borrower> existing, IReadOnlyList<ParsedBorrower> parsedBorrowers)
+    {
+        var borrowerIds = new Dictionary<int, int>();
+        var claimed = new HashSet<int>();
+        foreach (var parsed in parsedBorrowers)
+        {
+            var match = existing.FirstOrDefault(borrower => !claimed.Contains(borrower.BorrowerId) && IsSameBorrower(borrower, parsed));
+            if (match is null) continue;
+            claimed.Add(match.BorrowerId);
+            borrowerIds[parsed.RowKey] = match.BorrowerId;
+        }
+        return borrowerIds;
+    }
+
+    private static bool IsSameBorrower(Borrower borrower, ParsedBorrower parsed)
+    {
+        if (!string.IsNullOrEmpty(parsed.BorrowerExternalId))
+            return Same(borrower.BorrowerExternalId, parsed.BorrowerExternalId);
+
+        static bool Same(string? left, string? right) =>
+            TextNormalization.IgnoreCaseAndComposition.Equals(left ?? string.Empty, right ?? string.Empty);
+        return Same(borrower.FirstName, parsed.FirstName) && Same(borrower.LastName, parsed.LastName) && Same(borrower.Email, parsed.Email);
+    }
+
+    /// <summary>
+    /// Adds the backup's loans, each to the book and borrower it names. A loan whose book or borrower did not come
+    /// across is named and left out; one already in the library (same book, borrower and loaned date) is skipped. A
+    /// loan given to a book that was in the library before the import is listed with the fills, whatever the policy.
+    /// </summary>
+    private async Task ImportLoansAsync(
+        ParsedBackup parsed,
+        ImportRun run,
+        Dictionary<int, int> borrowerIds,
+        ImportCounters counters,
+        List<ImportMessage> messages,
+        CancellationToken ct)
+    {
+        if (parsed.Loans.Count == 0) return;
+
+        await using var dbContext = await _factory.CreateDbContextAsync(ct);
+        var present = await dbContext.Loans
+            .Select(loan => new { loan.BookId, loan.BorrowerId, loan.LoanedDate, loan.ReturnedDate })
+            .ToListAsync(ct);
+        var presentKeys = present.Select(loan => (loan.BookId, loan.BorrowerId, loan.LoanedDate)).ToHashSet();
+        var openByBook = present.Where(loan => loan.ReturnedDate is null)
+            .GroupBy(loan => loan.BookId).ToDictionary(group => group.Key, group => group.Count());
+        var titles = parsed.Books.GroupBy(book => book.RowKey).ToDictionary(group => group.Key, group => group.First().Title);
+        var borrowerNames = parsed.Borrowers.GroupBy(borrower => borrower.RowKey)
+            .ToDictionary(group => group.Key, group => DisplayName(group.First()));
+
+        string BookName(int rowKey) => titles.TryGetValue(rowKey, out var title) && title.Length > 0
+            ? title
+            : rowKey.ToString(CultureInfo.InvariantCulture);
+
+        var newlyOpen = new Dictionary<int, int>();
+        var filled = new Dictionary<int, List<ImportFillLoan>>();
+        var alreadyPresent = 0;
+        var addedCount = 0;
+        foreach (var loan in parsed.Loans)
+        {
+            if (!run.ResolvedBookIds.TryGetValue(loan.BookRowKey, out var bookId))
+            {
+                messages.Add(new ImportMessage(
+                    ImportMessageKind.LoanBookMissing, Book: BookName(loan.BookRowKey),
+                    Value: borrowerNames.GetValueOrDefault(loan.BorrowerRowKey) ?? loan.BorrowerRowKey.ToString(CultureInfo.InvariantCulture)));
+                continue;
+            }
+            if (!borrowerIds.TryGetValue(loan.BorrowerRowKey, out var borrowerId))
+            {
+                messages.Add(new ImportMessage(
+                    ImportMessageKind.LoanBorrowerMissing, Book: BookName(loan.BookRowKey),
+                    Value: loan.BorrowerRowKey.ToString(CultureInfo.InvariantCulture)));
+                continue;
+            }
+            if (presentKeys.Contains((bookId, borrowerId, loan.LoanedDate)))
+            {
+                alreadyPresent++;
+                continue;
+            }
+
+            dbContext.Loans.Add(new Loan
             {
                 BookId = bookId,
-                VolumeNumber = vol.VolumeNumber
-            };
-            dbContext.BookVolumes.Add(bookVolume);
-            await dbContext.SaveChangesAsync(ct);
-            volumeRowKeyToId[vol.VolumeRowKey] = bookVolume.BookVolumeId;
-        }
-
-        // Import Chapters — resolve VolumeRowKey -> BookVolumeId
-        foreach (var chp in parsed.Chapters)
-        {
-            if (!volumeRowKeyToId.TryGetValue(chp.VolumeRowKey, out var bookVolumeId))
-                continue; // Volume not imported — skip chapter
-
-            dbContext.BookChapters.Add(new BookChapter
-            {
-                BookVolumeId = bookVolumeId,
-                ChapterNumber = chp.ChapterNumber
+                BorrowerId = borrowerId,
+                LoanedDate = loan.LoanedDate,
+                DueDate = loan.DueDate,
+                ReturnedDate = loan.ReturnedDate,
+                LoanExternalId = loan.LoanExternalId,
             });
+            addedCount++;
+            if (run.States.ContainsKey(bookId))
+                AddLoanFill(filled, loan, parsed);
+            if (loan.ReturnedDate is null)
+            {
+                openByBook[bookId] = openByBook.GetValueOrDefault(bookId) + 1;
+                newlyOpen[bookId] = loan.BookRowKey;
+            }
         }
+
         await dbContext.SaveChangesAsync(ct);
+        counters.LoansAdded += addedCount;
+        counters.LoansAlreadyPresent += alreadyPresent;
+        run.Fills.AddRange(LoanFills(filled, parsed));
+
+        // Check-out in the app allows one copy out at a time, so a book with several out is said so.
+        foreach (var (_, rowKey) in newlyOpen.Where(pair => openByBook[pair.Key] > 1))
+            messages.Add(new ImportMessage(ImportMessageKind.MoreThanOneCopyOut, Book: BookName(rowKey)));
     }
+
+    private static string DisplayName(ParsedBorrower borrower) =>
+        $"{borrower.FirstName} {borrower.LastName}".Trim() is { Length: > 0 } name
+            ? name
+            : borrower.Organization ?? borrower.RowKey.ToString(CultureInfo.InvariantCulture);
 
     // PersonCache is intentionally not populated here — people may be numerous and are
     // not needed for every batch. AddContributorsAsync lazy-loads it on first call.
@@ -471,19 +1007,24 @@ public sealed class ImportService : IImportService
             caches.RatingCache[r.Name] = r.RatingId;
         foreach (var rl in await db.ReadingLevels.ToListAsync(ct))
             caches.ReadingLevelCache[rl.Name] = rl.ReadingLevelId;
-        foreach (var role in await db.ContributorRoles.ToListAsync(ct))
-            caches.RoleCache[role.Code] = role.ContributorRoleId;
         foreach (var cat in await db.Categories.ToListAsync(ct))
             caches.CategoryCache[cat.Name] = cat.CategoryId;
     }
 
+    /// <summary>
+    /// The book the backup describes, its names resolved to the library's rows, added where the library has none. With
+    /// <paramref name="filledInto"/>, only the names of the fields that book lacks are, so no list gains a name nothing uses.
+    /// </summary>
     private static async Task<Book> BuildBookEntityAsync(
         ParsedBook parsed,
         int collectionId,
         BookDbContext db,
         ImportLookupCaches caches,
+        Book? filledInto,
         CancellationToken ct)
     {
+        string? Needed(ImportFillField field, string? name) => filledInto is null || BookFill.IsEmpty(field, filledInto) ? name : null;
+
         var book = new Book
         {
             CollectionId = collectionId,
@@ -513,6 +1054,12 @@ public sealed class ImportService : IImportService
             PurchaseDate = parsed.PurchaseDate,
             ReadCount = parsed.ReadCount,
             DateLastRead = parsed.DateLastRead,
+            Barcode = parsed.Barcode,
+            UserNumber = parsed.UserNumber,
+            SalePrice = parsed.SalePrice,
+            SalePriceCurrency = parsed.SalePriceCurrency,
+            SaleDate = parsed.SaleDate,
+            BuyerWaiting = parsed.BuyerWaiting,
 
             // Library Classification
             Issn = parsed.Issn,
@@ -523,6 +1070,7 @@ public sealed class ImportService : IImportService
             // Physical
             Dimensions = parsed.Dimensions,
             Weight = parsed.Weight,
+            WeightUnit = parsed.WeightUnit,
 
             // Valuation
             ItemValue = parsed.ItemValue,
@@ -540,31 +1088,33 @@ public sealed class ImportService : IImportService
             // Reading
             LexileLevel = parsed.LexileLevel,
             // Resolve FK names to DB entity IDs via get-or-create
-            PublisherId = await GetOrCreateLookupAsync(db, caches.PublisherCache, parsed.PublisherName,
+            PublisherId = await GetOrCreateLookupAsync(db, caches, caches.PublisherCache, Needed(ImportFillField.Publisher, parsed.PublisherName),
                 n => new Publisher { Name = n }, p => p.PublisherId, db.Publishers, ct),
-            SeriesId = await GetOrCreateLookupAsync(db, caches.SeriesCache, parsed.SeriesName,
+            SeriesId = await GetOrCreateLookupAsync(db, caches, caches.SeriesCache, Needed(ImportFillField.Series, parsed.SeriesName),
                 n => new Series { Name = n }, s => s.SeriesId, db.Series, ct),
-            FormatId = await GetOrCreateLookupAsync(db, caches.FormatCache, parsed.FormatName,
+            FormatId = await GetOrCreateLookupAsync(db, caches, caches.FormatCache, Needed(ImportFillField.Format, parsed.FormatName),
                 n => new Format { Name = n }, f => f.FormatId, db.Formats, ct),
-            EditionId = await GetOrCreateLookupAsync(db, caches.EditionCache, parsed.EditionName,
+            EditionId = await GetOrCreateLookupAsync(db, caches, caches.EditionCache, Needed(ImportFillField.Edition, parsed.EditionName),
                 n => new Edition { Name = n }, e => e.EditionId, db.Editions, ct),
-            LanguageId = await GetOrCreateLookupAsync(db, caches.LanguageCache, parsed.LanguageName,
+            LanguageId = await GetOrCreateLookupAsync(db, caches, caches.LanguageCache, Needed(ImportFillField.Language, parsed.LanguageName),
                 n => new Language { Name = n }, l => l.LanguageId, db.Languages, ct),
-            RatingId = await GetOrCreateLookupAsync(db, caches.RatingCache, parsed.RatingName,
+            RatingId = await GetOrCreateLookupAsync(db, caches, caches.RatingCache, Needed(ImportFillField.Rating, parsed.RatingName),
                 n => new Rating { Name = n }, r => r.RatingId, db.Ratings, ct),
-            ConditionId = await GetOrCreateLookupAsync(db, caches.ConditionCache, parsed.ConditionName,
+            ConditionId = await GetOrCreateLookupAsync(db, caches, caches.ConditionCache, Needed(ImportFillField.Condition, parsed.ConditionName),
                 n => new Condition { Name = n }, c => c.ConditionId, db.Conditions, ct),
-            LocationId = await GetOrCreateLookupAsync(db, caches.LocationCache, parsed.LocationName,
+            CoverConditionId = await GetOrCreateLookupAsync(db, caches, caches.ConditionCache, Needed(ImportFillField.CoverCondition, parsed.CoverConditionName),
+                n => new Condition { Name = n }, c => c.ConditionId, db.Conditions, ct),
+            LocationId = await GetOrCreateLookupAsync(db, caches, caches.LocationCache, Needed(ImportFillField.Location, parsed.LocationName),
                 n => new Location { Name = n }, l => l.LocationId, db.Locations, ct),
-            OwnerId = await GetOrCreateLookupAsync(db, caches.OwnerCache, parsed.OwnerName,
+            OwnerId = await GetOrCreateLookupAsync(db, caches, caches.OwnerCache, Needed(ImportFillField.Owner, parsed.OwnerName),
                 n => new Owner { Name = n }, o => o.OwnerId, db.Owners, ct),
-            StatusId = await GetOrCreateLookupAsync(db, caches.StatusCache, parsed.StatusName,
+            StatusId = await GetOrCreateLookupAsync(db, caches, caches.StatusCache, Needed(ImportFillField.Status, parsed.StatusName),
                 n => new Status { Name = n }, s => s.StatusId, db.Statuses, ct),
-            SourceId = await GetOrCreateLookupAsync(db, caches.SourceCache, parsed.SourceName,
+            SourceId = await GetOrCreateLookupAsync(db, caches, caches.SourceCache, Needed(ImportFillField.Source, parsed.SourceName),
                 n => new Source { Name = n }, s => s.SourceId, db.Sources, ct),
-            PurchasePlaceId = await GetOrCreateLookupAsync(db, caches.PurchasePlaceCache, parsed.PurchasePlaceName,
+            PurchasePlaceId = await GetOrCreateLookupAsync(db, caches, caches.PurchasePlaceCache, Needed(ImportFillField.PurchasePlace, parsed.PurchasePlaceName),
                 n => new PurchasePlace { Name = n }, p => p.PurchasePlaceId, db.PurchasePlaces, ct),
-            ReadingLevelId = await GetOrCreateLookupAsync(db, caches.ReadingLevelCache, parsed.ReadingLevelName,
+            ReadingLevelId = await GetOrCreateLookupAsync(db, caches, caches.ReadingLevelCache, Needed(ImportFillField.ReadingLevel, parsed.ReadingLevelName),
                 n => new ReadingLevel { Name = n }, r => r.ReadingLevelId, db.ReadingLevels, ct)
         };
 
@@ -573,6 +1123,7 @@ public sealed class ImportService : IImportService
 
     private static async Task<int?> GetOrCreateLookupAsync<TEntity>(
         BookDbContext db,
+        ImportLookupCaches caches,
         Dictionary<string, int> cache,
         string? name,
         Func<string, TEntity> factory,
@@ -583,26 +1134,52 @@ public sealed class ImportService : IImportService
         if (string.IsNullOrWhiteSpace(name)) return null;
         if (cache.TryGetValue(name, out var id)) return id;
 
-        var entity = factory(name);
-        dbSet.Add(entity);
-        await db.SaveChangesAsync(ct);
-        var newId = idSelector(entity);
-        cache[name] = newId;
-        return newId;
+        // The unique index compares as the engine does, which on MySQL and MariaDB takes a name with and without its
+        // accents as one, so the engine is asked before a row it would refuse is added.
+        var composed = TextNormalization.ToComposedForm(name);
+        var entity = await dbSet.FirstOrDefaultAsync(row => EF.Property<string>(row, nameof(Publisher.Name)) == composed, ct);
+        if (entity is null)
+        {
+            entity = factory(name);
+            dbSet.Add(entity);
+            await db.SaveChangesAsync(ct);
+        }
+        else if (LibraryNameTwins.Note(name, db.Entry(entity).Property<string>(nameof(Publisher.Name)).CurrentValue) is { } note)
+        {
+            caches.Note(note);
+        }
+        var foundId = idSelector(entity);
+        caches.AddUncommitted(cache, name, foundId);
+        return foundId;
     }
 
-    private static async Task AddContributorsAsync(
+    private sealed record ContributorRoleLookup(
+        IReadOnlyDictionary<string, int> ByCode, IReadOnlyDictionary<string, int> ByDisplayName);
+
+    private static async Task<ContributorRoleLookup> LoadRolesAsync(BookDbContext db, CancellationToken ct)
+    {
+        var roles = await db.ContributorRoles.AsNoTracking().ToListAsync(ct);
+        return new ContributorRoleLookup(
+            roles.ToDictionary(role => role.Code, role => role.ContributorRoleId, StringComparer.OrdinalIgnoreCase),
+            roles.ToDictionary(role => role.DisplayName, role => role.ContributorRoleId, StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// The library's people and roles for a role name and a person's name as the backup holds them, in order. A name
+    /// is split and cleaned as a book's contributor is, a role hint in it wins over the given role, and a person
+    /// the library lacks is added; a name without a role the library knows is left out.
+    /// </summary>
+    private static async Task<List<(int PersonId, int RoleId)>> ResolveContributorsAsync(
         BookDbContext db,
-        int bookId,
-        ParsedBook parsed,
         ImportLookupCaches caches,
+        ContributorRoleLookup roles,
+        IEnumerable<(string RoleName, string DisplayName)> contributors,
         CancellationToken ct)
     {
-        if (parsed.ResolvedContributors.Count == 0) return;
+        var resolved = new List<(int PersonId, int RoleId)>();
 
-        // Pre-load people into cache if not already there.
         // Use PersonCacheLoaded rather than Count == 0: an empty DB has Count == 0
-        // after loading, so the count-based guard would re-run on every book.
+        // after loading, so the count-based guard would re-run on every call.
         if (!caches.PersonCacheLoaded)
         {
             foreach (var person in await db.People.ToListAsync(ct))
@@ -610,18 +1187,36 @@ public sealed class ImportService : IImportService
             caches.PersonCacheLoaded = true;
         }
 
-        var contributorRoles = await db.ContributorRoles
-            .AsNoTracking()
-            .ToListAsync(ct);
+        foreach (var (cleanDisplayName, roleId) in CleanContributors(roles, contributors))
+        {
+            if (!caches.PersonCache.TryGetValue(cleanDisplayName, out var personId))
+            {
+                var person = new Person
+                {
+                    DisplayName = cleanDisplayName,
+                    SortName = PersonNameHelper.DeriveSortName(cleanDisplayName)
+                };
+                db.People.Add(person);
+                await db.SaveChangesAsync(ct);
+                personId = person.PersonId;
+                caches.AddUncommitted(caches.PersonCache, cleanDisplayName, personId);
+            }
 
-        var roleCodeCache = contributorRoles
-            .ToDictionary(r => r.Code, r => r.ContributorRoleId, StringComparer.OrdinalIgnoreCase);
+            resolved.Add((personId, roleId));
+        }
 
-        var roleDisplayCache = contributorRoles
-            .ToDictionary(r => r.DisplayName, r => r.ContributorRoleId, StringComparer.OrdinalIgnoreCase);
+        return resolved;
+    }
 
-        var sortOrder = 0;
-        foreach (var (roleName, displayName, _) in parsed.ResolvedContributors)
+    /// <summary>
+    /// Each person a role name and a name as the backup holds them stand for, split and cleaned, with the library role
+    /// they take, in order: a role hint in the name wins over the given role, and a name without a role the library
+    /// knows is left out.
+    /// </summary>
+    private static IEnumerable<(string DisplayName, int RoleId)> CleanContributors(
+        ContributorRoleLookup roles, IEnumerable<(string RoleName, string DisplayName)> contributors)
+    {
+        foreach (var (roleName, displayName) in contributors)
         {
             foreach (var fragment in PersonNameHelper.SplitSquished(displayName))
             {
@@ -631,54 +1226,57 @@ public sealed class ImportService : IImportService
 
                 int roleId = default;
                 var roleHintResolved = !string.IsNullOrWhiteSpace(roleHint)
-                    && (roleCodeCache.TryGetValue(roleHint, out roleId)
-                        || roleDisplayCache.TryGetValue(roleHint, out roleId));
+                    && (roles.ByCode.TryGetValue(roleHint, out roleId)
+                        || roles.ByDisplayName.TryGetValue(roleHint, out roleId));
 
                 if (!roleHintResolved
-                    && !(roleCodeCache.TryGetValue(roleName, out roleId)
-                        || roleDisplayCache.TryGetValue(roleName, out roleId)))
+                    && !(roles.ByCode.TryGetValue(roleName, out roleId)
+                        || roles.ByDisplayName.TryGetValue(roleName, out roleId)))
                 {
                     continue;
                 }
 
-                if (!caches.PersonCache.TryGetValue(cleanDisplayName, out var personId))
-                {
-                    var person = new Person
-                    {
-                        DisplayName = cleanDisplayName,
-                        SortName = PersonNameHelper.DeriveSortName(cleanDisplayName)
-                    };
-                    db.People.Add(person);
-                    await db.SaveChangesAsync(ct);
-                    personId = person.PersonId;
-                    caches.PersonCache[cleanDisplayName] = personId;
-                }
-
-                sortOrder++;
-                db.BookContributors.Add(new BookContributor
-                {
-                    BookId = bookId,
-                    PersonId = personId,
-                    ContributorRoleId = roleId,
-                    SortOrder = sortOrder
-                });
+                yield return (cleanDisplayName, roleId);
             }
         }
-
-        if (sortOrder > 0)
-            await db.SaveChangesAsync(ct);
     }
 
+    private static async Task AddContributorsAsync(
+        BookDbContext db,
+        int bookId,
+        ParsedBook parsed,
+        ContributorRoleLookup roles,
+        ImportLookupCaches caches,
+        CancellationToken ct)
+    {
+        var resolved = await ResolveContributorsAsync(
+            db, caches, roles, parsed.ResolvedContributors.Select(contributor => (contributor.Role, contributor.DisplayName)), ct);
+
+        var sortOrder = 0;
+        foreach (var (personId, roleId) in resolved)
+        {
+            sortOrder++;
+            db.BookContributors.Add(new BookContributor
+            {
+                BookId = bookId,
+                PersonId = personId,
+                ContributorRoleId = roleId,
+                SortOrder = sortOrder
+            });
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Gives a book that has no categories the backup's: names the library holds as one give it that one once.</summary>
     private static async Task AddCategoriesAsync(
         BookDbContext db,
         int bookId,
         ParsedBook parsed,
-        int collectionId,
         ImportLookupCaches caches,
         CancellationToken ct)
     {
-        if (parsed.ResolvedCategoryNames.Count == 0) return;
-
+        var categoryIds = new HashSet<int>();
         foreach (var categoryName in parsed.ResolvedCategoryNames)
         {
             if (!caches.CategoryCache.TryGetValue(categoryName, out var categoryId))
@@ -687,197 +1285,12 @@ public sealed class ImportService : IImportService
                 db.Categories.Add(category);
                 await db.SaveChangesAsync(ct);
                 categoryId = category.CategoryId;
-                caches.CategoryCache[categoryName] = categoryId;
+                caches.AddUncommitted(caches.CategoryCache, categoryName, categoryId);
             }
-
-            var exists = await db.BookCategories.AnyAsync(
-                bc => bc.BookId == bookId && bc.CategoryId == categoryId, ct);
-            if (!exists)
-            {
-                db.BookCategories.Add(new BookCategory
-                {
-                    BookId = bookId,
-                    CategoryId = categoryId
-                });
-            }
+            categoryIds.Add(categoryId);
         }
 
+        db.BookCategories.AddRange(categoryIds.Select(categoryId => new BookCategory { BookId = bookId, CategoryId = categoryId }));
         await db.SaveChangesAsync(ct);
-    }
-
-    /// <summary>
-    /// Fills null/empty fields on <paramref name="existing"/> from <paramref name="imported"/>.
-    /// Never overwrites populated fields.
-    /// Returns true if at least one field was updated.
-    /// </summary>
-    public static bool MergeEmptyOnly(Book existing, Book imported)
-    {
-        bool changed = false;
-
-        if (existing.Subtitle is null && imported.Subtitle is not null) { existing.Subtitle = imported.Subtitle; changed = true; }
-        if (existing.AltTitle is null && imported.AltTitle is not null) { existing.AltTitle = imported.AltTitle; changed = true; }
-        if (existing.PublisherId is null && imported.PublisherId is not null) { existing.PublisherId = imported.PublisherId; changed = true; }
-        if (existing.PubPlace is null && imported.PubPlace is not null) { existing.PubPlace = imported.PubPlace; changed = true; }
-        if (existing.PubDate is null && imported.PubDate is not null) { existing.PubDate = imported.PubDate; changed = true; }
-        if (existing.CopyrightDate is null && imported.CopyrightDate is not null) { existing.CopyrightDate = imported.CopyrightDate; changed = true; }
-        if (existing.FormatId is null && imported.FormatId is not null) { existing.FormatId = imported.FormatId; changed = true; }
-        if (existing.EditionId is null && imported.EditionId is not null) { existing.EditionId = imported.EditionId; changed = true; }
-        if (existing.Pages is null && imported.Pages is not null) { existing.Pages = imported.Pages; changed = true; }
-        if (existing.Isbn is null && imported.Isbn is not null) { existing.Isbn = imported.Isbn; changed = true; }
-        if (existing.LanguageId is null && imported.LanguageId is not null) { existing.LanguageId = imported.LanguageId; changed = true; }
-        if (existing.SeriesId is null && imported.SeriesId is not null) { existing.SeriesId = imported.SeriesId; changed = true; }
-        if (existing.SeriesNumber is null && imported.SeriesNumber is not null) { existing.SeriesNumber = imported.SeriesNumber; changed = true; }
-        if (existing.RatingId is null && imported.RatingId is not null) { existing.RatingId = imported.RatingId; changed = true; }
-        if (existing.ConditionId is null && imported.ConditionId is not null) { existing.ConditionId = imported.ConditionId; changed = true; }
-        if (existing.LocationId is null && imported.LocationId is not null) { existing.LocationId = imported.LocationId; changed = true; }
-        if (existing.OwnerId is null && imported.OwnerId is not null) { existing.OwnerId = imported.OwnerId; changed = true; }
-        if (existing.StatusId is null && imported.StatusId is not null) { existing.StatusId = imported.StatusId; changed = true; }
-        if (existing.Keywords is null && imported.Keywords is not null) { existing.Keywords = imported.Keywords; changed = true; }
-        if (existing.Comments is null && imported.Comments is not null) { existing.Comments = imported.Comments; changed = true; }
-        if (existing.BookInfo is null && imported.BookInfo is not null) { existing.BookInfo = imported.BookInfo; changed = true; }
-        if (existing.PurchasePrice is null && imported.PurchasePrice is not null) { existing.PurchasePrice = imported.PurchasePrice; changed = true; }
-        if (existing.PurchaseCurrency is null && imported.PurchaseCurrency is not null) { existing.PurchaseCurrency = imported.PurchaseCurrency; changed = true; }
-        if (existing.PurchasePlaceId is null && imported.PurchasePlaceId is not null) { existing.PurchasePlaceId = imported.PurchasePlaceId; changed = true; }
-        if (existing.ListPrice is null && imported.ListPrice is not null) { existing.ListPrice = imported.ListPrice; changed = true; }
-        if (existing.ListPriceCurrency is null && imported.ListPriceCurrency is not null) { existing.ListPriceCurrency = imported.ListPriceCurrency; changed = true; }
-        if (existing.SourceId is null && imported.SourceId is not null) { existing.SourceId = imported.SourceId; changed = true; }
-        if (existing.ExternalId is null && imported.ExternalId is not null) { existing.ExternalId = imported.ExternalId; changed = true; }
-        if (existing.MediaLink is null && imported.MediaLink is not null) { existing.MediaLink = imported.MediaLink; changed = true; }
-        if (existing.AmazonAsin is null && imported.AmazonAsin is not null) { existing.AmazonAsin = imported.AmazonAsin; changed = true; }
-        if (existing.PurchaseDate is null && imported.PurchaseDate is not null) { existing.PurchaseDate = imported.PurchaseDate; changed = true; }
-        if (existing.DateLastRead is null && imported.DateLastRead is not null) { existing.DateLastRead = imported.DateLastRead; changed = true; }
-
-        // Library Classification
-        if (existing.Issn is null && imported.Issn is not null) { existing.Issn = imported.Issn; changed = true; }
-        if (existing.Lccn is null && imported.Lccn is not null) { existing.Lccn = imported.Lccn; changed = true; }
-        if (existing.DeweyDecimal is null && imported.DeweyDecimal is not null) { existing.DeweyDecimal = imported.DeweyDecimal; changed = true; }
-        if (existing.CallNumber is null && imported.CallNumber is not null) { existing.CallNumber = imported.CallNumber; changed = true; }
-
-        // Physical
-        if (existing.Dimensions is null && imported.Dimensions is not null) { existing.Dimensions = imported.Dimensions; changed = true; }
-        if (existing.Weight is null && imported.Weight is not null) { existing.Weight = imported.Weight; changed = true; }
-
-        // Valuation
-        if (existing.ItemValue is null && imported.ItemValue is not null) { existing.ItemValue = imported.ItemValue; changed = true; }
-        if (existing.ValuationDate is null && imported.ValuationDate is not null) { existing.ValuationDate = imported.ValuationDate; changed = true; }
-
-        // Amazon Marketplace
-        if (existing.AmazonNewValue is null && imported.AmazonNewValue is not null) { existing.AmazonNewValue = imported.AmazonNewValue; changed = true; }
-        if (existing.AmazonUsedValue is null && imported.AmazonUsedValue is not null) { existing.AmazonUsedValue = imported.AmazonUsedValue; changed = true; }
-        if (existing.AmazonCollectibleValue is null && imported.AmazonCollectibleValue is not null) { existing.AmazonCollectibleValue = imported.AmazonCollectibleValue; changed = true; }
-        if (existing.AmazonNewCount is null && imported.AmazonNewCount is not null) { existing.AmazonNewCount = imported.AmazonNewCount; changed = true; }
-        if (existing.AmazonUsedCount is null && imported.AmazonUsedCount is not null) { existing.AmazonUsedCount = imported.AmazonUsedCount; changed = true; }
-        if (existing.AmazonCollectibleCount is null && imported.AmazonCollectibleCount is not null) { existing.AmazonCollectibleCount = imported.AmazonCollectibleCount; changed = true; }
-        if (existing.SalesRank is null && imported.SalesRank is not null) { existing.SalesRank = imported.SalesRank; changed = true; }
-
-        // Reading
-        if (existing.LexileLevel is null && imported.LexileLevel is not null) { existing.LexileLevel = imported.LexileLevel; changed = true; }
-
-        if (changed) existing.Updated = DateTime.UtcNow;
-        return changed;
-    }
-
-    /// <summary>
-    /// Overwrites all non-null fields on <paramref name="existing"/> from <paramref name="imported"/>.
-    /// Used by OverwritePolicy=Overwrite.
-    /// </summary>
-    private static void MergeAll(Book existing, Book imported)
-    {
-        if (imported.Subtitle is not null)      existing.Subtitle      = imported.Subtitle;
-        if (imported.AltTitle is not null)      existing.AltTitle      = imported.AltTitle;
-        if (imported.PublisherId is not null)   existing.PublisherId   = imported.PublisherId;
-        if (imported.PubPlace is not null)      existing.PubPlace      = imported.PubPlace;
-        if (imported.PubDate is not null)       existing.PubDate       = imported.PubDate;
-        if (imported.CopyrightDate is not null) existing.CopyrightDate = imported.CopyrightDate;
-        if (imported.FormatId is not null)      existing.FormatId      = imported.FormatId;
-        if (imported.EditionId is not null)     existing.EditionId     = imported.EditionId;
-        if (imported.Pages is not null)         existing.Pages         = imported.Pages;
-        if (imported.LanguageId is not null)    existing.LanguageId    = imported.LanguageId;
-        if (imported.SeriesId is not null)      existing.SeriesId      = imported.SeriesId;
-        if (imported.SeriesNumber is not null)  existing.SeriesNumber  = imported.SeriesNumber;
-        if (imported.RatingId is not null)      existing.RatingId      = imported.RatingId;
-        if (imported.ConditionId is not null)   existing.ConditionId   = imported.ConditionId;
-        if (imported.LocationId is not null)    existing.LocationId    = imported.LocationId;
-        if (imported.OwnerId is not null)       existing.OwnerId       = imported.OwnerId;
-        if (imported.StatusId is not null)      existing.StatusId      = imported.StatusId;
-        if (imported.Keywords is not null)      existing.Keywords      = imported.Keywords;
-        if (imported.Comments is not null)      existing.Comments      = imported.Comments;
-        if (imported.BookInfo is not null)      existing.BookInfo      = imported.BookInfo;
-        if (imported.PurchasePrice is not null) existing.PurchasePrice = imported.PurchasePrice;
-        if (imported.PurchaseCurrency is not null) existing.PurchaseCurrency = imported.PurchaseCurrency;
-        if (imported.PurchasePlaceId is not null)  existing.PurchasePlaceId  = imported.PurchasePlaceId;
-        if (imported.ListPrice is not null)     existing.ListPrice     = imported.ListPrice;
-        if (imported.ListPriceCurrency is not null) existing.ListPriceCurrency = imported.ListPriceCurrency;
-        if (imported.SourceId is not null)      existing.SourceId      = imported.SourceId;
-        if (imported.ExternalId is not null)    existing.ExternalId    = imported.ExternalId;
-        if (imported.MediaLink is not null)     existing.MediaLink     = imported.MediaLink;
-        if (imported.AmazonAsin is not null)    existing.AmazonAsin    = imported.AmazonAsin;
-        if (imported.PurchaseDate is not null)  existing.PurchaseDate  = imported.PurchaseDate;
-        if (imported.DateLastRead is not null)  existing.DateLastRead  = imported.DateLastRead;
-        if (imported.Issn is not null)          existing.Issn          = imported.Issn;
-        if (imported.Lccn is not null)          existing.Lccn          = imported.Lccn;
-        if (imported.DeweyDecimal is not null)  existing.DeweyDecimal  = imported.DeweyDecimal;
-        if (imported.CallNumber is not null)    existing.CallNumber    = imported.CallNumber;
-        if (imported.Dimensions is not null)    existing.Dimensions    = imported.Dimensions;
-        if (imported.Weight is not null)        existing.Weight        = imported.Weight;
-        if (imported.ItemValue is not null)     existing.ItemValue     = imported.ItemValue;
-        if (imported.ValuationDate is not null) existing.ValuationDate = imported.ValuationDate;
-        if (imported.AmazonNewValue is not null)         existing.AmazonNewValue         = imported.AmazonNewValue;
-        if (imported.AmazonUsedValue is not null)        existing.AmazonUsedValue        = imported.AmazonUsedValue;
-        if (imported.AmazonCollectibleValue is not null) existing.AmazonCollectibleValue = imported.AmazonCollectibleValue;
-        if (imported.AmazonNewCount is not null)         existing.AmazonNewCount         = imported.AmazonNewCount;
-        if (imported.AmazonUsedCount is not null)        existing.AmazonUsedCount        = imported.AmazonUsedCount;
-        if (imported.AmazonCollectibleCount is not null) existing.AmazonCollectibleCount = imported.AmazonCollectibleCount;
-        if (imported.SalesRank is not null)     existing.SalesRank     = imported.SalesRank;
-        if (imported.LexileLevel is not null)   existing.LexileLevel   = imported.LexileLevel;
-        existing.Updated = DateTime.UtcNow;
-    }
-
-    /// <summary>
-    /// Maps a Readerware FULL_IMAGES IMAGE_INDEX to a BookImageTypeId and IsPrimary flag.
-    /// Index-to-type heuristic: 0=Cover, 1=BackCover, 2=Spine, 3=DustJacket, 4+=Cover overflow.
-    /// IsPrimary means "first image of this BookImageType for the book" (per-type primary, not book-level unique).
-    /// Queries that expect a single primary image per book should filter by TypeId as well.
-    /// </summary>
-    private static (int TypeId, bool IsPrimary) MapFullImageIndex(int imageIndex) =>
-        imageIndex switch
-        {
-            0 => (0, true),   // Cover — primary
-            _ => (0, false),  // Additional images treated as cover overflow and not primary
-        };
-
-    /// <summary>
-    /// Decides whether to overwrite an existing book on an ISBN duplicate, honouring the configured
-    /// policy and — for "Ask" — the user's per-item or "apply to all" choice, persisted for the run.
-    /// Throws <see cref="OperationCanceledException"/> when the user chooses to cancel the import.
-    /// </summary>
-    private sealed class DuplicateResolver(
-        string policy,
-        Func<string, CancellationToken, Task<ImportDuplicateResolution>>? askCallback)
-    {
-        private bool? _stickyOverwrite; // null = keep asking; true/false = apply to all remaining
-
-        public async Task<bool> ShouldOverwriteAsync(string title, CancellationToken ct)
-        {
-            switch (policy)
-            {
-                case "Overwrite":
-                    return true;
-                case "Ask":
-                    if (_stickyOverwrite is bool sticky) return sticky;
-                    if (askCallback is null) return false;
-                    switch (await askCallback(title, ct))
-                    {
-                        case ImportDuplicateResolution.Overwrite:    return true;
-                        case ImportDuplicateResolution.OverwriteAll: _stickyOverwrite = true;  return true;
-                        case ImportDuplicateResolution.Skip:         return false;
-                        case ImportDuplicateResolution.SkipAll:      _stickyOverwrite = false; return false;
-                        case ImportDuplicateResolution.CancelImport: throw new OperationCanceledException();
-                        default:                                     return false;
-                    }
-                default:
-                    return false; // "Skip" or unknown — leave unchanged
-            }
-        }
     }
 }

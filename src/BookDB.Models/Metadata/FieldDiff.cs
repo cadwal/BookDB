@@ -24,6 +24,7 @@ public static class FieldDiffComputer
     /// - "March 2005" → "2005-03"
     /// - "2005-03-15" → "2005-03-15"
     /// - "15 March 2005" or "March 15, 2005" → "2005-03-15"
+    /// - "[2005]" → "2005"
     /// Unrecognizable input is returned as-is.
     /// </summary>
     public static string? NormalizePubDate(string? raw)
@@ -31,16 +32,32 @@ public static class FieldDiffComputer
         if (string.IsNullOrWhiteSpace(raw)) return raw;
         var s = raw.Trim();
 
+        // A library catalogue brackets a date it supplied rather than read in the book ("[2025]"). The book has no
+        // place for that distinction, so the brackets go when what they hold is a date; "[2025?]" stays as written.
+        if (s.Length > 2 && s[0] == '[' && s[^1] == ']'
+            && TryNormalizeRecognizedPubDate(s[1..^1].Trim(), out var supplied))
+            return supplied;
+
+        return TryNormalizeRecognizedPubDate(s, out var normalized) ? normalized : s;
+    }
+
+    private static bool TryNormalizeRecognizedPubDate(string s, out string normalized)
+    {
+        normalized = s;
+
         // Already YYYY
         if (s.Length == 4 && int.TryParse(s, out _))
-            return s;
+            return true;
 
         // YYYY-MM or YYYY/MM
         if (s.Length == 7)
         {
             var sep = s[4];
             if ((sep == '-' || sep == '/') && int.TryParse(s[..4], out _) && int.TryParse(s[5..], out _))
-                return $"{s[..4]}-{s[5..]}";
+            {
+                normalized = $"{s[..4]}-{s[5..]}";
+                return true;
+            }
         }
 
         // YYYY-MM-DD or YYYY/MM/DD
@@ -51,7 +68,10 @@ public static class FieldDiffComputer
             {
                 if (DateTime.TryParseExact(s.Replace('/', '-'), "yyyy-MM-dd",
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
-                    return d.ToString("yyyy-MM-dd");
+                {
+                    normalized = d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                    return true;
+                }
             }
         }
 
@@ -76,14 +96,14 @@ public static class FieldDiffComputer
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
             {
                 // Month-year only formats
-                if (fmt is "MMMM yyyy" or "MMM yyyy")
-                    return parsed.ToString("yyyy-MM");
-                return parsed.ToString("yyyy-MM-dd");
+                normalized = fmt is "MMMM yyyy" or "MMM yyyy"
+                    ? parsed.ToString("yyyy-MM", CultureInfo.InvariantCulture)
+                    : parsed.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                return true;
             }
         }
 
-        // Return as-is if unrecognized
-        return s;
+        return false;
     }
 
     public static IReadOnlyList<FieldDiff> ComputeDiffs(

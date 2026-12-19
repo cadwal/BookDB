@@ -4,17 +4,18 @@ using System.IO;
 using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interfaces;
-using BookDB.Logic.Services;
-using BookDB.Models;
+using BookDB.Logic.Library;
+using BookDB.Logic.Lookups;
+using BookDB.Models.Configuration;
 using BookDB.Models.Entities;
 using BookDB.Models.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Data.MySql.Tests;
 
@@ -43,7 +44,7 @@ public abstract class MySqlBackupStrategyTests
         Assert.IsType<MySqlBackupStrategy>(strategy);
         Assert.False(strategy.SupportsFileBackup);
         await Assert.ThrowsAsync<NotSupportedException>(
-            async () => await strategy.BackupAsync(Path.GetTempPath(), CancellationToken.None));
+            async () => await strategy.BackupAsync(TestTemp.Root, CancellationToken.None));
     }
 
     [Fact]
@@ -72,7 +73,7 @@ public abstract class MySqlBackupStrategyTests
             factory, appSettings, new InMemorySettingsService(),
             sp.GetRequiredService<IDataChangeTracker>(), sp.GetRequiredService<IBackupStrategy>());
 
-        var workDir = Path.Combine(Path.GetTempPath(), $"bookdb_mysqlcsv_{Guid.NewGuid():N}");
+        var workDir = Path.Combine(TestTemp.Root, $"bookdb_mysqlcsv_{Guid.NewGuid():N}");
         Directory.CreateDirectory(workDir);
         try
         {

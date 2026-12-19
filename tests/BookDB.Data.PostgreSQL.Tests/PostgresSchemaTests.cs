@@ -1,7 +1,7 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Data;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Xunit;
@@ -52,6 +52,23 @@ public sealed class PostgresSchemaTests : IClassFixture<PostgresTestDbFixture>
         Assert.True((bool)(await ScalarAsync("SELECT to_regclass('public.\"Book\"') IS NOT NULL", ct))!);
         Assert.True((bool)(await ScalarAsync("SELECT to_regclass('public.\"ClientSession\"') IS NOT NULL", ct))!);
         Assert.True((bool)(await ScalarAsync("SELECT to_regclass('public.\"PersonCleanupIgnore\"') IS NOT NULL", ct))!);
+        Assert.True((bool)(await ScalarAsync("SELECT to_regclass('public.\"CategoryCollection\"') IS NULL", ct))!);
+    }
+
+    [Theory]
+    [InlineData("IX_Loan_BookId", "BookId")]
+    [InlineData("IX_Loan_BorrowerId", "BorrowerId")]
+    public async Task Schema_IndexesALoansBookAndBorrower(string index, string column)
+    {
+        Assert.SkipUnless(_fixture.IsAvailable, _fixture.SkipReason);
+        var ct = TestContext.Current.CancellationToken;
+
+        await ApplySchemaAsync(ct);
+
+        var definition = (string?)await ScalarAsync(
+            $"SELECT indexdef FROM pg_indexes WHERE tablename = 'Loan' AND indexname = '{index}'", ct);
+        Assert.NotNull(definition);
+        Assert.EndsWith($"(\"{column}\")", definition);
     }
 
     [Fact]
@@ -84,7 +101,7 @@ public sealed class PostgresSchemaTests : IClassFixture<PostgresTestDbFixture>
         var foreignScripts = Convert.ToInt64(await ScalarAsync(
             "SELECT count(*) FROM schemaversions WHERE scriptname NOT LIKE '%PostgreSQL%'", ct));
 
-        Assert.Equal(2, count);
+        Assert.Equal(typeof(PostgresDbUpRunner).Assembly.GetManifestResourceNames().LongCount(name => name.EndsWith(".sql", StringComparison.Ordinal)), count);
         Assert.Equal(0, foreignScripts);
         Assert.NotNull(firstScript);
         Assert.Contains("V001_CreateSchema", firstScript);

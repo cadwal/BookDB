@@ -1,0 +1,98 @@
+name: Pages
+
+# Publishes PRIVACY.md as the policy page the Play listing points at,
+# https://cadwal.github.io/BookDB/privacy. PRIVACY.md stays the single source of the text:
+# this workflow only renders it, so the published page cannot drift from the file the app
+# ships with. It runs ONLY on the public mirror — .github/ is mirrored wholesale, and the
+# internal repo must never publish anything — the same guard ci.yml's android-apk job uses.
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "PRIVACY.md"
+      - ".github/pages/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A queued run is never cancelled, so the newest push wins rather
+# than racing the one before it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish-policy
+    if: github.repository == 'cadwal/BookDB'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+
+      # GitHub renders its own Markdown, so the page reads as the repository does and no
+      # renderer has to be installed or pinned. Plain "markdown" mode, not "gfm": gfm
+      # autolinks #123 and @name, which has no business in a policy document.
+      - name: Render PRIVACY.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -n --rawfile text PRIVACY.md '{text: $text, mode: "markdown"}' \
+            | gh api --method POST markdown --input - > body.html
+          grep -q "BookDB Privacy Policy" body.html
+
+      # The date the text last changed, read from the commit history because the checkout
+      # is shallow and has none. Left off the page rather than guessed if it comes back empty.
+      - name: Read the policy's last change date
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          policy_date=$(gh api "repos/${{ github.repository }}/commits?path=PRIVACY.md&per_page=1" \
+            --jq '.[0].commit.committer.date' | cut -d'T' -f1 || true)
+          echo "POLICY_DATE=$policy_date" >> "$GITHUB_ENV"
+
+      # The policy lives at /privacy because that is the URL pinned in the Play listing; the
+      # site root, which has nothing else to serve, sends visitors there. The template is split
+      # at its marker rather than substituted into, so no rendered HTML is ever handed to sed.
+      - name: Build the site
+        run: |
+          mkdir -p _site/privacy
+
+          updated=""
+          if [ -n "$POLICY_DATE" ]; then
+            updated="<p>Last updated $POLICY_DATE.</p>"
+          fi
+          sed "s|<!--UPDATED-->|$updated|" .github/pages/privacy-template.html > page.html
+
+          sed '/<!--CONTENT-->/,$d'  page.html  > _site/privacy/index.html
+          cat  body.html                       >> _site/privacy/index.html
+          sed '1,/<!--CONTENT-->/d'  page.html  >> _site/privacy/index.html
+
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=privacy/">
+          <link rel="canonical" href="https://cadwal.github.io/BookDB/privacy">
+          <title>BookDB Privacy Policy</title>
+          </head>
+          <body><p><a href="privacy/">BookDB Privacy Policy</a></p></body>
+          </html>
+          HTML
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
+
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1

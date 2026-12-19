@@ -16,6 +16,13 @@ public sealed class BookDetail
     [ProtoMember(3)] public string Title { get; set; } = "";
     [ProtoMember(4)] public string? Subtitle { get; set; }
     [ProtoMember(5)] public string? Authors { get; set; }
+
+    /// <summary>
+    /// The same authors one by one, so each can be tapped. <see cref="Authors"/> stays for a phone that predates
+    /// this list, and a desktop that predates it sends none: the phone then shows the joined names as text.
+    /// </summary>
+    [ProtoMember(18)] public List<PersonRef> AuthorRefs { get; set; } = [];
+
     [ProtoMember(6)] public string? Series { get; set; }
     [ProtoMember(7)] public string? Publisher { get; set; }
 

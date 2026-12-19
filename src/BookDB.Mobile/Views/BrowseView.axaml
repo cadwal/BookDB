@@ -17,7 +17,7 @@
 
     <Grid Grid.Row="0" ColumnDefinitions="*,12,Auto" Margin="24,16,24,0">
       <TextBox Grid.Column="0" Text="{Binding SearchText}"
-               IsEnabled="{Binding !ShowsBanner}"
+               IsEnabled="{Binding CanSearch}"
                PlaceholderText="{x:Static res:Resources.Browse_SearchPlaceholder}"/>
       <Button Grid.Column="2" Command="{Binding ScanCommand}" Padding="16,10"
               Content="{x:Static res:Resources.Browse_Scan}"/>
@@ -49,6 +49,16 @@
         <TextBlock Text="{Binding BannerIsbn}" FontSize="12" Opacity="0.7"/>
         <Button Command="{Binding ClearScanCommand}" Margin="0,8,0,0" Padding="12,8"
                 Content="{x:Static res:Resources.Browse_ClearScan}"/>
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Row="2" Margin="24,10,24,0" CornerRadius="8" Padding="16"
+            IsVisible="{Binding ShowsAuthor}"
+            Background="{DynamicResource SystemControlBackgroundListLowBrush}">
+      <StackPanel Spacing="4">
+        <TextBlock FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding AuthorBanner}"/>
+        <Button Command="{Binding ClearAuthorCommand}" Margin="0,8,0,0" Padding="12,8"
+                Content="{x:Static res:Resources.Browse_ShowAllBooks}"/>
       </StackPanel>
     </Border>
 

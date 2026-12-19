@@ -1,10 +1,17 @@
 using System;
 using System.Linq;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using BookDB.Mobile.Services;
+using BookDB.Contracts;
+using BookDB.Mobile.Connection;
+using BookDB.Mobile.Diagnostics;
+using BookDB.Mobile.Identity;
+using BookDB.Mobile.Pairing;
+using BookDB.Mobile.Platform;
 using BookDB.Mobile.Staging;
+using BookDB.Mobile.Upload;
 using BookDB.Mobile.ViewModels;
 using BookDB.Mobile.Views;
 
@@ -31,63 +38,78 @@ public partial class App : Application
             return;
         }
 
-        // The mobile heads run single-view; the shell view hosts the navigation frame.
-        if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
+        if (ApplicationLifetime is IActivityApplicationLifetime activities)
         {
             var shell = BuildShell();
-            singleView.MainView = new MainView { DataContext = shell };
+            activities.MainViewFactory = MainViewFactory(shell);
             shell.StartConnectionHeartbeat();
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
+    /// <summary>Android can start a second activity while the first is alive (the app opened from its installer,
+    /// then from its icon), and a view the first still holds cannot be shown by the second. So each activity gets
+    /// its own view, over the one shell that keeps the page the user was on.</summary>
+    public static Func<Control> MainViewFactory(MainViewModel shell) => () => new MainView { DataContext = shell };
+
     private static MainViewModel BuildShell()
     {
         var platform = Platform ?? throw new InvalidOperationException("App.Platform must be set by the head before startup.");
 
+        // Lives as long as the process, so its file is closed by the process ending, not by anything here.
+        var diagnostics = new CompanionDiagnostics(platform.AppDataDirectory, SettingsViewModel.CurrentAppVersion);
+        var log = diagnostics.Logger;
         var identityStore = new FileIdentityStore(platform.AppDataDirectory);
         var channelFactory = new CompanionChannelFactory();
-        var coordinator = new PairingCoordinator(channelFactory, identityStore);
-        var connection = new ConnectionService(identityStore, channelFactory, new UdpDesktopLocator());
+        var coordinator = new PairingCoordinator(channelFactory, identityStore, log);
+        var connection = new ConnectionService(
+            identityStore, channelFactory, new UdpDesktopLocator(log: log), log);
         var scanner = platform.CreateBarcodeScanner();
         var documentScanner = platform.CreateDocumentScanner();
         var captureProbe = platform.CreateCaptureAvailabilityProbe();
         var deviceSettings = platform.CreateDeviceSettings();
+        var sharer = platform.CreateFileSharer();
+        var packagedFiles = platform.CreatePackagedFiles();
         var staging = new FileStagingStore(platform.AppDataDirectory);
         var uploads = new UploadService(staging, connection);
 
         return new MainViewModel(identityStore, connection, new PageFactories
         {
-            Pairing = navigator => new PairingViewModel(scanner, coordinator, deviceSettings, navigator),
+            Pairing = navigator => new PairingViewModel(scanner, coordinator, deviceSettings, diagnostics, navigator),
             Hub = navigator => new HubViewModel(navigator, staging),
-            Settings = navigator => new SettingsViewModel(connection, identityStore, navigator),
+            Settings = navigator => new SettingsViewModel(connection, identityStore, navigator, diagnostics, sharer, packagedFiles),
             Browse = Browsing,
             Scan = Wizard,
             Batch = Tray,
         });
 
-        PageViewModel Browsing(INavigator navigator)
+        PageViewModel Browsing(INavigator navigator) => BrowsingBy(navigator, author: null);
+
+        PageViewModel BrowsingBy(INavigator navigator, PersonRef? author)
         {
             // The screen has nothing to show until the computer answers, so it starts asking on the way in.
             var page = new BrowseViewModel(
-                connection, scanner, deviceSettings, (bookId, title) => OpenDetail(navigator, bookId, title));
+                connection, scanner, deviceSettings, (bookId, title) => OpenDetail(navigator, bookId, title),
+                author: author);
             page.LoadCommand.Execute(null);
             return page;
         }
 
         void OpenDetail(INavigator navigator, int bookId, string title)
         {
-            var page = new BookDetailViewModel(connection, bookId, title);
+            var page = new BookDetailViewModel(
+                connection, bookId, title, person => navigator.NavigateTo(BrowsingBy(navigator, person)));
             page.LoadCommand.Execute(null);
             navigator.NavigateTo(page);
         }
 
         PageViewModel Wizard(INavigator navigator) => new IsbnScanViewModel(
             scanner, connection, staging, deviceSettings,
-            isbn => navigator.NavigateTo(Builder(navigator, isbn)));
+            (isbn, lookupAnswer) => navigator.NavigateTo(Builder(navigator, isbn, lookupAnswer: lookupAnswer)));
 
-        PageViewModel Builder(INavigator navigator, string isbn, StagedBook? editing = null) =>
+        PageViewModel Builder(
+            INavigator navigator, string isbn, StagedBook? editing = null, string? lookupAnswer = null) =>
             new BookBuilderViewModel(isbn, documentScanner, captureProbe, connection, (book, action) =>
             {
                 staging.Save(book);
@@ -101,7 +123,8 @@ public partial class App : Application
                     _ => Tray(navigator),
                 });
             },
-            editing);
+            editing,
+            lookupAnswer);
 
         PageViewModel Tray(INavigator navigator) => new BatchTrayViewModel(
             staging, connection, navigator, item => Reopen(navigator, item), () => navigator.NavigateTo(Sending(navigator)));

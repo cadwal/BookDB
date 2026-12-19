@@ -30,4 +30,31 @@
     <ProjectReference Include="..\..\src\BookDB.Logic\BookDB.Logic.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The Readerware loans fixture, shared with the Logic tests. -->
+    <None Include="..\BookDB.Logic.Tests\TestData\ReaderwareLoans\*" Exclude="..\BookDB.Logic.Tests\TestData\ReaderwareLoans\*.md;..\BookDB.Logic.Tests\TestData\ReaderwareLoans\.gitattributes" Link="TestData\ReaderwareLoans\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\BookDB.TestSupport\EmptyVolumeUpgradeRows.cs" Link="TestSupport\EmptyVolumeUpgradeRows.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareImportCases.cs" Link="TestSupport\ReaderwareImportCases.cs" />
+    <Compile Include="..\BookDB.TestSupport\AddCopyCases.cs" Link="TestSupport\AddCopyCases.cs" />
+    <Compile Include="..\BookDB.TestSupport\OnePrimaryImageCases.cs" Link="TestSupport\OnePrimaryImageCases.cs" />
+    <Compile Include="..\BookDB.TestSupport\BookWriteCases.cs" Link="TestSupport\BookWriteCases.cs" />
+    <Compile Include="..\BookDB.TestSupport\TextNormalizationCases.cs" Link="TestSupport\TextNormalizationCases.cs" />
+    <Compile Include="..\BookDB.TestSupport\LibraryCurrencyCases.cs" Link="TestSupport\LibraryCurrencyCases.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareImportCases.Volumes.cs" Link="TestSupport\ReaderwareImportCases.Volumes.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareImportCases.WholeBooks.cs" Link="TestSupport\ReaderwareImportCases.WholeBooks.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareImportCases.Matching.cs" Link="TestSupport\ReaderwareImportCases.Matching.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareImportCases.Names.cs" Link="TestSupport\ReaderwareImportCases.Names.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareImportCases.FillIn.cs" Link="TestSupport\ReaderwareImportCases.FillIn.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareImportCases.ModelledFields.cs" Link="TestSupport\ReaderwareImportCases.ModelledFields.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareImportCases.Currencies.cs" Link="TestSupport\ReaderwareImportCases.Currencies.cs" />
+    <Compile Include="..\BookDB.TestSupport\QuickSearchCases.cs" Link="TestSupport\QuickSearchCases.cs" />
+    <Compile Include="..\BookDB.TestSupport\ReaderwareBookFields.cs" Link="TestSupport\ReaderwareBookFields.cs" />
+    <Compile Include="..\BookDB.TestSupport\VolumeAndChapterContents.cs" Link="TestSupport\VolumeAndChapterContents.cs" />
+    <Compile Include="..\BookDB.TestSupport\SqliteTestDatabase.cs" Link="TestSupport\SqliteTestDatabase.cs" />
+    <Compile Include="..\BookDB.TestSupport\TestTemp.cs" Link="TestSupport\TestTemp.cs" />
+  </ItemGroup>
+
 </Project>

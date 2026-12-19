@@ -14,6 +14,4 @@ public class Category : INamedLookup
     public int SortOrder { get; set; }
 
     public ICollection<BookCategory> BookCategories { get; set; } = [];
-
-    public ICollection<CategoryCollection> CategoryCollections { get; set; } = [];
 }

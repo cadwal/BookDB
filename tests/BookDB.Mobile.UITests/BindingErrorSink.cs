@@ -25,15 +25,6 @@ internal sealed class BindingErrorSink : ILogSink
     public void Log(LogEventLevel level, string area, object? source, string messageTemplate) =>
         Capture(level, area, messageTemplate, null);
 
-    public void Log<T0>(LogEventLevel level, string area, object? source, string messageTemplate, T0 p0) =>
-        Capture(level, area, messageTemplate, [p0]);
-
-    public void Log<T0, T1>(LogEventLevel level, string area, object? source, string messageTemplate, T0 p0, T1 p1) =>
-        Capture(level, area, messageTemplate, [p0, p1]);
-
-    public void Log<T0, T1, T2>(LogEventLevel level, string area, object? source, string messageTemplate, T0 p0, T1 p1, T2 p2) =>
-        Capture(level, area, messageTemplate, [p0, p1, p2]);
-
     public void Log(LogEventLevel level, string area, object? source, string messageTemplate, object?[] propertyValues) =>
         Capture(level, area, messageTemplate, propertyValues);
 

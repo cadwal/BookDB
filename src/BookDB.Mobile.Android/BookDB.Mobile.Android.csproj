@@ -5,7 +5,7 @@
        locally; the guarded android-apk CI job on the public mirror). -->
   <PropertyGroup>
     <!-- The target framework sets both compile and target SDK: API 36, which Avalonia.Android 12.1 requires.
-         minSdk stays 26 per the design's device-coverage decision. (An earlier AndroidTargetSdkVersion of 35
+         minSdk stays 26 (Android 8.0), so that older phones and tablets can run it. (An earlier AndroidTargetSdkVersion of 35
          was removed: it is a legacy Xamarin property that .NET Android ignores, and the built manifest has
          always said 36 — a claim that never matched the APK.) -->
     <TargetFramework>net10.0-android36.0</TargetFramework>
@@ -14,8 +14,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationId>com.bookdb.companion</ApplicationId>
-    <!-- We ship a signed APK on the GitHub release, not an AAB to a store. -->
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- Two channels, one publish: Play takes the bundle, the GitHub release takes the APK. Building them
+         separately would let them drift in version or content while looking interchangeable, and users
+         move between the two channels. The plural property is what emits both; the singular one emits
+         whichever value it names, which is how this project used to ship no bundle at all. -->
+    <AndroidPackageFormats>aab;apk</AndroidPackageFormats>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -67,5 +70,35 @@
   <ItemGroup>
     <ProjectReference Include="..\BookDB.Mobile\BookDB.Mobile.csproj" />
   </ItemGroup>
+
+  <!-- The licence and the notices go into the APK and the bundle as assets, which Settings shows. The notices
+       name the packages whose assemblies the per-RID builds publish after trimming, gathered by the SDK's
+       _ResolveAssemblies (named here so a rename fails the build rather than emptying the list), and the
+       packages whose Android libraries the app carries, some with no assembly at all. It runs before the SDK
+       reads the assets, which a target's dependencies do ahead of its BeforeTargets hooks. -->
+  <Target Name="PackageLicenceAndNotices" BeforeTargets="_ComputeAndroidAssetsPaths" DependsOnTargets="_ResolveAssemblies"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <NoticesPackageList>$(IntermediateOutputPath)notices-packages.txt</NoticesPackageList>
+      <NoticesPackageFiles>$(IntermediateOutputPath)notices-package-files.txt</NoticesPackageFiles>
+      <NoticesFile>$(IntermediateOutputPath)THIRD-PARTY-NOTICES.txt</NoticesFile>
+      <NoticesScript>$(MSBuildThisFileDirectory)..\..\scripts\collect-notices.ps1</NoticesScript>
+    </PropertyGroup>
+    <ItemGroup>
+      <NoticesPackage Include="@(ResolvedFileToPublish->'%(NuGetPackageId)&#9;%(NuGetPackageVersion)')"
+                      Condition="'%(ResolvedFileToPublish.NuGetPackageId)' != '' and '%(ResolvedFileToPublish.ReferenceSourceTarget)' != 'ProjectReference'" />
+      <NoticesPackageFile Include="@(AndroidAarLibrary->'%(FullPath)');@(AndroidJavaLibrary->'%(FullPath)');@(AndroidLibrary->'%(FullPath)')" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(NoticesPackage)">
+      <Output TaskParameter="Filtered" ItemName="NoticesPackageDistinct" />
+    </RemoveDuplicates>
+    <WriteLinesToFile File="$(NoticesPackageList)" Lines="@(NoticesPackageDistinct)" Overwrite="true" />
+    <WriteLinesToFile File="$(NoticesPackageFiles)" Lines="@(NoticesPackageFile)" Overwrite="true" />
+    <Exec Command="pwsh -NoProfile -NonInteractive -File &quot;$(NoticesScript)&quot; -PackageList &quot;$(NoticesPackageList)&quot; -PackageFiles &quot;$(NoticesPackageFiles)&quot; -PackageFolders &quot;$(NuGetPackageRoot);$(NetCoreTargetingPackRoot)&quot; -Output &quot;$(NoticesFile)&quot;" />
+    <ItemGroup>
+      <AndroidAsset Include="$(NoticesFile)" Link="Assets\THIRD-PARTY-NOTICES.txt" />
+      <AndroidAsset Include="$(MSBuildThisFileDirectory)..\..\LICENSE" Link="Assets\LICENSE" />
+    </ItemGroup>
+  </Target>
 
 </Project>

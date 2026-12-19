@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:books="using:BookDB.Desktop.Books"
+             xmlns:import="using:BookDB.Desktop.Import"
+             xmlns:res="using:BookDB.Desktop.Localization"
+             x:Class="BookDB.Desktop.Import.ImportStep3View"
+             x:DataType="import:ImportStep3ViewModel">
+
+    <ScrollViewer Name="Page" HorizontalScrollBarVisibility="Disabled">
+    <import:LeftoverHeightPanel Margin="16" Spacing="12" MinimumFillHeight="160"
+                                ViewportHeight="{Binding #Page.Viewport.Height}">
+
+        <TextBlock Text="{x:Static res:Resources.Import_Step3_ReviewLabel}"
+                   FontSize="14"
+                   FontWeight="SemiBold"/>
+
+        <Border Padding="16"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                CornerRadius="4">
+            <TextBlock Text="{Binding Summary}"
+                       FontFamily="Consolas, Courier New"
+                       FontSize="13"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Readerware stores a symbol per book, not a currency: each symbol is answered before the import -->
+        <StackPanel Spacing="6" IsVisible="{Binding HasCurrencies}">
+            <TextBlock Text="{x:Static res:Resources.Import_Step3_CurrenciesHeading}" FontWeight="SemiBold"/>
+            <TextBlock Text="{x:Static res:Resources.Import_Step3_CurrenciesHelp}" TextWrapping="Wrap" FontSize="12"/>
+            <ItemsControl Name="CurrencyChoices" ItemsSource="{Binding Currencies}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="import:ImportCurrencyChoice">
+                        <Grid ColumnDefinitions="80,120,Auto" Margin="0,2">
+                            <TextBlock Grid.Column="0" Text="{Binding SymbolText}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            <TextBlock Grid.Column="1" Text="{Binding BookCountText}" VerticalAlignment="Center"/>
+                            <books:CurrencyBox Grid.Column="2" DataContext="{Binding Currency}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{x:Static res:Resources.Import_Step3_CurrenciesUnanswered}"
+                       IsVisible="{Binding !CurrenciesAnswered}"
+                       Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
+                       TextWrapping="Wrap" FontSize="12"/>
+        </StackPanel>
+
+        <StackPanel>
+            <TextBlock Text="{Binding NewBooksHeading}"
+                       IsVisible="{Binding HasNewBooks}"
+                       FontWeight="SemiBold"/>
+            <TextBlock Text="{x:Static res:Resources.Import_Step3_NoNewBooks}"
+                       IsVisible="{Binding !HasNewBooks}"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <DataGrid import:LeftoverHeightPanel.Fill="True"
+                  IsVisible="{Binding HasNewBooks}"
+                  ItemsSource="{Binding NewBooks}"
+                  IsReadOnly="True"
+                  CanUserReorderColumns="False"
+                  CanUserResizeColumns="True"
+                  AutoGenerateColumns="False">
+            <!-- A text column's cell already insets its text by the header's 12; the app-wide cell
+                 padding would double that and clip the narrow columns. -->
+            <DataGrid.Styles>
+                <Style Selector="DataGridCell">
+                    <Setter Property="Padding" Value="0,8" />
+                </Style>
+            </DataGrid.Styles>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Step2_Column_Title}" Binding="{Binding Title}" Width="*"/>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Step2_Column_Isbn}" Binding="{Binding Isbn}" Width="130"/>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Step2_Column_Author}" Binding="{Binding AuthorDisplay}" Width="150"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Text="{x:Static res:Resources.Import_Step3_HelpText}"
+                   FontSize="12"
+                   Opacity="0.7"
+                   TextWrapping="Wrap"/>
+
+    </import:LeftoverHeightPanel>
+    </ScrollViewer>
+</UserControl>

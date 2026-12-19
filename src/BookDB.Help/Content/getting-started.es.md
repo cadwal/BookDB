@@ -19,7 +19,7 @@ La forma más rápida de añadir un libro es mediante su ISBN:
 
 - Usa **Archivo → Importar copia de seguridad de Readerware…**, o el botón **Importar copia de seguridad de Readerware** en la pantalla de biblioteca vacía.
 - Indica al asistente un **.zip de copia de seguridad** de Readerware o la **carpeta de copia de seguridad** extraída.
-- El asistente muestra una vista previa de lo encontrado, te deja elegir una colección de destino y luego importa.
+- Elige una colección de destino; el asistente muestra una vista previa de lo encontrado, préstamos y prestatarios incluidos, te pregunta qué hacer con los libros que ya tienes y luego importa.
 
 Consulta la pestaña **Guía de importación** para ver el proceso paso a paso.
 
@@ -33,7 +33,7 @@ Para compartir una biblioteca entre dispositivos, o para usar PostgreSQL / MySQL
 
 - Las **colecciones** agrupan tus libros (Ficción, No ficción, Cómics …). Asigna una al añadir un libro y cámbiala en cualquier momento editando el libro.
 - **Edita** un libro para ajustar sus datos, la portada y los colaboradores. Los nombres de autores y otros colaboradores reutilizan a las personas existentes mientras escribes, de modo que la misma persona no se duplica.
-- **Busca y filtra** desde la barra de herramientas para encontrar cualquier cosa a medida que crece tu biblioteca.
+- **Busca** en el cuadro sobre la lista de libros: encuentra libros por su título y texto, y por los nombres de sus autores y otros colaboradores, su serie y su editorial. **Filtra** desde el panel de la izquierda.
 
 ## Adónde ir después
 

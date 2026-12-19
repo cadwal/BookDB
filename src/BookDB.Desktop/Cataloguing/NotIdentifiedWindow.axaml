@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cataloguing="using:BookDB.Desktop.Cataloguing"
+        xmlns:res="using:BookDB.Desktop.Localization"
+        x:Class="BookDB.Desktop.Cataloguing.NotIdentifiedWindow"
+        x:DataType="cataloguing:NotIdentifiedWindowViewModel"
+        Title="{x:Static res:Resources.NotIdentified_Title}"
+        SizeToContent="WidthAndHeight"
+        MaxHeight="600"
+        WindowStartupLocation="CenterOwner"
+        Padding="16"
+        MinWidth="420">
+    <DockPanel>
+        <Button DockPanel.Dock="Bottom"
+                HorizontalAlignment="Right"
+                Margin="0,16,0,0"
+                Content="{x:Static res:Resources.Common_Close}"
+                IsCancel="True"
+                IsDefault="True"
+                Command="{Binding CloseCommand}" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Books}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="cataloguing:NotIdentifiedBook">
+                        <Grid ColumnDefinitions="Auto,*,*,Auto" Margin="0,2">
+                            <TextBlock Grid.Column="0" Text="{Binding Isbn}"
+                                       VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding Title}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       MaxWidth="260" Margin="0,0,16,0" />
+                            <TextBlock Grid.Column="2" Text="{Binding Reason}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap"
+                                       MaxWidth="260" Margin="0,0,16,0" />
+                            <Button Grid.Column="3"
+                                    Content="{x:Static res:Resources.Toolbar_FullDetails}"
+                                    IsEnabled="{Binding CanOpen}"
+                                    Command="{Binding $parent[ItemsControl].((cataloguing:NotIdentifiedWindowViewModel)DataContext).OpenCommand}"
+                                    CommandParameter="{Binding}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

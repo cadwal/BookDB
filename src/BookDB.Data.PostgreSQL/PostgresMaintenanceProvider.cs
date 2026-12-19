@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interfaces;
-using BookDB.Models;
+using BookDB.Models.Results;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 

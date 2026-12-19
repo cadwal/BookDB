@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:books="using:BookDB.Desktop.Books"
+             xmlns:i="using:Avalonia.Xaml.Interactivity"
+             xmlns:res="using:BookDB.Desktop.Localization"
+             x:Class="BookDB.Desktop.Books.CurrencyBox"
+             x:DataType="books:CurrencyField">
+    <!-- The error is told beside the box, not under it: the theme's message below would make the price's row taller -->
+    <UserControl.Styles>
+        <Style Selector="DataValidationErrors">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Orientation="Horizontal" Spacing="4">
+        <!-- The list only suggests, as the person box's does: picking a row fills the text, which stays the one
+             source of truth, so a typed code and a picked one take the same path to the view model. -->
+        <AutoCompleteBox Name="CurrencyText"
+                         Width="120"
+                         MinimumPrefixLength="0"
+                         FilterMode="StartsWith"
+                         MaxDropDownHeight="240"
+                         ItemsSource="{Binding Options}"
+                         ValueMemberBinding="{ReflectionBinding Code}"
+                         Text="{Binding Text, Mode=TwoWay}"
+                         PlaceholderText="{Binding Suggestion}"
+                         AutomationProperties.Name="{Binding AccessibleName}">
+            <i:Interaction.Behaviors>
+                <books:CurrencyBoxLeaveBehavior />
+            </i:Interaction.Behaviors>
+            <AutoCompleteBox.ItemTemplate>
+                <DataTemplate x:DataType="books:CurrencyOption">
+                    <Grid ColumnDefinitions="44,*">
+                        <TextBlock Grid.Column="0" Text="{Binding Code}" />
+                        <TextBlock Grid.Column="1" Text="{Binding SymbolsText}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </DataTemplate>
+            </AutoCompleteBox.ItemTemplate>
+        </AutoCompleteBox>
+        <Image Name="CurrencyNotice"
+               Source="{StaticResource Icon.IsbnWarning}"
+               Width="14" Height="14"
+               VerticalAlignment="Center"
+               IsVisible="{Binding HasNotice}"
+               ToolTip.Tip="{Binding Notice}" />
+        <TextBlock Name="CurrencyError"
+                   Text="{x:Static res:Resources.CurrencyBox_NotACode}"
+                   IsVisible="{Binding HasErrors}"
+                   Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
+                   FontSize="12"
+                   VerticalAlignment="Center" />
+    </StackPanel>
+</UserControl>

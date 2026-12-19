@@ -4,8 +4,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Isbn;
-using BookDB.Models;
-using BookDB.Models.Metadata;
 using BookDB.MetadataSources.Sources;
 using Microsoft.Extensions.Logging;
 

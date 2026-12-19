@@ -1,6 +1,6 @@
+using BookDB.Mobile.Scanning;
 using Android.Content;
 using Android.Gms.Common;
-using BookDB.Mobile.Services;
 
 namespace BookDB.Mobile.Android;
 

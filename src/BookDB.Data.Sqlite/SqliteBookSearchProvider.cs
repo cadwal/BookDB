@@ -13,47 +13,52 @@ using Microsoft.EntityFrameworkCore;
 namespace BookDB.Data.Sqlite;
 
 /// <summary>
-/// SQLite search: FTS5 ranked full-text and the case-insensitive <c>NOCASE</c> relation predicates.
+/// SQLite search: FTS5 full-text over books and their people, series and publishers, and the case-insensitive
+/// <c>NOCASE</c> relation predicates.
 /// Text-field predicates are case-sensitive (binary), matching the column collation; relation
-/// predicates fold case via <c>NOCASE</c> — both preserved from the original BookSearchService.
+/// predicates fold case via <c>NOCASE</c> — both preserved from the original BookSearchService. User input in a
+/// relation <c>LIKE</c> is wildcard-escaped, as on the other backends.
 /// </summary>
 public sealed class SqliteBookSearchProvider : IBookSearchProvider
 {
+    private const string EscapeChar = LikeEscaping.EscapeChar;
+
     private readonly IDbContextFactory<BookDbContext> _factory;
 
-    private record FtsResult(int BookId);
+    private sealed record FtsResult(int BookId);
 
     public SqliteBookSearchProvider(IDbContextFactory<BookDbContext> factory)
     {
         _factory = factory;
     }
 
+    // A term's books: its own text, its people (on the book or on one of its chapters), its series, its publisher.
+    // The terms are intersected, so each may match a different one of these and every term must match one.
+    private const string TermBookIdsSql =
+        "SELECT rowid AS BookId FROM fts_books WHERE fts_books MATCH {0} " +
+        "UNION SELECT BookId FROM BookContributor WHERE PersonId IN (SELECT rowid FROM fts_persons WHERE fts_persons MATCH {0}) " +
+        "UNION SELECT volume.BookId FROM BookChapterContributor contributor " +
+        "JOIN BookChapter chapter ON chapter.BookChapterId = contributor.BookChapterId " +
+        "JOIN BookVolume volume ON volume.BookVolumeId = chapter.BookVolumeId " +
+        "WHERE contributor.PersonId IN (SELECT rowid FROM fts_persons WHERE fts_persons MATCH {0}) " +
+        "UNION SELECT BookId FROM Book WHERE SeriesId IN (SELECT rowid FROM fts_series WHERE fts_series MATCH {0}) " +
+        "UNION SELECT BookId FROM Book WHERE PublisherId IN (SELECT rowid FROM fts_publishers WHERE fts_publishers MATCH {0})";
+
     public async Task<IReadOnlyList<int>> SearchBookIdsAsync(string rawQuery, CancellationToken ct)
     {
-        var ftsQuery = BuildFtsQuery(rawQuery);
+        var terms = rawQuery.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (terms.Length == 0) return [];
+
+        var parameters = terms.Select(term => (object)$"\"{term.Replace("\"", "\"\"")}\"*").ToArray();
+        // Each term's union is its own subquery: SQLite gives UNION and INTERSECT equal precedence, left to right.
+        var sql = string.Join(" INTERSECT ",
+            terms.Select((_, i) => $"SELECT BookId FROM ({string.Format(TermBookIdsSql, $"{{{i}}}")})"));
+
         await using var dbContext = await _factory.CreateDbContextAsync(ct);
         var results = await dbContext.Database
-            .SqlQuery<FtsResult>($"SELECT rowid AS BookId FROM fts_books WHERE fts_books MATCH {ftsQuery} ORDER BY rank")
+            .SqlQueryRaw<FtsResult>(sql, parameters)
             .ToListAsync(ct);
         return results.Select(r => r.BookId).ToList();
-    }
-
-    private static string BuildFtsQuery(string rawQuery)
-    {
-        var trimmed = rawQuery.Trim();
-        if (string.IsNullOrEmpty(trimmed)) return "\"\"";
-
-        // Split into tokens and create prefix queries for each
-        var tokens = trimmed.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (tokens.Length == 1)
-        {
-            var escaped = tokens[0].Replace("\"", "\"\"");
-            return $"\"{escaped}\"*";
-        }
-
-        // Multi-word: each token becomes a prefix match joined with AND
-        var parts = tokens.Select(t => $"\"{t.Replace("\"", "\"\"")}\"*");
-        return string.Join(" AND ", parts);
     }
 
     public Expression<Func<Book, bool>>? BuildTextPredicate(string field, SearchOperator op, string value)
@@ -136,6 +141,9 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
     public Expression<Func<Book, bool>>? BuildRelationPredicate(SearchField field, SearchOperator op, string value)
     {
         var val = value;
+        var contains = $"%{LikeEscaping.Escape(value)}%";
+        var startsWith = $"{LikeEscaping.Escape(value)}%";
+        var endsWith = $"%{LikeEscaping.Escape(value)}";
 
         return field switch
         {
@@ -145,19 +153,19 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
                 SearchOperator.IsEmpty    => b => !b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author"),
                 SearchOperator.IsNotEmpty => b => b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author"),
                 SearchOperator.Contains   => b => b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author"
-                                                    && c.Person != null && EF.Functions.Like(c.Person.DisplayName, $"%{val}%")),
+                                                    && c.Person != null && EF.Functions.Like(c.Person.DisplayName, contains, EscapeChar)),
                 SearchOperator.NotContains => b => b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author")
                                                     && !b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author"
-                                                    && c.Person != null && EF.Functions.Like(c.Person.DisplayName, $"%{val}%")),
+                                                    && c.Person != null && EF.Functions.Like(c.Person.DisplayName, contains, EscapeChar)),
                 SearchOperator.NotEquals  => b => b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author")
                                                     && !b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author"
                                                     && c.Person != null && EF.Functions.Collate(c.Person.DisplayName, "NOCASE") == EF.Functions.Collate(val, "NOCASE")),
                 SearchOperator.Equals     => b => b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author"
                                                     && c.Person != null && EF.Functions.Collate(c.Person.DisplayName, "NOCASE") == EF.Functions.Collate(val, "NOCASE")),
                 SearchOperator.StartsWith => b => b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author"
-                                                    && c.Person != null && EF.Functions.Like(c.Person.DisplayName, $"{val}%")),
+                                                    && c.Person != null && EF.Functions.Like(c.Person.DisplayName, startsWith, EscapeChar)),
                 SearchOperator.EndsWith   => b => b.Contributors.Any(c => c.ContributorRole != null && c.ContributorRole.Code == "Author"
-                                                    && c.Person != null && EF.Functions.Like(c.Person.DisplayName, $"%{val}")),
+                                                    && c.Person != null && EF.Functions.Like(c.Person.DisplayName, endsWith, EscapeChar)),
                 _                         => null
             },
 
@@ -166,12 +174,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => b.Publisher == null,
                 SearchOperator.IsNotEmpty => b => b.Publisher != null,
-                SearchOperator.Contains   => b => b.Publisher != null && EF.Functions.Like(b.Publisher.Name, $"%{val}%"),
-                SearchOperator.NotContains => b => b.Publisher != null && !EF.Functions.Like(b.Publisher.Name, $"%{val}%"),
+                SearchOperator.Contains   => b => b.Publisher != null && EF.Functions.Like(b.Publisher.Name, contains, EscapeChar),
+                SearchOperator.NotContains => b => b.Publisher != null && !EF.Functions.Like(b.Publisher.Name, contains, EscapeChar),
                 SearchOperator.NotEquals  => b => b.Publisher != null && EF.Functions.Collate(b.Publisher.Name, "NOCASE") != EF.Functions.Collate(val, "NOCASE"),
                 SearchOperator.Equals     => b => b.Publisher != null && EF.Functions.Collate(b.Publisher.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE"),
-                SearchOperator.StartsWith => b => b.Publisher != null && EF.Functions.Like(b.Publisher.Name, $"{val}%"),
-                SearchOperator.EndsWith   => b => b.Publisher != null && EF.Functions.Like(b.Publisher.Name, $"%{val}"),
+                SearchOperator.StartsWith => b => b.Publisher != null && EF.Functions.Like(b.Publisher.Name, startsWith, EscapeChar),
+                SearchOperator.EndsWith   => b => b.Publisher != null && EF.Functions.Like(b.Publisher.Name, endsWith, EscapeChar),
                 _                         => null
             },
 
@@ -180,12 +188,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => b.Series == null,
                 SearchOperator.IsNotEmpty => b => b.Series != null,
-                SearchOperator.Contains   => b => b.Series != null && EF.Functions.Like(b.Series.Name, $"%{val}%"),
-                SearchOperator.NotContains => b => b.Series != null && !EF.Functions.Like(b.Series.Name, $"%{val}%"),
+                SearchOperator.Contains   => b => b.Series != null && EF.Functions.Like(b.Series.Name, contains, EscapeChar),
+                SearchOperator.NotContains => b => b.Series != null && !EF.Functions.Like(b.Series.Name, contains, EscapeChar),
                 SearchOperator.NotEquals  => b => b.Series != null && EF.Functions.Collate(b.Series.Name, "NOCASE") != EF.Functions.Collate(val, "NOCASE"),
                 SearchOperator.Equals     => b => b.Series != null && EF.Functions.Collate(b.Series.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE"),
-                SearchOperator.StartsWith => b => b.Series != null && EF.Functions.Like(b.Series.Name, $"{val}%"),
-                SearchOperator.EndsWith   => b => b.Series != null && EF.Functions.Like(b.Series.Name, $"%{val}"),
+                SearchOperator.StartsWith => b => b.Series != null && EF.Functions.Like(b.Series.Name, startsWith, EscapeChar),
+                SearchOperator.EndsWith   => b => b.Series != null && EF.Functions.Like(b.Series.Name, endsWith, EscapeChar),
                 _                         => null
             },
 
@@ -194,12 +202,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => !b.Categories.Any(),
                 SearchOperator.IsNotEmpty => b => b.Categories.Any(),
-                SearchOperator.Contains   => b => b.Categories.Any(bc => bc.Category != null && EF.Functions.Like(bc.Category.Name, $"%{val}%")),
-                SearchOperator.NotContains => b => b.Categories.Any() && !b.Categories.Any(bc => bc.Category != null && EF.Functions.Like(bc.Category.Name, $"%{val}%")),
+                SearchOperator.Contains   => b => b.Categories.Any(bc => bc.Category != null && EF.Functions.Like(bc.Category.Name, contains, EscapeChar)),
+                SearchOperator.NotContains => b => b.Categories.Any() && !b.Categories.Any(bc => bc.Category != null && EF.Functions.Like(bc.Category.Name, contains, EscapeChar)),
                 SearchOperator.NotEquals  => b => b.Categories.Any() && !b.Categories.Any(bc => bc.Category != null && EF.Functions.Collate(bc.Category.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE")),
                 SearchOperator.Equals     => b => b.Categories.Any(bc => bc.Category != null && EF.Functions.Collate(bc.Category.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE")),
-                SearchOperator.StartsWith => b => b.Categories.Any(bc => bc.Category != null && EF.Functions.Like(bc.Category.Name, $"{val}%")),
-                SearchOperator.EndsWith   => b => b.Categories.Any(bc => bc.Category != null && EF.Functions.Like(bc.Category.Name, $"%{val}")),
+                SearchOperator.StartsWith => b => b.Categories.Any(bc => bc.Category != null && EF.Functions.Like(bc.Category.Name, startsWith, EscapeChar)),
+                SearchOperator.EndsWith   => b => b.Categories.Any(bc => bc.Category != null && EF.Functions.Like(bc.Category.Name, endsWith, EscapeChar)),
                 _                         => null
             },
 
@@ -208,12 +216,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => b.Format == null,
                 SearchOperator.IsNotEmpty => b => b.Format != null,
-                SearchOperator.Contains   => b => b.Format != null && EF.Functions.Like(b.Format.Name, $"%{val}%"),
-                SearchOperator.NotContains => b => b.Format != null && !EF.Functions.Like(b.Format.Name, $"%{val}%"),
+                SearchOperator.Contains   => b => b.Format != null && EF.Functions.Like(b.Format.Name, contains, EscapeChar),
+                SearchOperator.NotContains => b => b.Format != null && !EF.Functions.Like(b.Format.Name, contains, EscapeChar),
                 SearchOperator.NotEquals  => b => b.Format != null && EF.Functions.Collate(b.Format.Name, "NOCASE") != EF.Functions.Collate(val, "NOCASE"),
                 SearchOperator.Equals     => b => b.Format != null && EF.Functions.Collate(b.Format.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE"),
-                SearchOperator.StartsWith => b => b.Format != null && EF.Functions.Like(b.Format.Name, $"{val}%"),
-                SearchOperator.EndsWith   => b => b.Format != null && EF.Functions.Like(b.Format.Name, $"%{val}"),
+                SearchOperator.StartsWith => b => b.Format != null && EF.Functions.Like(b.Format.Name, startsWith, EscapeChar),
+                SearchOperator.EndsWith   => b => b.Format != null && EF.Functions.Like(b.Format.Name, endsWith, EscapeChar),
                 _                         => null
             },
 
@@ -222,12 +230,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => b.Language == null,
                 SearchOperator.IsNotEmpty => b => b.Language != null,
-                SearchOperator.Contains   => b => b.Language != null && EF.Functions.Like(b.Language.Name, $"%{val}%"),
-                SearchOperator.NotContains => b => b.Language != null && !EF.Functions.Like(b.Language.Name, $"%{val}%"),
+                SearchOperator.Contains   => b => b.Language != null && EF.Functions.Like(b.Language.Name, contains, EscapeChar),
+                SearchOperator.NotContains => b => b.Language != null && !EF.Functions.Like(b.Language.Name, contains, EscapeChar),
                 SearchOperator.NotEquals  => b => b.Language != null && EF.Functions.Collate(b.Language.Name, "NOCASE") != EF.Functions.Collate(val, "NOCASE"),
                 SearchOperator.Equals     => b => b.Language != null && EF.Functions.Collate(b.Language.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE"),
-                SearchOperator.StartsWith => b => b.Language != null && EF.Functions.Like(b.Language.Name, $"{val}%"),
-                SearchOperator.EndsWith   => b => b.Language != null && EF.Functions.Like(b.Language.Name, $"%{val}"),
+                SearchOperator.StartsWith => b => b.Language != null && EF.Functions.Like(b.Language.Name, startsWith, EscapeChar),
+                SearchOperator.EndsWith   => b => b.Language != null && EF.Functions.Like(b.Language.Name, endsWith, EscapeChar),
                 _                         => null
             },
 
@@ -236,12 +244,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => b.Rating == null,
                 SearchOperator.IsNotEmpty => b => b.Rating != null,
-                SearchOperator.Contains   => b => b.Rating != null && EF.Functions.Like(b.Rating.Name, $"%{val}%"),
-                SearchOperator.NotContains => b => b.Rating != null && !EF.Functions.Like(b.Rating.Name, $"%{val}%"),
+                SearchOperator.Contains   => b => b.Rating != null && EF.Functions.Like(b.Rating.Name, contains, EscapeChar),
+                SearchOperator.NotContains => b => b.Rating != null && !EF.Functions.Like(b.Rating.Name, contains, EscapeChar),
                 SearchOperator.NotEquals  => b => b.Rating != null && EF.Functions.Collate(b.Rating.Name, "NOCASE") != EF.Functions.Collate(val, "NOCASE"),
                 SearchOperator.Equals     => b => b.Rating != null && EF.Functions.Collate(b.Rating.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE"),
-                SearchOperator.StartsWith => b => b.Rating != null && EF.Functions.Like(b.Rating.Name, $"{val}%"),
-                SearchOperator.EndsWith   => b => b.Rating != null && EF.Functions.Like(b.Rating.Name, $"%{val}"),
+                SearchOperator.StartsWith => b => b.Rating != null && EF.Functions.Like(b.Rating.Name, startsWith, EscapeChar),
+                SearchOperator.EndsWith   => b => b.Rating != null && EF.Functions.Like(b.Rating.Name, endsWith, EscapeChar),
                 _                         => null
             },
 
@@ -250,12 +258,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => b.Status == null,
                 SearchOperator.IsNotEmpty => b => b.Status != null,
-                SearchOperator.Contains   => b => b.Status != null && EF.Functions.Like(b.Status.Name, $"%{val}%"),
-                SearchOperator.NotContains => b => b.Status != null && !EF.Functions.Like(b.Status.Name, $"%{val}%"),
+                SearchOperator.Contains   => b => b.Status != null && EF.Functions.Like(b.Status.Name, contains, EscapeChar),
+                SearchOperator.NotContains => b => b.Status != null && !EF.Functions.Like(b.Status.Name, contains, EscapeChar),
                 SearchOperator.NotEquals  => b => b.Status != null && EF.Functions.Collate(b.Status.Name, "NOCASE") != EF.Functions.Collate(val, "NOCASE"),
                 SearchOperator.Equals     => b => b.Status != null && EF.Functions.Collate(b.Status.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE"),
-                SearchOperator.StartsWith => b => b.Status != null && EF.Functions.Like(b.Status.Name, $"{val}%"),
-                SearchOperator.EndsWith   => b => b.Status != null && EF.Functions.Like(b.Status.Name, $"%{val}"),
+                SearchOperator.StartsWith => b => b.Status != null && EF.Functions.Like(b.Status.Name, startsWith, EscapeChar),
+                SearchOperator.EndsWith   => b => b.Status != null && EF.Functions.Like(b.Status.Name, endsWith, EscapeChar),
                 _                         => null
             },
 
@@ -264,12 +272,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => b.Location == null,
                 SearchOperator.IsNotEmpty => b => b.Location != null,
-                SearchOperator.Contains   => b => b.Location != null && EF.Functions.Like(b.Location.Name, $"%{val}%"),
-                SearchOperator.NotContains => b => b.Location != null && !EF.Functions.Like(b.Location.Name, $"%{val}%"),
+                SearchOperator.Contains   => b => b.Location != null && EF.Functions.Like(b.Location.Name, contains, EscapeChar),
+                SearchOperator.NotContains => b => b.Location != null && !EF.Functions.Like(b.Location.Name, contains, EscapeChar),
                 SearchOperator.NotEquals  => b => b.Location != null && EF.Functions.Collate(b.Location.Name, "NOCASE") != EF.Functions.Collate(val, "NOCASE"),
                 SearchOperator.Equals     => b => b.Location != null && EF.Functions.Collate(b.Location.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE"),
-                SearchOperator.StartsWith => b => b.Location != null && EF.Functions.Like(b.Location.Name, $"{val}%"),
-                SearchOperator.EndsWith   => b => b.Location != null && EF.Functions.Like(b.Location.Name, $"%{val}"),
+                SearchOperator.StartsWith => b => b.Location != null && EF.Functions.Like(b.Location.Name, startsWith, EscapeChar),
+                SearchOperator.EndsWith   => b => b.Location != null && EF.Functions.Like(b.Location.Name, endsWith, EscapeChar),
                 _                         => null
             },
 
@@ -278,12 +286,12 @@ public sealed class SqliteBookSearchProvider : IBookSearchProvider
             {
                 SearchOperator.IsEmpty    => b => b.Owner == null,
                 SearchOperator.IsNotEmpty => b => b.Owner != null,
-                SearchOperator.Contains   => b => b.Owner != null && EF.Functions.Like(b.Owner.Name, $"%{val}%"),
-                SearchOperator.NotContains => b => b.Owner != null && !EF.Functions.Like(b.Owner.Name, $"%{val}%"),
+                SearchOperator.Contains   => b => b.Owner != null && EF.Functions.Like(b.Owner.Name, contains, EscapeChar),
+                SearchOperator.NotContains => b => b.Owner != null && !EF.Functions.Like(b.Owner.Name, contains, EscapeChar),
                 SearchOperator.NotEquals  => b => b.Owner != null && EF.Functions.Collate(b.Owner.Name, "NOCASE") != EF.Functions.Collate(val, "NOCASE"),
                 SearchOperator.Equals     => b => b.Owner != null && EF.Functions.Collate(b.Owner.Name, "NOCASE") == EF.Functions.Collate(val, "NOCASE"),
-                SearchOperator.StartsWith => b => b.Owner != null && EF.Functions.Like(b.Owner.Name, $"{val}%"),
-                SearchOperator.EndsWith   => b => b.Owner != null && EF.Functions.Like(b.Owner.Name, $"%{val}"),
+                SearchOperator.StartsWith => b => b.Owner != null && EF.Functions.Like(b.Owner.Name, startsWith, EscapeChar),
+                SearchOperator.EndsWith   => b => b.Owner != null && EF.Functions.Like(b.Owner.Name, endsWith, EscapeChar),
                 _                         => null
             },
 

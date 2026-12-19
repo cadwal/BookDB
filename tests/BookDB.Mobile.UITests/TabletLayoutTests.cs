@@ -1,8 +1,6 @@
-using System;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
-using BookDB.Mobile.Services;
 using BookDB.Mobile.Tests;
 using BookDB.Mobile.ViewModels;
 using BookDB.Mobile.Views;
@@ -84,11 +82,11 @@ public class TabletLayoutTests : HeadlessTest
     {
         var page = new IsbnScanViewModel(
             new FakeBarcodeScanner(), ScreenRegistry.Connected(), new FakeStagingStore(),
-            new FakeDeviceSettings(), _ => { });
+            new FakeDeviceSettings(), (_, _) => { });
         var window = Phone.Show(new IsbnScanView { DataContext = page }, Phone.Landscape);
 
         var typeItIn = window.ButtonFor(page.UseManualIsbnCommand);
-        window.ScrollToBottom(typeItIn);
+        typeItIn.ScrollToBottom();
 
         Assert.True(window.IsOnScreen(typeItIn),
             $"the way to type an ISBN is off the bottom of a {Phone.Landscape.Height} px landscape screen");
@@ -105,7 +103,7 @@ public class TabletLayoutTests : HeadlessTest
         var window = Phone.Show(new HubView { DataContext = page }, Phone.Landscape);
 
         var browse = window.ButtonFor(page.BrowseCommand);
-        window.ScrollToBottom(browse);
+        browse.ScrollToBottom();
 
         Assert.True(window.IsOnScreen(browse),
             $"Browse is off the bottom of a {Phone.Landscape.Height} px landscape screen");

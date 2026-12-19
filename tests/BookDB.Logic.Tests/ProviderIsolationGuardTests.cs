@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BookDB.TestSupport;
 using Xunit;
 
 namespace BookDB.Logic.Tests;
@@ -34,8 +35,8 @@ public sealed class ProviderIsolationGuardTests
     [MemberData(nameof(Gates))]
     public void ProviderToken_StaysInHomeProject(string token, string homeProject)
     {
-        var srcDir = FindSourceDir();
-        var offenders = Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories)
+        var srcDir = Path.Combine(RepoRoot.Path, "src");
+        var offenders = SourceFiles.Under(srcDir, "*.cs")
             .Where(file => File.ReadAllText(file).Contains(token, StringComparison.Ordinal))
             .Select(file => Path.GetRelativePath(srcDir, file))
             .Where(rel => !rel.Replace('\\', '/').StartsWith(homeProject + "/", StringComparison.Ordinal))
@@ -43,18 +44,5 @@ public sealed class ProviderIsolationGuardTests
 
         Assert.True(offenders.Count == 0,
             $"'{token}' must only appear in {homeProject}. Provider-leaking files: {string.Join(", ", offenders)}");
-    }
-
-    private static string FindSourceDir()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
-        {
-            var src = Path.Combine(dir.FullName, "src");
-            if (Directory.Exists(Path.Combine(src, "BookDB.Desktop")))
-                return src;
-            dir = dir.Parent;
-        }
-        throw new InvalidOperationException("Could not locate the repository's src directory from the test base path.");
     }
 }

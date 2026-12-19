@@ -19,7 +19,7 @@ Hai già una libreria in Readerware? Non devi reinserirla:
 
 - Usa **File → Importa backup di Readerware…**, oppure il pulsante **Importa backup di Readerware** nella schermata della libreria vuota.
 - Indica alla procedura guidata un **.zip di backup** di Readerware o la **cartella di backup** estratta.
-- La procedura mostra un'anteprima di ciò che ha trovato, ti fa scegliere una raccolta di destinazione e poi importa.
+- Scegli una raccolta di destinazione; la procedura mostra un'anteprima di ciò che ha trovato, prestiti e prestatori compresi, ti chiede cosa fare dei libri che hai già e poi importa.
 
 Consulta la scheda **Guida all'importazione** per una procedura passo passo.
 
@@ -33,7 +33,7 @@ Per condividere una libreria tra dispositivi, o per usare PostgreSQL / MySQL, ap
 
 - Le **raccolte** raggruppano i tuoi libri (Narrativa, Saggistica, Fumetti …). Impostane una quando aggiungi un libro e cambiala in qualsiasi momento modificando il libro.
 - **Modifica** un libro per regolarne i dati, la copertina e i collaboratori. I nomi degli autori e degli altri collaboratori riutilizzano le persone esistenti mentre scrivi, così la stessa persona non viene duplicata.
-- **Cerca e filtra** dalla barra degli strumenti per trovare qualsiasi cosa man mano che la libreria cresce.
+- **Cerca** nella casella sopra l'elenco dei libri: trova i libri per titolo e testo, e per i nomi dei loro autori e altri contributori, la loro serie e il loro editore. **Filtra** dal pannello a sinistra.
 
 ## Dove andare adesso
 

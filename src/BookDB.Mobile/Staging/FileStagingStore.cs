@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using BookDB.Contracts;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Scanning;
 
 namespace BookDB.Mobile.Staging;
 

@@ -15,8 +15,8 @@ using Microsoft.EntityFrameworkCore;
 namespace BookDB.Data.PostgreSQL;
 
 /// <summary>
-/// PostgreSQL search: ranked full-text over the generated <c>SearchVector</c> tsvector column (replacing
-/// SQLite FTS5) and case-insensitive text/relation predicates via <c>ILIKE</c> (replacing SQLite's
+/// PostgreSQL search: full-text over the generated <c>SearchVector</c> tsvector columns of books and their people,
+/// series and publishers (replacing SQLite FTS5) and case-insensitive text/relation predicates via <c>ILIKE</c> (replacing SQLite's
 /// <c>NOCASE</c> collation). User input is wildcard-escaped so it can never inject LIKE metacharacters,
 /// and full-text tokens are stripped to lexeme-safe characters before being handed to <c>to_tsquery</c>.
 /// </summary>
@@ -30,42 +30,51 @@ public sealed class PostgresBookSearchProvider : IBookSearchProvider
 
     private readonly IDbContextFactory<BookDbContext> _factory;
 
-    private record FtsResult(int BookId);
+    private sealed record FtsResult(int BookId);
 
     public PostgresBookSearchProvider(IDbContextFactory<BookDbContext> factory)
     {
         _factory = factory;
     }
 
+    // A term's books: its own text, its people (on the book or on one of its chapters), its series, its publisher.
+    // The terms are intersected, so each may match a different one of these and every term must match one.
+    private const string TermBookIdsSql =
+        """
+        SELECT "BookId" FROM "Book" WHERE "SearchVector" @@ to_tsquery('simple', {0})
+        UNION SELECT "BookId" FROM "BookContributor"
+            WHERE "PersonId" IN (SELECT "PersonId" FROM "Person" WHERE "SearchVector" @@ to_tsquery('simple', {0}))
+        UNION SELECT volume."BookId" FROM "BookChapterContributor" contributor
+            JOIN "BookChapter" chapter ON chapter."BookChapterId" = contributor."BookChapterId"
+            JOIN "BookVolume" volume ON volume."BookVolumeId" = chapter."BookVolumeId"
+            WHERE contributor."PersonId" IN (SELECT "PersonId" FROM "Person" WHERE "SearchVector" @@ to_tsquery('simple', {0}))
+        UNION SELECT "BookId" FROM "Book"
+            WHERE "SeriesId" IN (SELECT "SeriesId" FROM "Series" WHERE "SearchVector" @@ to_tsquery('simple', {0}))
+        UNION SELECT "BookId" FROM "Book"
+            WHERE "PublisherId" IN (SELECT "PublisherId" FROM "Publisher" WHERE "SearchVector" @@ to_tsquery('simple', {0}))
+        """;
+
     public async Task<IReadOnlyList<int>> SearchBookIdsAsync(string rawQuery, CancellationToken ct)
     {
-        var tsQuery = BuildTsQuery(rawQuery);
-        if (tsQuery is null) return Array.Empty<int>();
-
-        await using var dbContext = await _factory.CreateDbContextAsync(ct);
-        var results = await dbContext.Database
-            .SqlQuery<FtsResult>($"""
-                SELECT "BookId" FROM "Book"
-                WHERE "SearchVector" @@ to_tsquery('simple', {tsQuery})
-                ORDER BY ts_rank("SearchVector", to_tsquery('simple', {tsQuery})) DESC
-                """)
-            .ToListAsync(ct);
-        return results.Select(r => r.BookId).ToList();
-    }
-
-    // Builds a prefix-matching, AND-combined tsquery (e.g. "foo:* & bar:*"). Each whitespace token is
-    // reduced to its letters/digits so no tsquery operator (&, |, !, parentheses, quotes, :) survives —
-    // the value is then safe to pass as a parameter to to_tsquery. Returns null when nothing is searchable.
-    private static string? BuildTsQuery(string rawQuery)
-    {
-        var lexemes = rawQuery
+        // Each term keeps only its letters and digits, so no tsquery operator survives into to_tsquery, and matches
+        // as a prefix.
+        var parameters = rawQuery
             .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
             .Select(SanitizeToken)
             .Where(token => token.Length > 0)
-            .Select(token => token + ":*");
+            .Select(token => (object)(token + ":*"))
+            .ToArray();
+        if (parameters.Length == 0) return Array.Empty<int>();
 
-        var joined = string.Join(" & ", lexemes);
-        return joined.Length == 0 ? null : joined;
+        // Each term's union is its own subquery: PostgreSQL binds INTERSECT tighter than UNION.
+        var sql = string.Join(" INTERSECT ",
+            parameters.Select((_, i) => $"SELECT \"BookId\" FROM ({string.Format(TermBookIdsSql, $"{{{i}}}")}) term{i}"));
+
+        await using var dbContext = await _factory.CreateDbContextAsync(ct);
+        var results = await dbContext.Database
+            .SqlQueryRaw<FtsResult>(sql, parameters)
+            .ToListAsync(ct);
+        return results.Select(r => r.BookId).ToList();
     }
 
     private static string SanitizeToken(string token)

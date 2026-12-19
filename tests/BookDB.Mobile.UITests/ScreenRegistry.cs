@@ -4,7 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using BookDB.Contracts;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Connection;
+using BookDB.Mobile.Scanning;
 using BookDB.Mobile.Staging;
 using BookDB.Mobile.Tests;
 using BookDB.Mobile.ViewModels;
@@ -42,7 +43,7 @@ internal static class ScreenRegistry
         new("Pairing", () => Control(new PairingView
         {
             DataContext = new PairingViewModel(
-                new FakeBarcodeScanner(), new FakePairingCoordinator(), new FakeDeviceSettings(),
+                new FakeBarcodeScanner(), new FakePairingCoordinator(), new FakeDeviceSettings(), TestDiagnostics.Off(),
                 new FakeNavigator()),
         })),
 
@@ -54,7 +55,7 @@ internal static class ScreenRegistry
         new("IsbnScan", () => Control(new IsbnScanView
         {
             DataContext = new IsbnScanViewModel(
-                new FakeBarcodeScanner(), Connected(), new FakeStagingStore(), new FakeDeviceSettings(), _ => { }),
+                new FakeBarcodeScanner(), Connected(), new FakeStagingStore(), new FakeDeviceSettings(), (_, _) => { }),
         })),
 
         new("BookBuilder", () => Control(new BookBuilderView
@@ -113,10 +114,53 @@ internal static class ScreenRegistry
             return (Control)new BookDetailView { DataContext = page };
         }),
 
+        new("BookDetailWithAuthorLinks", async () =>
+        {
+            var desktop = new StubScannerService();
+            desktop.Details[7] = new BookDetail
+            {
+                Found = true,
+                BookId = 7,
+                Title = "Kallocain",
+                Authors = "Martin Luther King, Jr., Karin Boye",
+                AuthorRefs =
+                [
+                    new PersonRef { PersonId = 4, Name = "Martin Luther King, Jr." },
+                    new PersonRef { PersonId = 12, Name = "Karin Boye" },
+                ],
+                Format = "Hardcover",
+            };
+
+            var page = new BookDetailViewModel(Connected(desktop), 7, "Kallocain", _ => { });
+            await page.LoadCommand.ExecuteAsync(null);
+            return (Control)new BookDetailView { DataContext = page };
+        }),
+
+        new("BrowseByAuthor", async () =>
+        {
+            var desktop = new StubScannerService();
+            desktop.Pages.Add(new BookPage
+            {
+                TotalCount = 1,
+                Books = [new BookSummary { BookId = 7, Title = "Kallocain", Authors = "Karin Boye" }],
+            });
+
+            var page = new BrowseViewModel(
+                Connected(desktop), new FakeBarcodeScanner(), new FakeDeviceSettings(), (_, _) => { },
+                _ => Task.CompletedTask, new PersonRef { PersonId = 12, Name = "Karin Boye" });
+            await page.LoadCommand.ExecuteAsync(null);
+            return (Control)new BrowseView { DataContext = page };
+        }),
+
         new("Settings", () => Control(new SettingsView
         {
             DataContext = new SettingsViewModel(
-                Connected(), new FakeIdentityStore(paired: true), new FakeNavigator()),
+                Connected(), new FakeIdentityStore(paired: true), new FakeNavigator(), TestDiagnostics.Off(), new FakeFileSharer(), new FakePackagedFiles()),
+        })),
+
+        new("Licenses", () => Control(new LicensesView
+        {
+            DataContext = new LicensesViewModel(new FakePackagedFiles()),
         })),
 
         new("CameraAccessNotice", () =>
@@ -158,13 +202,13 @@ internal static class ScreenRegistry
     public static PageFactories Pages() => new()
     {
         Pairing = navigator => new PairingViewModel(
-            new FakeBarcodeScanner(), new FakePairingCoordinator(), new FakeDeviceSettings(), navigator),
+            new FakeBarcodeScanner(), new FakePairingCoordinator(), new FakeDeviceSettings(), TestDiagnostics.Off(), navigator),
         Hub = navigator => new HubViewModel(navigator, Batch()),
-        Settings = navigator => new SettingsViewModel(Connected(), new FakeIdentityStore(paired: true), navigator),
+        Settings = navigator => new SettingsViewModel(Connected(), new FakeIdentityStore(paired: true), navigator, TestDiagnostics.Off(), new FakeFileSharer(), new FakePackagedFiles()),
         Browse = _ => new BrowseViewModel(
             Connected(), new FakeBarcodeScanner(), new FakeDeviceSettings(), (_, _) => { }, _ => Task.CompletedTask),
         Scan = _ => new IsbnScanViewModel(
-            new FakeBarcodeScanner(), Connected(), Batch(), new FakeDeviceSettings(), _ => { }),
+            new FakeBarcodeScanner(), Connected(), Batch(), new FakeDeviceSettings(), (_, _) => { }),
         Batch = navigator => new BatchTrayViewModel(
             Batch(), Connected(), navigator, _ => new HubViewModel(navigator, Batch()), () => { }),
     };

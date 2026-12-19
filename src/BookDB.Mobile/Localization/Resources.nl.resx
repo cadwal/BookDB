@@ -178,6 +178,30 @@
   <data name="Settings_AppVersion" xml:space="preserve">
     <value>App-versie</value>
   </data>
+  <data name="Settings_Diagnostics" xml:space="preserve">
+    <value>Loggen hoe deze telefoon de computer vindt en bereikt</value>
+  </data>
+  <data name="Settings_DiagnosticsCaption" xml:space="preserve">
+    <value>Houdt op deze telefoon een logboek bij van elke zoekactie naar de computer, het antwoord of de stilte die volgde en elke verbinding. Boeken, foto’s, koppelcodes, certificaten en sleutels worden nooit gelogd, en het logboek verlaat de telefoon alleen als je het deelt.</value>
+  </data>
+  <data name="Settings_DiagnosticsNotSaved" xml:space="preserve">
+    <value>De wijziging kon niet op deze telefoon worden opgeslagen.</value>
+  </data>
+  <data name="Settings_DiagnosticsHeading" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="Settings_ShareLog" xml:space="preserve">
+    <value>Logboek delen</value>
+  </data>
+  <data name="Settings_ShareLogFailed" xml:space="preserve">
+    <value>Het logboek kon niet worden gedeeld.</value>
+  </data>
+  <data name="Licenses_Title" xml:space="preserve">
+    <value>Opensourcelicenties</value>
+  </data>
+  <data name="Licenses_Missing" xml:space="preserve">
+    <value>In deze build van de app ontbreken enkele licentiebestanden.</value>
+  </data>
   <data name="Settings_CheckConnection" xml:space="preserve">
     <value>Verbinding controleren</value>
   </data>
@@ -223,6 +247,12 @@
   <data name="Scan_NothingRead" xml:space="preserve">
     <value>Er is geen streepjescode gelezen.</value>
   </data>
+  <data name="Scan_ProductCode" xml:space="preserve">
+    <value>Dit is een productcode, geen ISBN. Het ISBN is de streepjescode die met 978 of 979 begint, meestal op de achterkant.</value>
+  </data>
+  <data name="Scan_TypedNotAnIsbn" xml:space="preserve">
+    <value>Dit is geen ISBN. Een ISBN heeft 13 cijfers en begint met 978 of 979, of heeft 10 tekens. Controleer het getypte nummer.</value>
+  </data>
   <data name="Scan_Continuing" xml:space="preserve">
     <value>Verder…</value>
   </data>
@@ -236,10 +266,25 @@
     <value>{0} · {1}</value>
   </data>
   <data name="Scan_AlreadyInBatch" xml:space="preserve">
-    <value>Staat al in de batch — nog een keer scannen zet er een tweede exemplaar bij.</value>
+    <value>Staat al in de batch. Als je het niet ongedaan maakt, komt er een tweede exemplaar bij.</value>
   </data>
   <data name="Scan_NotChecked" xml:space="preserve">
     <value>Niet gecontroleerd — geen computer om het aan te vragen.</value>
+  </data>
+  <data name="Scan_NotFound" xml:space="preserve">
+    <value>Geen enkele bron had een treffer voor dit ISBN</value>
+  </data>
+  <data name="Scan_NoAnswerInTime" xml:space="preserve">
+    <value>Niet gecontroleerd — de computer antwoordde niet op tijd.</value>
+  </data>
+  <data name="Scan_Unreachable" xml:space="preserve">
+    <value>Niet gecontroleerd — de computer is niet bereikbaar. Controleren werkt alleen op je thuisnetwerk of via een VPN daarnaartoe.</value>
+  </data>
+  <data name="Scan_KeyboardLetters" xml:space="preserve">
+    <value>ABC</value>
+  </data>
+  <data name="Scan_KeyboardDigits" xml:space="preserve">
+    <value>123</value>
   </data>
   <data name="Scan_UntitledBook" xml:space="preserve">
     <value>dit boek</value>
@@ -251,19 +296,16 @@
     <value>Richt de camera op de streepjescode</value>
   </data>
   <data name="Camera_PairingInstruction" xml:space="preserve">
-    <value>Richt de camera op de koppelcode op uw computer</value>
+    <value>Richt de camera op de koppelcode op je computer</value>
   </data>
   <data name="Camera_PairingRationale" xml:space="preserve">
-    <value>BookDB gebruikt de camera om de koppelcode op uw computer te lezen. Er wordt niets gefotografeerd en niets verlaat uw lokale netwerk.</value>
+    <value>BookDB gebruikt de camera om de koppelcode op je computer te lezen. Er wordt niets gefotografeerd en niets verlaat je lokale netwerk.</value>
   </data>
   <data name="Camera_Close" xml:space="preserve">
     <value>Sluiten</value>
   </data>
   <data name="Camera_Torch" xml:space="preserve">
     <value>Flits</value>
-  </data>
-  <data name="Camera_PermissionRationale" xml:space="preserve">
-    <value>BookDB heeft de camera nodig om streepjescodes te lezen.</value>
   </data>
   <data name="Builder_IsbnLabel" xml:space="preserve">
     <value>ISBN {0}</value>
@@ -328,14 +370,11 @@
   <data name="Batch_IsbnTail" xml:space="preserve">
     <value>…{0}</value>
   </data>
-  <data name="Batch_PhotoCount" xml:space="preserve">
+  <data name="Batch_PhotoCount_One" xml:space="preserve">
+    <value>{0} foto</value>
+  </data>
+  <data name="Batch_PhotoCount_Other" xml:space="preserve">
     <value>{0} foto's</value>
-  </data>
-  <data name="Batch_PhotoCountOne" xml:space="preserve">
-    <value>1 foto</value>
-  </data>
-  <data name="Batch_NoPhotos" xml:space="preserve">
-    <value>Geen foto's</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
     <value>Bewerken</value>
@@ -352,11 +391,14 @@
   <data name="Batch_Cancel" xml:space="preserve">
     <value>Annuleren</value>
   </data>
-  <data name="Batch_Upload" xml:space="preserve">
+  <data name="Batch_Upload_One" xml:space="preserve">
+    <value>{0} item uploaden</value>
+  </data>
+  <data name="Batch_Upload_Other" xml:space="preserve">
     <value>{0} items uploaden</value>
   </data>
   <data name="Batch_OfflineReason" xml:space="preserve">
-    <value>De computer is niet bereikbaar, dus er kan nog niets worden verstuurd. De batch is veilig — die wacht hier tot je weer op hetzelfde netwerk zit.</value>
+    <value>De computer is niet bereikbaar, dus er kan nog niets worden verstuurd. Versturen werkt alleen op je thuisnetwerk of via een VPN daarnaartoe; de batch is veilig en wacht hier tot dan.</value>
   </data>
   <data name="Batch_Empty" xml:space="preserve">
     <value>Er wacht niets op verzending</value>
@@ -364,13 +406,19 @@
   <data name="Batch_EmptyHint" xml:space="preserve">
     <value>Scan je eerste boek, dan verschijnt het hier.</value>
   </data>
-  <data name="Hub_BatchItems" xml:space="preserve">
+  <data name="Hub_BatchItems_One" xml:space="preserve">
+    <value>Batch · {0} item</value>
+  </data>
+  <data name="Hub_BatchItems_Other" xml:space="preserve">
     <value>Batch · {0} items</value>
   </data>
   <data name="Upload_Title" xml:space="preserve">
     <value>Versturen</value>
   </data>
-  <data name="Upload_Running" xml:space="preserve">
+  <data name="Upload_Running_One" xml:space="preserve">
+    <value>{0} boek wordt verstuurd…</value>
+  </data>
+  <data name="Upload_Running_Other" xml:space="preserve">
     <value>{0} boeken worden verstuurd…</value>
   </data>
   <data name="Upload_Completed" xml:space="preserve">
@@ -380,7 +428,7 @@
     <value>De verbinding viel halverwege weg. Er is niets verloren — wat niet is aangekomen, staat nog in de batch.</value>
   </data>
   <data name="Upload_Offline" xml:space="preserve">
-    <value>De computer is niet bereikbaar, dus er is niets verstuurd. De batch is onaangeroerd.</value>
+    <value>De computer is niet bereikbaar, dus er is niets verstuurd. Versturen werkt alleen op je thuisnetwerk of via een VPN daarnaartoe. De batch is onaangeroerd.</value>
   </data>
   <data name="Upload_NothingStaged" xml:space="preserve">
     <value>Er was niets te versturen.</value>
@@ -457,7 +505,10 @@
   <data name="Browse_Untitled" xml:space="preserve">
     <value>Zonder titel</value>
   </data>
-  <data name="Browse_ResultCount" xml:space="preserve">
+  <data name="Browse_ResultCount_One" xml:space="preserve">
+    <value>{0} boek</value>
+  </data>
+  <data name="Browse_ResultCount_Other" xml:space="preserve">
     <value>{0} boeken</value>
   </data>
   <data name="Browse_Empty" xml:space="preserve">
@@ -467,7 +518,7 @@
     <value>Probeer minder woorden, of een andere collectie.</value>
   </data>
   <data name="Browse_Offline" xml:space="preserve">
-    <value>Bladeren vereist je computer. Controleer of die aan staat en op hetzelfde netwerk zit.</value>
+    <value>Bladeren vereist je computer, dus het werkt alleen op je thuisnetwerk of via een VPN daarnaartoe. Controleer of de computer aan staat.</value>
   </data>
   <data name="Browse_Retry" xml:space="preserve">
     <value>Opnieuw proberen</value>
@@ -486,6 +537,12 @@
   </data>
   <data name="Browse_ClearScan" xml:space="preserve">
     <value>Terug naar bladeren</value>
+  </data>
+  <data name="Browse_ByAuthor" xml:space="preserve">
+    <value>Boeken van {0}</value>
+  </data>
+  <data name="Browse_ShowAllBooks" xml:space="preserve">
+    <value>Alle boeken tonen</value>
   </data>
   <data name="Browse_NothingRead" xml:space="preserve">
     <value>Er is geen streepjescode gelezen.</value>

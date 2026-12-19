@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using BookDB.Logic.Import;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Logic.Tests.Import;
 
@@ -26,7 +27,7 @@ public class ReaderwareDbExportServiceTests : IDisposable
 
     private string CreateTempDir()
     {
-        var dir = Path.Combine(Path.GetTempPath(), $"rwexport_test_{Guid.NewGuid():N}");
+        var dir = Path.Combine(TestTemp.Root, $"rwexport_test_{Guid.NewGuid():N}");
         Directory.CreateDirectory(dir);
         _tempDirs.Add(dir);
         return dir;
@@ -108,7 +109,7 @@ public class ReaderwareDbExportServiceTests : IDisposable
         Assert.Equal("Comma, and\nnewline", result.Books[1].Title);
         // Null token became an empty title.
         Assert.Equal(string.Empty, result.Books[2].Title);
-        Assert.DoesNotContain(result.Warnings, w => w.Contains("DBCATALOG40"));
+        Assert.DoesNotContain(result.Warnings, w => w.Kind == ImportMessageKind.VersionFileMissing);
     }
 
     [Fact]

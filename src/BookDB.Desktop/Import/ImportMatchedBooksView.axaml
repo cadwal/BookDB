@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:import="using:BookDB.Desktop.Import"
+             xmlns:res="using:BookDB.Desktop.Localization"
+             x:Class="BookDB.Desktop.Import.ImportMatchedBooksView"
+             x:DataType="import:ImportMatchedBooksViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="16,12,16,8">
+
+        <TextBlock Grid.Row="0" Text="{Binding Heading}" FontSize="14" FontWeight="SemiBold"/>
+
+        <StackPanel Grid.Row="1" Margin="0,12,0,0" Spacing="4">
+            <TextBlock Text="{x:Static res:Resources.Import_Matched_Choice}"/>
+            <RadioButton GroupName="ImportPolicy"
+                         Content="{x:Static res:Resources.ImportPolicy_AddNewOnly}"
+                         IsChecked="{Binding IsAddNewOnly}"/>
+            <RadioButton GroupName="ImportPolicy"
+                         Content="{x:Static res:Resources.ImportPolicy_FillMissing}"
+                         IsChecked="{Binding IsFillMissing}"/>
+            <RadioButton GroupName="ImportPolicy"
+                         Content="{x:Static res:Resources.ImportPolicy_Overwrite}"
+                         IsChecked="{Binding IsOverwrite}"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock Text="{x:Static res:Resources.Import_Matched_AddNewOnlyNote}"
+                       IsVisible="{Binding IsAddNewOnly}" TextWrapping="Wrap"/>
+            <TextBlock Text="{x:Static res:Resources.Import_Matched_OverwriteNote}"
+                       IsVisible="{Binding IsOverwrite}" TextWrapping="Wrap"/>
+            <TextBlock Text="{x:Static res:Resources.Import_Matched_NothingToFill}"
+                       IsVisible="{Binding ShowNothingToFill}" TextWrapping="Wrap"/>
+            <TextBlock Text="{x:Static res:Resources.Import_Matched_WillBeFilled}"
+                       IsVisible="{Binding ShowFills}" FontWeight="SemiBold"/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="3"
+                  Margin="0,8,0,0"
+                  IsVisible="{Binding ShowFills}"
+                  ItemsSource="{Binding Fills}"
+                  IsReadOnly="True"
+                  CanUserReorderColumns="False"
+                  CanUserResizeColumns="True"
+                  AutoGenerateColumns="False">
+            <!-- A text column's cell already insets its text by the header's 12; the app-wide cell
+                 padding would double that and clip the narrow columns. -->
+            <DataGrid.Styles>
+                <Style Selector="DataGridCell">
+                    <Setter Property="Padding" Value="0,8" />
+                </Style>
+            </DataGrid.Styles>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Matched_Column_Book}" Binding="{Binding Book}" Width="2*"/>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Matched_Column_Field}" Binding="{Binding Field}" Width="*"/>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Matched_Column_Value}" Binding="{Binding Value}" Width="2*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <DataGrid Grid.Row="3"
+                  Margin="0,8,0,0"
+                  IsVisible="{Binding ShowMatchedBooks}"
+                  ItemsSource="{Binding MatchedBooks}"
+                  IsReadOnly="True"
+                  CanUserReorderColumns="False"
+                  CanUserResizeColumns="True"
+                  AutoGenerateColumns="False">
+            <DataGrid.Styles>
+                <Style Selector="DataGridCell">
+                    <Setter Property="Padding" Value="0,8" />
+                </Style>
+            </DataGrid.Styles>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Step2_Column_Title}" Binding="{Binding Title}" Width="*"/>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Step2_Column_Isbn}" Binding="{Binding Isbn}" Width="130"/>
+                <DataGridTextColumn Header="{x:Static res:Resources.Import_Step2_Column_Author}" Binding="{Binding AuthorDisplay}" Width="150"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

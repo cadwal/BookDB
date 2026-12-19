@@ -26,6 +26,24 @@
         <TextBlock Text="{x:Static res:Resources.Detail_Missing}" TextWrapping="Wrap"
                    IsVisible="{Binding IsMissing}"/>
 
+        <!-- The Authors field, one link per person, in the field list's own label-and-value layout. -->
+        <Grid ColumnDefinitions="Auto,*" Margin="0,6,0,0" IsVisible="{Binding HasAuthorLinks}">
+          <TextBlock Text="{x:Static res:Resources.Detail_Field_Authors}" Opacity="0.7" Margin="0,0,12,0"
+                     VerticalAlignment="Top" Padding="0,8,0,0"/>
+          <ItemsControl Grid.Column="1" ItemsSource="{Binding Authors}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DetailAuthorViewModel">
+                <Button Command="{Binding OpenCommand}" HorizontalAlignment="Right"
+                        Background="Transparent" BorderThickness="0" Padding="0,8">
+                  <TextBlock Text="{Binding Name}" TextAlignment="Right" TextWrapping="Wrap"
+                             TextDecorations="Underline"
+                             Foreground="{DynamicResource SystemControlForegroundAccentBrush}"/>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+
         <ItemsControl ItemsSource="{Binding Fields}" Margin="0,6,0,0">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:DetailFieldViewModel">

@@ -4,7 +4,7 @@ using System.Security.Authentication;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Data.Interfaces;
-using BookDB.Models;
+using BookDB.Models.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microting.EntityFrameworkCore.MySql.Infrastructure;
 using MySqlConnector;

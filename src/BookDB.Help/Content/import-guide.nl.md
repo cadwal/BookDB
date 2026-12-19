@@ -1,78 +1,127 @@
 # Importgids
 
-BookDB kan je bestaande boekenverzameling importeren vanuit een Readerware-back-up — als back-up zip-bestand of als uitgepakte back-upmap.
+BookDB kan je bestaande boekencollectie importeren uit een Readerware-back-up — het zip-bestand van de back-up zelf of de uitgepakte back-upmap. Je boeken komen over met hun omslagen, bijdragers, categorieën, uitleningen en leners, en met hun delen en hoofdstukken.
 
-## Stroom van de importwizard
+## Verloop van de importwizard
 
-1. **Bestandsselectie** — Kies een back-up .zip-bestand of uitgepakte back-upmap
-2. **Droge-run voorbeeld** — Aantal records, velddekking, duplicaten
-3. **Instellingen** — Stel doelcollectie en importopties in
-4. **Importvoortgang** — Bekijk de voortgang terwijl records worden geïmporteerd
-5. **Rapportoverzicht** — Bekijk het resultatenoverzicht
+1. **Back-upbestand selecteren** — Kies een back-up-zip of uitgepakte map, en de collectie waarin je importeert
+2. **Import voorbeeld** — Zie wat de back-up bevat voordat er iets wordt geschreven
+3. **Boeken die al in je bibliotheek staan** — Kies wat er gebeurt met boeken die je al hebt (alleen getoond als die er zijn)
+4. **Import bevestigen** — Controleer de samenvatting en beantwoord de vragen over valuta's
+5. **Importeren** — Volg de voortgang terwijl records worden geïmporteerd
+6. **Import voltooid** — Bekijk het resultaat
 
-## Stap-voor-stap instructies
+## Stapsgewijze instructies
 
 ## Stap 1 — Een bestand selecteren
 
-Open de importwizard via **Bestand > Readerware-back-up importeren…** of de werkbalk.
+Open de importwizard via **Bestand > Readerware-back-up importeren…**.
 
-Klik op **Bladeren** en selecteer een van de volgende:
-- Een Readerware **back-up zip** (.zip) — een back-uparchief gemaakt met de *Back-up*-functie van Readerware
-- Een Readerware **back-upmap** — de uitgepakte inhoud van zo'n zip
+Klik op **Bladeren naar back-up-zip…** of **Back-upmap selecteren…** en kies een van de volgende:
+- Een Readerware-**back-up-zip** (.zip) — een back-uparchief gemaakt met de *Backup*-functie van Readerware
+- Een Readerware-**back-upmap** — de uitgepakte inhoud van zo'n zip
 
-Klik op **Volgende** om door te gaan naar de voorvertoning.
+Kies de **collectie** waarin de nieuwe boeken komen, of typ een naam en klik op **Aanmaken** om een nieuwe te maken.
 
-## Stap 2 — Droge run voorvertoning
+Klik op **Volgende** om het voorbeeld te zien.
 
-Voordat gegevens worden geschreven, analyseert BookDB de back-up en toont:
-- **Aantal records** — hoeveel boeken zijn gevonden
-- **Velddekking** — welke velden zijn gedetecteerd en hoeveel records elk veld hebben ingevuld
-- **Dubbele ISBN's** — ISBN's die al in je collectie bestaan
-- **Coderingsproblemen** — tekencoderingsproblemen gevonden in het bestand
+## Stap 2 — Voorbeeld
 
-Bekijk de voorvertoning zorgvuldig. Er worden geen gegevens geïmporteerd totdat je bevestigt in Stap 4.
+Voordat er iets wordt geschreven, leest BookDB de back-up en toont:
+- **Totaal aantal records** — hoeveel boeken er zijn gevonden
+- **Met ISBN** en **Zonder ISBN**
+- **Al in je bibliotheek** — boeken die je al hebt (zie stap 3)
+- **Met omslag**
+- **Uitleningen** en **Leners** — hoeveel er overkomen
+- **Voorbeeldrijen** — boeken uit de back-up, met hun titel, auteur, ISBN en omslag
 
-Klik op **Volgende** om door te gaan naar de importinstellingen.
+Alles in de back-up wat niet kan overkomen zoals het is geschreven, wordt in het voorbeeld gemarkeerd: klik op de regel om de details te zien. Zie *Wat de import je vertelt* hieronder.
 
-## Stap 3 — Importopties
+Er worden geen gegevens geïmporteerd totdat je in de bevestigingsstap op **Importeren** klikt.
 
-**Doelcollectie** — kies aan welke collectie (Fictie, Non-fictie, Comics, enz.) de geïmporteerde boeken worden toegewezen. Je kunt dit later wijzigen door afzonderlijke boeken te bewerken.
+## Stap 3 — Boeken die al in je bibliotheek staan
 
-**Afhandeling van duplicaten** — als een boek met hetzelfde ISBN al in je collectie bestaat, kan BookDB:
-- Het duplicaat overslaan (standaard)
-- Het bestaande record overschrijven
-- Je elke keer vragen
+Een boek uit de back-up staat al in je bibliotheek als het hetzelfde ISBN heeft als een van jouw boeken. Een boek zonder ISBN, of waarvan je het ISBN na het importeren hebt verbeterd of toegevoegd, wordt herkend aan de titel en de dag waarop het is ingevoerd. Dezelfde back-up twee keer importeren voegt daarom niets twee keer toe.
 
-Klik op **Volgende** om de import te starten.
+Deze stap verschijnt alleen als sommige boeken er al zijn. Kies wat er met ze gebeurt:
 
-## Stap 4 — Importvoortgang
+- **Aanvullen wat ontbreekt** (de standaard) — elk leeg veld wordt aangevuld uit de back-up, en ook elke lijst waarvan het boek niets heeft: bijdragers, categorieën, afbeeldingen van een type dat het mist, delen en hoofdstukken, en uitleningen. Niets wat je hebt ingevuld of gewijzigd wordt overschreven. De stap toont, boek voor boek, elk veld dat wordt aangevuld en de waarde ervan, voordat er iets wordt geschreven.
+- **Alleen nieuwe boeken toevoegen** — deze boeken blijven zoals ze zijn. Hun uitleningen komen wel over.
+- **Overschrijven met de waarden uit de back-up** — elke waarde die de back-up bevat, vervangt die van de bibliotheek.
 
-BookDB importeert records in batches. De voortgangsbalk toont:
-- Hoeveel records zijn verwerkt
-- Records die zijn overgeslagen of mislukt
+Je keuze wordt onthouden voor de volgende import. Je kunt hem ook instellen via **Instellingen > Importeren**, bij *Boeken die al in je bibliotheek staan*.
 
-Je kunt de import op elk moment annuleren. Gedeeltelijk geïmporteerde records worden behouden.
+Zo krijgt een bibliotheek die met een eerdere versie van BookDB is geïmporteerd wat deze versie overbrengt: importeer dezelfde back-up opnieuw en vul aan wat ontbreekt.
 
-## Stap 5 — Importrapport
+## Stap 4 — Bevestigen
+
+De bevestigingsstap toont de samenvatting en de boeken die worden toegevoegd. Klik op **Importeren** om te beginnen.
+
+## Valuta's
+
+Readerware slaat bij elk boek een valutasymbool op, zoals `$` of `kr`, niet de valuta zelf, en één symbool staat voor veel valuta's. Voordat de import begint, toont BookDB elk symbool dat je geprijsde boeken hebben, met hoeveel boeken het hebben, en vraagt welke valuta het betekent. Een symbool dat een valutacode is, of dat het eigen symbool van de standaardvaluta van je bibliotheek is, wordt voor je beantwoord. **Importeren** blijft onbeschikbaar totdat elk symbool een antwoord heeft.
+
+Een prijs die Readerware als 0.00 schreef, komt over als geen prijs: Readerware schrijft 0.00 in prijzen die niemand heeft ingevoerd. Hetzelfde geldt voor een artikelwaarde, Amazon-prijs of verkoopranglijst van nul. Een verkoopprijs van nul naast een verkoopdatum, of een artikelwaarde van nul naast een waarderingsdatum, blijft bewaard, omdat iemand die heeft ingevoerd.
+
+Een bibliotheek die vóór BookDB 4.2 is geïmporteerd, kan USD naast elke prijs tonen, en 0.00 waar geen prijs is ingevoerd. **Extra › Onderhoud › Valuta's** verhelpt beide: daar staat elke valuta die je prijzen hebben, kun je een valuta in de hele bibliotheek door een andere vervangen (de bedragen worden niet omgerekend) en kun je de nulprijzen wissen. Elke wijziging maakt eerst een veiligheidsback-up.
+
+## Stap 5 — Importvoortgang
+
+BookDB importeert records in batches. De voortgangsbalk toont hoeveel records zijn verwerkt.
+
+Je kunt op elk moment op **Import annuleren** klikken. De boeken die al zijn geïmporteerd, blijven bewaard.
+
+## Stap 6 — Importrapport
 
 Het eindrapport toont:
-- **Geïmporteerde records** — succesvol opgeslagen in de database
-- **Overgeslagen records** — duplicaten of records met fouten
-- **Ontbrekende velden** — velden die leeg waren in het importbestand
-- **Coderingsproblemen** — tekenproblemen die zijn opgetreden
+- **Geïmporteerd** — nieuw toegevoegde boeken
+- **Bijgewerkt** en **Aangevuld uit de back-up** — boeken die je al had, en wat ze erbij kregen
+- **Overgeslagen**
+- **Gemarkeerd (geen ISBN)**
+- **Toegevoegde leners** en **Toegevoegde uitleningen**, en die al in de bibliotheek stonden
+- **Fouten** en **Opmerkingen** — zie *Wat de import je vertelt*
 
-Klik op **Voltooien** om de wizard te sluiten. Je boekenlijst wordt automatisch vernieuwd.
+Je boekenlijst wordt vernieuwd als de wizard sluit.
+
+## Uitleningen en leners
+
+Elke uitlening komt over gekoppeld aan het boek en de lener, met de uitleendatum, de vervaldatum en de terugbrengdatum. Een uitlening met een terugbrengdatum komt over als teruggebracht; een zonder is nog uitgeleend.
+
+Elke lener komt over met wat Readerware je laat invullen: voor- en achternaam, ID, status, e-mail, beide telefoonnummers, fax, organisatie, beide adresregels, plaats, provincie of staat en postcode. Een lener die al in de bibliotheek staat, wordt niet dubbel toegevoegd.
+
+## Delen en hoofdstukken
+
+De delen en hoofdstukken van een boek komen over met alles wat Readerware ervan bewaart: de titel van elk deel, en de titel, auteur, illustrator, vertaler, redacteur, beoordeling, favoriet, aantal keer gelezen, opmerkingen en link van elk hoofdstuk. Je ziet ze op het tabblad **Inhoud** in het venster **Volledige details** van het boek.
+
+Readerware geeft elk boek een standaarddeel met lege hoofdstukken. Die blijven achter: een hoofdstuk komt alleen over als het een titel, een persoon, een beoordeling, favoriet, een aantal keer gelezen, opmerkingen of een link heeft, en een deel alleen als het een titel of zo'n hoofdstuk heeft.
+
+Een boek dat al in je bibliotheek staat en delen heeft, houdt zijn eigen delen, en het rapport meldt dat.
+
+## Velden
+
+Naast de gewone velden van een boek brengt de import de streepjescode, het eigen nummer, de staat van het omslag, de verkoopprijs en verkoopdatum, *koper wacht*, het gewicht met zijn eenheid (bijvoorbeeld 7,8 ounces) en het Lexile-niveau zoals Readerware het schreef ("710L", "AD590L") over. De datum **Bijgewerkt** van een boek is de datum waarop Readerware het voor het laatst bijwerkte, niet het tijdstip van de import.
+
+## Wat de import je vertelt
+
+De import laat nooit iets stilletjes vallen. In het voorbeeld en het rapport noemt hij:
+- Een waarde die hij niet kan lezen, zoals een datum, prijs of getal dat niet klopt, met het boek en het veld.
+- Een waarde in een Readerware-kolom waarvoor BookDB geen plek heeft, en een kolom die hij niet kent.
+- Een lijstitem, zoals een uitgever of een locatie, waarnaar een boek verwijst maar dat de back-up niet bevat.
+- Een uitlening waarvan het boek of de lener niet is overgekomen.
+
+De eigen boekhouding van Readerware (de recordindeling, de data van de laatste uitvoering, de standaardrollen van een persoon en het formaatstempel van de back-up) wordt bewust weggelaten en niet genoemd.
 
 ## Ondersteunde bestandsindelingen
 
 | Indeling | Gemaakt door | Opmerkingen |
 |----------|-------------|-------------|
-| Zip | Readerware > Back-up | Back-uparchief met boekengegevens en omslagafbeeldingen |
-| Map | Pak de zip uit | De uitgepakte inhoud van een Readerware back-up zip |
+| Zip | Readerware > Backup | Back-uparchief met boekgegevens en omslagafbeeldingen |
+| Map | De zip uitpakken | De uitgepakte inhoud van een Readerware-back-up-zip |
+| Actieve database | Readerware (de `.rw4`-map) | Direct geconverteerd — zie *Importeren uit een actieve Readerware-database* hieronder |
 
 ## Omslagafbeeldingen
 
-Omslagafbeeldingen ingebed in het back-uparchief worden automatisch geïmporteerd en gekoppeld aan elk boek.
+Omslagafbeeldingen in het back-uparchief worden automatisch geïmporteerd en aan elk boek gekoppeld. Omslagen in **JPEG, PNG, GIF en BMP** worden ondersteund.
 
 ## Meerdere afbeeldingen van hetzelfde type
 
@@ -95,7 +144,7 @@ Als je geen back-up hebt maar nog wel je actieve Readerware-database (de `.rw4`-
 1. Open **Bestand > Readerware-database importeren…**.
 2. Klik op **Bladeren** en selecteer je `.rw4`-databasemap.
 3. Klik op **Converteren**. BookDB kopieert eerst de database — je origineel wordt nooit geopend of gewijzigd — en converteert die naar een back-upmap.
-4. Klik na het voltooien van de conversie op **Importwizard openen** om verder te gaan met dezelfde stappen voor voorbeeld, instellingen en import die hierboven zijn beschreven.
+4. Klik na het voltooien van de conversie op **Importwizard openen** om verder te gaan met dezelfde stappen die hierboven zijn beschreven. Uitleningen en leners komen over zoals uit een back-up.
 
 Dit vereist een eenmalige instelling: stel de map met HSQLDB- en Java-hulpprogramma's in via **Instellingen > Importeren**. Die map moet `jre\bin\java.exe` en `lib\hsqldb.jar` bevatten.
 
@@ -105,8 +154,8 @@ Deze functie ondersteunt **Readerware 4**-databases — de `DBCATALOG40`-indelin
 
 ## Probleemoplossing
 
-**"Geen records gevonden"** — Het bestand is mogelijk leeg of geen geldige Readerware-back-up. Controleer of het is gemaakt met de Back-up functie van Readerware, niet een export.
+**"Dit is geen Readerware-back-up"** — Het bestand of de map heeft geen boekenbestand van Readerware. Kies het zipbestand van de back-up, of de map waarin het is uitgepakt, gemaakt met de back-upfunctie van Readerware en niet met een export.
 
-**"Coderingsproblemen gedetecteerd"** — BookDB verwerkt tekencodering automatisch. Als je verminkte tekens ziet in de voorvertoning, is het back-upbestand mogelijk beschadigd — probeer een nieuwe back-up te maken vanuit Readerware.
+**Onleesbare tekens in het voorbeeld** — BookDB verwerkt de tekencodering van Readerware zelf. Als titels er nog steeds verkeerd uitzien, is de back-up mogelijk beschadigd — probeer een nieuwe back-up te maken in Readerware.
 
-**Veel duplicaten worden weergegeven** — Als je al boeken hebt geïmporteerd via ISBN-opzoeken, verschijnen deze als duplicaten. Kies "Overslaan" om te voorkomen dat je handmatig beoordeelde records worden overschreven.
+**Veel boeken staan al in je bibliotheek** — Als je deze back-up al hebt geïmporteerd, of sommige boeken eruit via ISBN-zoeken hebt toegevoegd, worden ze gevonden en niet opnieuw toegevoegd. Kies **Aanvullen wat ontbreekt** om alles te houden wat je hebt bewerkt, of **Alleen nieuwe boeken toevoegen** om die boeken ongemoeid te laten.

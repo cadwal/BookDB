@@ -2,16 +2,17 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using BookDB.Data;
 using BookDB.Data.DbContexts;
 using BookDB.Data.Interfaces;
 using BookDB.Data.Sqlite;
-using BookDB.Logic.Services;
-using BookDB.Models;
+using BookDB.Logic.Library;
+using BookDB.Logic.Lookups;
+using BookDB.Models.Configuration;
+using BookDB.Models.Results;
 using BookDB.Models.Entities;
-using BookDB.Models.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Data.MySql.Tests;
 
@@ -23,8 +24,8 @@ namespace BookDB.Data.MySql.Tests;
 public abstract class MySqlRestoreRoundTripTests : IDisposable
 {
     private readonly MySqlTestDbFixture _mysql;
-    private readonly string _sqlitePath = Path.Combine(Path.GetTempPath(), $"bookdb_restore_src_{Guid.NewGuid():N}.db");
-    private readonly string _workDir = Path.Combine(Path.GetTempPath(), $"bookdb_restore_mysql_{Guid.NewGuid():N}");
+    private readonly string _sqlitePath = Path.Combine(TestTemp.Root, $"bookdb_restore_src_{Guid.NewGuid():N}.db");
+    private readonly string _workDir = Path.Combine(TestTemp.Root, $"bookdb_restore_mysql_{Guid.NewGuid():N}");
 
     protected MySqlRestoreRoundTripTests(MySqlTestDbFixture mysql)
     {
@@ -34,13 +35,7 @@ public abstract class MySqlRestoreRoundTripTests : IDisposable
 
     public void Dispose()
     {
-        // This database's pool only — ClearAllPools() is process-wide and disposes the native
-        // handle of connections other test classes are using in parallel.
-        using (var poolKey = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_sqlitePath}"))
-            Microsoft.Data.Sqlite.SqliteConnection.ClearPool(poolKey);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        try { File.Delete(_sqlitePath); } catch { /* best effort */ }
+        SqliteTestDatabase.Delete(_sqlitePath);
         try { Directory.Delete(_workDir, recursive: true); } catch { /* best effort */ }
     }
 
@@ -71,6 +66,8 @@ public abstract class MySqlRestoreRoundTripTests : IDisposable
         await using var db = await mysql.CreateDbContextAsync(ct);
         var book = await db.Books.SingleAsync(ct);
         Assert.Equal(MigrationTestData.BookAdded, book.Added);
+        await ReaderwareBookFields.AssertCarriedAsync(db, book, ct);
+        await VolumeAndChapterContents.AssertCarriedAsync(db, ct);
         var image = await db.BookImages.SingleAsync(ct);
         Assert.Equal(MigrationTestData.CoverBytes, image.ImageData);
 

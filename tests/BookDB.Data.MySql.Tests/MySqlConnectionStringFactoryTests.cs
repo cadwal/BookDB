@@ -1,4 +1,4 @@
-using BookDB.Models;
+using BookDB.Models.Configuration;
 using MySqlConnector;
 using Xunit;
 

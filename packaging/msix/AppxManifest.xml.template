@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Microsoft Store package's manifest. scripts/build-msix.ps1 fills {VERSION} and {ARCHITECTURE} and packs it
+  over a self-contained win-x64 or win-arm64 publish. Identity, publisher and display names are the ones
+  Partner Center reserved for BookDB; the package will not install or certify under any other.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  xmlns:desktop7="http://schemas.microsoft.com/appx/manifest/desktop/windows10/7"
+  xmlns:virtualization="http://schemas.microsoft.com/appx/manifest/virtualization/windows10"
+  IgnorableNamespaces="uap rescap desktop2 desktop7 virtualization">
+
+  <Identity
+    Name="CadwalSE.BookDB"
+    Publisher="CN=563FDDF3-179B-4A53-8287-D8688430AF5B"
+    Version="{VERSION}"
+    ProcessorArchitecture="{ARCHITECTURE}" />
+
+  <Properties>
+    <DisplayName>BookDB</DisplayName>
+    <PublisherDisplayName>Cadwal_SE</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <!-- The library lives in %AppData%\BookDB for every install channel. Excluded from write virtualization, a
+         Store install reads and writes the same folder as a zip or winget install, and uninstalling the
+         package leaves it there. -->
+    <virtualization:FileSystemWriteVirtualization>
+      <virtualization:ExcludedDirectories>
+        <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\BookDB</virtualization:ExcludedDirectory>
+      </virtualization:ExcludedDirectories>
+    </virtualization:FileSystemWriteVirtualization>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <!-- The first is the default; the rest are the translations BookDB carries. -->
+    <Resource Language="en-us" />
+    <Resource Language="sv" />
+    <Resource Language="de" />
+    <Resource Language="es" />
+    <Resource Language="fr" />
+    <Resource Language="it" />
+    <Resource Language="nl" />
+    <Resource Language="pt-BR" />
+    <Resource Language="pt-PT" />
+  </Resources>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+
+  <Applications>
+    <Application Id="BookDB" Executable="BookDB.Desktop.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="BookDB"
+        Description="BookDB"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png"
+        AppListEntry="default" />
+      <Extensions>
+        <!-- The Start-menu entry comes from AppListEntry; the desktop shortcut is the one the package makes. -->
+        <desktop7:Extension Category="windows.shortcut">
+          <desktop7:Shortcut File="$(Desktop)\BookDB.lnk" Icon="[{Package}]\BookDB.Desktop.exe" Description="BookDB" />
+        </desktop7:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Extensions>
+    <!-- The companion's port, TCP for the phone's connection and UDP for discovery. A manifest is fixed when the
+         package is built, so in a Store install the port is fixed at this one. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="BookDB.Desktop.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="domainAndPrivate" LocalPortMin="7443" LocalPortMax="7443" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="domainAndPrivate" LocalPortMin="7443" LocalPortMax="7443" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+</Package>

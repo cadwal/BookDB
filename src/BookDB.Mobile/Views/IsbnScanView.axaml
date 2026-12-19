@@ -7,6 +7,17 @@
              x:Class="BookDB.Mobile.Views.IsbnScanView"
              x:DataType="vm:IsbnScanViewModel">
 
+  <!-- The keyboard type is set by style, not on the field, so the letters class can override it: a local value
+       would win over any style. -->
+  <UserControl.Styles>
+    <Style Selector="TextBox.isbn">
+      <Setter Property="ti:TextInputOptions.ContentType" Value="Digits"/>
+    </Style>
+    <Style Selector="TextBox.isbn.letters">
+      <Setter Property="ti:TextInputOptions.ContentType" Value="Normal"/>
+    </Style>
+  </UserControl.Styles>
+
   <!-- The page's inset is on the rows rather than here, so the scrolling area reaches both edges — see
        HubView for what a margin on the grid costs a thumb. -->
   <Grid RowDefinitions="*,Auto">
@@ -29,15 +40,24 @@
 
         <Grid ColumnDefinitions="*,Auto">
           <!-- A number is what is being copied off the cover, so the phone opens on the digits rather than
-               on a letter keyboard the user has to switch away from every time. The cost is the check digit
-               X of a pre-2007 ISBN-10, which cannot be typed on a numeric pad; those books carry an EAN-13
-               barcode all the same, and this field is the damaged-barcode fallback. -->
+               on a letter keyboard the user has to switch away from every time. The button inside the field
+               switches to letters for the X that ends some pre-2007 ISBN-10s, and back. -->
           <TextBox Grid.Column="0"
+                   Name="ManualIsbnBox"
+                   Classes="isbn"
+                   Classes.letters="{Binding ManualIsbnTakesLetters}"
+                   views:InputTypeRefocus.IsEnabled="True"
                    Text="{Binding ManualIsbn}"
                    PlaceholderText="{x:Static res:Resources.Scan_ManualWatermark}"
-                   ti:TextInputOptions.ContentType="Digits"
                    ti:TextInputOptions.ReturnKeyType="Done"
-                   FontSize="18"/>
+                   FontSize="18">
+            <TextBox.InnerRightContent>
+              <Button Name="KeyboardToggle"
+                      Command="{Binding ToggleKeyboardCommand}"
+                      Content="{Binding KeyboardToggleLabel}"
+                      Padding="10,4" Margin="4,0" FontSize="14" VerticalAlignment="Center"/>
+            </TextBox.InnerRightContent>
+          </TextBox>
           <!-- The check digit is reported, never enforced: real books carry misprinted ISBNs. -->
           <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="18"
                      Text="{x:Static res:Resources.Scan_ChecksumOkMark}"
@@ -56,9 +76,11 @@
                 Padding="0,12"
                 Content="{x:Static res:Resources.Scan_UseManual}"/>
 
+        <!-- MinHeight for the reason PairingView records (a wrapped block arranged one line tall paints only its
+             first line), sized to the longest translation of the product-code line. -->
         <TextBlock Text="{Binding Message}"
                    IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                   TextWrapping="Wrap" Opacity="0.9"/>
+                   TextWrapping="Wrap" Opacity="0.9" MinHeight="76"/>
       </StackPanel>
     </ScrollViewer>
 

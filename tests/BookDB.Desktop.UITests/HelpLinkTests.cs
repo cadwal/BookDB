@@ -3,10 +3,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.VisualTree;
-using BookDB.Desktop.Services;
-using BookDB.Desktop.ViewModels;
-using BookDB.Desktop.Views;
+using BookDB.Desktop.Companion;
+using BookDB.Desktop.Library;
+using BookDB.Desktop.UITests.Harness;
+using BookDB.Desktop.Windows;
+using BookDB.Desktop.Settings;
 using BookDB.Help;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -43,14 +44,15 @@ public class HelpLinkTests : HeadlessTest
     public Task MoveLibraryPane_HelpLink_OpensHelpAtRemoteDatabases_EvenDuringAMove() => RunUi(() =>
     {
         var windowService = Substitute.For<IWindowService>();
-        using var host = TestHost.Create(s => s.AddSingleton(windowService));
+        var activity = new MaintenanceActivity();
+        using var host = TestHost.Create(s => s.AddSingleton(windowService).AddSingleton(activity));
 
         var vm = host.Resolve<MoveLibraryViewModel>();
         var view = new MoveLibraryView { DataContext = vm };
         var window = view.Host();
 
         // The link lives outside the form's CanInteract gate: help stays reachable while a move runs.
-        vm.IsRunning = true;
+        Assert.True(activity.TryBegin());
         Ui.Pump();
         var link = view.ButtonFor(vm.OpenRemoteDatabasesHelpCommand);
         Assert.True(link.IsEffectivelyEnabled);

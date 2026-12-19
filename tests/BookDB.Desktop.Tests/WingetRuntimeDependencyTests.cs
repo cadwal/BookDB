@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using BookDB.TestSupport;
 using Xunit;
 
 namespace BookDB.Desktop.Tests;
@@ -95,24 +96,12 @@ public class WingetRuntimeDependencyTests
 
     private static string? InstallerManifestForCurrentVersion()
     {
-        var root = RepositoryRoot();
-        if (root is null)
-            return null;
-
-        var version = typeof(global::BookDB.Desktop.Services.ReleaseNotesService)
+        var version = typeof(global::BookDB.Desktop.Shell.ReleaseNotesService)
             .Assembly.GetName().Version!;
         var path = Path.Combine(
-            root, "winget", "cadwal.BookDB",
+            RepoRoot.Path, "winget", "cadwal.BookDB",
             $"{version.Major}.{version.Minor}.{version.Build}", "cadwal.BookDB.installer.yaml");
         return File.Exists(path) ? path : null;
-    }
-
-    private static string? RepositoryRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "BookDB.slnx")))
-            dir = dir.Parent;
-        return dir?.FullName;
     }
 
     // Only dependency entries are list items; the manifest's own PackageIdentifier has no leading dash.

@@ -19,7 +19,7 @@ Har du redan ett bibliotek i Readerware? Du behöver inte skriva in det på nytt
 
 - Använd **Arkiv → Importera Readerware-säkerhetskopia…**, eller knappen **Importera Readerware-säkerhetskopia** på skärmen för tomt bibliotek.
 - Peka guiden mot en Readerware **säkerhetskopie-zip** eller den uppackade **säkerhetskopie-mappen**.
-- Guiden förhandsgranskar vad den hittade, låter dig välja målsamling och importerar sedan.
+- Välj en målsamling; guiden förhandsgranskar vad den hittade, lån och låntagare inräknade, frågar vad som ska hända med böcker du redan har och importerar sedan.
 
 Se fliken **Importguide** för en steg-för-steg-genomgång.
 
@@ -33,7 +33,7 @@ För att dela ett bibliotek mellan enheter, eller för att använda PostgreSQL /
 
 - **Samlingar** grupperar dina böcker (Skönlitteratur, Facklitteratur, Serier …). Välj en när du lägger till en bok, och ändra när som helst genom att redigera boken.
 - **Redigera** en bok för att justera uppgifter, omslag och medverkande. Författar- och andra medverkandenamn återanvänder befintliga personer medan du skriver, så samma person inte dubbleras.
-- **Sök och filtrera** från verktygsfältet för att hitta vad som helst när ditt bibliotek växer.
+- **Sök** i rutan ovanför boklistan: den hittar böcker på deras titel och text, och på namnen på deras författare och andra medverkande, deras serie och deras förlag. **Filtrera** i panelen till vänster.
 
 ## Vart du går härnäst
 

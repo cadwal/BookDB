@@ -1,0 +1,173 @@
+{
+  "tolerancePoints": 0.5,
+  "minimumCoverableLines": 200,
+  "provenance": "Seeded 2026-10-06 from the two CI-equivalent runs of the dry run that preceded the CI coverage job, each rounded down to the half point; merged is the union of the two. Windows: the build-test leg as windows-latest runs it, a Release build tested without Docker, so the container tests skip and BookDB.Data.MySql and BookDB.Data.PostgreSQL are floored at the code that runs without a database server; BookDB.Companion.Host.Tests hung once in that run (S36) and its coverage is from a clean re-run of that project alone. Linux: the leg as ubuntu-latest runs it, Release with Docker, in WSL Ubuntu 26.04 on the pinned SDK 10.0.401, all ten projects complete. BookDB.Companion.Host and BookDB.Contracts keep no linux or merged floor (listed in `unfloored`) until the companion-host hang is fixed; the windows floor protects them. Each run is checked against the floors of what it measured. Ratcheted 2026-10-06 (S21) from a full coverage.ps1 -Linux collection, all ten projects complete on both: BookDB.Data, BookDB.Data.Sqlite and BookDB.Desktop raised in all three sets by the map-item tests; Desktop's coverable lines fell by the two classes excluded with a reason (Program, SystemLauncher).",
+  "unfloored": {
+    "linux": [
+      "BookDB.Companion.Host",
+      "BookDB.Contracts"
+    ],
+    "merged": [
+      "BookDB.Companion.Host",
+      "BookDB.Contracts"
+    ]
+  },
+  "windows": {
+    "BookDB.Companion.Host": {
+      "floor": 90.0,
+      "coverableLines": 920
+    },
+    "BookDB.Contracts": {
+      "floor": 100.0,
+      "coverableLines": 36
+    },
+    "BookDB.Data": {
+      "floor": 83.0,
+      "coverableLines": 83
+    },
+    "BookDB.Data.MySql": {
+      "floor": 13.0,
+      "coverableLines": 490
+    },
+    "BookDB.Data.PostgreSQL": {
+      "floor": 12.5,
+      "coverableLines": 434
+    },
+    "BookDB.Data.Sqlite": {
+      "floor": 93.0,
+      "coverableLines": 397
+    },
+    "BookDB.Desktop": {
+      "floor": 82.5,
+      "coverableLines": 13345
+    },
+    "BookDB.Help": {
+      "floor": 90.5,
+      "coverableLines": 11
+    },
+    "BookDB.Isbn": {
+      "floor": 97.5,
+      "coverableLines": 47
+    },
+    "BookDB.Logic": {
+      "floor": 89.5,
+      "coverableLines": 4790
+    },
+    "BookDB.MetadataSources": {
+      "floor": 89.5,
+      "coverableLines": 279
+    },
+    "BookDB.Mobile": {
+      "floor": 91.5,
+      "coverableLines": 1793
+    },
+    "BookDB.Models": {
+      "floor": 98.0,
+      "coverableLines": 121
+    },
+    "BookDB.Security": {
+      "floor": 100.0,
+      "coverableLines": 31
+    }
+  },
+  "linux": {
+    "BookDB.Data": {
+      "floor": 85.5,
+      "coverableLines": 83
+    },
+    "BookDB.Data.MySql": {
+      "floor": 86.0,
+      "coverableLines": 490
+    },
+    "BookDB.Data.PostgreSQL": {
+      "floor": 90.5,
+      "coverableLines": 434
+    },
+    "BookDB.Data.Sqlite": {
+      "floor": 93.0,
+      "coverableLines": 397
+    },
+    "BookDB.Desktop": {
+      "floor": 82.0,
+      "coverableLines": 13345
+    },
+    "BookDB.Help": {
+      "floor": 90.5,
+      "coverableLines": 11
+    },
+    "BookDB.Isbn": {
+      "floor": 97.5,
+      "coverableLines": 47
+    },
+    "BookDB.Logic": {
+      "floor": 89.5,
+      "coverableLines": 4790
+    },
+    "BookDB.MetadataSources": {
+      "floor": 89.5,
+      "coverableLines": 279
+    },
+    "BookDB.Mobile": {
+      "floor": 91.5,
+      "coverableLines": 1793
+    },
+    "BookDB.Models": {
+      "floor": 98.0,
+      "coverableLines": 121
+    },
+    "BookDB.Security": {
+      "floor": 100.0,
+      "coverableLines": 31
+    }
+  },
+  "merged": {
+    "BookDB.Data": {
+      "floor": 85.5,
+      "coverableLines": 83
+    },
+    "BookDB.Data.MySql": {
+      "floor": 86.0,
+      "coverableLines": 490
+    },
+    "BookDB.Data.PostgreSQL": {
+      "floor": 90.5,
+      "coverableLines": 434
+    },
+    "BookDB.Data.Sqlite": {
+      "floor": 93.0,
+      "coverableLines": 397
+    },
+    "BookDB.Desktop": {
+      "floor": 82.5,
+      "coverableLines": 13345
+    },
+    "BookDB.Help": {
+      "floor": 90.5,
+      "coverableLines": 11
+    },
+    "BookDB.Isbn": {
+      "floor": 97.5,
+      "coverableLines": 47
+    },
+    "BookDB.Logic": {
+      "floor": 89.5,
+      "coverableLines": 4790
+    },
+    "BookDB.MetadataSources": {
+      "floor": 89.5,
+      "coverableLines": 279
+    },
+    "BookDB.Mobile": {
+      "floor": 91.5,
+      "coverableLines": 1793
+    },
+    "BookDB.Models": {
+      "floor": 98.0,
+      "coverableLines": 121
+    },
+    "BookDB.Security": {
+      "floor": 100.0,
+      "coverableLines": 31
+    }
+  }
+}

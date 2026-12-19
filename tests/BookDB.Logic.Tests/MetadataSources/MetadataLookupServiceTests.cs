@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -114,7 +113,7 @@ public class MetadataLookupServiceTests
         Assert.Empty(lookup.RateLimitedSources);
     }
 
-    private class StubMetadataSource(string sourceName, BookMetadata? result) : IMetadataSource
+    private sealed class StubMetadataSource(string sourceName, BookMetadata? result) : IMetadataSource
     {
         private readonly BookMetadata? _result = result;
 
@@ -124,7 +123,7 @@ public class MetadataLookupServiceTests
             => Task.FromResult(_result);
     }
 
-    private class ThrowingMetadataSource(string sourceName) : IMetadataSource
+    private sealed class ThrowingMetadataSource(string sourceName) : IMetadataSource
     {
         public string SourceName { get; } = sourceName;
 
@@ -132,7 +131,7 @@ public class MetadataLookupServiceTests
             => throw new InvalidOperationException("Simulated source failure");
     }
 
-    private class RateLimitedMetadataSource(string sourceName) : IMetadataSource
+    private sealed class RateLimitedMetadataSource(string sourceName) : IMetadataSource
     {
         public string SourceName { get; } = sourceName;
 

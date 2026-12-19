@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microting.EntityFrameworkCore.MySql.Infrastructure;
 
 namespace BookDB.Data.MySql;
 
@@ -41,7 +40,8 @@ public static class MySqlProviderServiceCollectionExtensions
             // datetime(6) with a UTC value converter (timezone-independent).
             options.ReplaceService<IModelCustomizer, MySqlModelCustomizer>();
             options.AddInterceptors(
-                new DataChangeCommandInterceptor(sp.GetRequiredService<IDataChangeTracker>()));
+                new DataChangeCommandInterceptor(sp.GetRequiredService<IDataChangeTracker>()),
+                new ForUpdateCommandInterceptor());
         });
 
         services.AddSingleton<IDbUpRunner>(sp =>

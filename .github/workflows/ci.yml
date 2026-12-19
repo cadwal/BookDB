@@ -10,9 +10,6 @@ on:
 permissions:
   contents: read
 
-env:
-  DOTNET_VERSION: "10.x"
-
 jobs:
   # Builds and tests the whole solution — including every remote-database provider (PostgreSQL, MySQL,
   # and MariaDB) — across the release OS matrix; the managed drivers must build and test everywhere. The
@@ -22,19 +19,29 @@ jobs:
   build-test:
     name: build-test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # x64 Linux (the real container gate for all three engines) and Windows (primary dev OS) block;
-    # ARM/macOS are best-effort, matching the release workflow's treatment of those runners.
-    continue-on-error: ${{ matrix.os == 'ubuntu-24.04-arm' || matrix.os == 'macos-latest' }}
+    # x64 Linux (the real container gate for all three engines), Windows (primary dev OS) and ARM Linux
+    # block. macOS is the only best-effort leg: a red one is judged case by case because there is no Mac
+    # here to reproduce it on, whereas an ARM failure can be reproduced on the RPi 500 and so is
+    # actionable. The release workflow still treats every non-Windows-x64 runner as best-effort — there a
+    # failure costs one artifact, here it hides a real defect.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+        # Coverage is collected on the two legs that block and nowhere else: an advisory leg must not
+        # gate a floor. The value names the floor set in tests/coverage-floors.json.
+        include:
+          - os: ubuntu-latest
+            coverage: linux
+          - os: windows-latest
+            coverage: windows
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
 
-      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2  # v5.3.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Restore
         run: dotnet restore BookDB.slnx
@@ -43,22 +50,76 @@ jobs:
         run: dotnet build BookDB.slnx -c Release --no-restore
 
       - name: Test
+        if: ${{ !matrix.coverage }}
         run: dotnet test BookDB.slnx -c Release --no-build --verbosity normal
+
+      - name: Test with coverage
+        if: ${{ matrix.coverage }}
+        run: dotnet test BookDB.slnx -c Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory coverage/raw/${{ matrix.coverage }}
+
+      - name: Upload raw coverage
+        if: ${{ matrix.coverage }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: coverage-raw-${{ matrix.coverage }}
+          path: coverage/raw/${{ matrix.coverage }}
+          if-no-files-found: error
+
+  # The union of the two blocking legs' coverage: the per-assembly table on the run page, the HTML report
+  # as an artifact, and the floor check of tests/coverage-floors.json through the same script a local run
+  # uses. A drop below a floor fails the run.
+  coverage:
+    name: coverage
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
+        with:
+          global-json-file: global.json
+
+      - name: Download Linux coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: coverage-raw-linux
+          path: coverage/raw/linux
+
+      - name: Download Windows coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: coverage-raw-windows
+          path: coverage/raw/windows
+
+      - name: Report and check the floors
+        shell: pwsh
+        run: ./scripts/coverage.ps1 -NoCollect
+
+      - name: Write the summary
+        if: ${{ !cancelled() && hashFiles('coverage/report/SummaryGithub.md') != '' }}
+        run: cat coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        if: ${{ !cancelled() && hashFiles('coverage/report/index.html') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: coverage-report
+          path: coverage/report
 
   # Builds the Android companion app's debug APK. The Android head is deliberately NOT in BookDB.slnx, so
   # the desktop matrix above never needs the Android workload; this job installs it and builds the head on
   # its own. It runs ONLY on the public mirror — the internal repo has no CI, and this guard keeps the job
-  # from ever running there even if Actions were enabled. Locally, scripts/build-mobile.ps1 does the same.
+  # from ever running there even if Actions were enabled. Locally, the job's two dotnet commands do the same.
   android-apk:
     name: android-apk
     if: github.repository == 'cadwal/BookDB'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10  # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
 
-      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2  # v5.3.0
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1  # v5.4.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Install Android workload
         run: dotnet workload install android
@@ -67,7 +128,7 @@ jobs:
         run: dotnet build src/BookDB.Mobile.Android/BookDB.Mobile.Android.csproj -c Debug
 
       - name: Upload APK
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: bookdb-companion-debug-apk
           path: src/BookDB.Mobile.Android/bin/Debug/net10.0-android36.0/*-Signed.apk

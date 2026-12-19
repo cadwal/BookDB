@@ -19,7 +19,7 @@ Sie haben bereits eine Bibliothek in Readerware? Sie müssen sie nicht neu erfas
 
 - Verwenden Sie **Datei → Readerware-Sicherung importieren…**, oder die Schaltfläche **Readerware-Sicherung importieren** auf dem Bildschirm der leeren Bibliothek.
 - Verweisen Sie den Assistenten auf eine Readerware **Sicherungs-.zip** oder den entpackten **Sicherungsordner**.
-- Der Assistent zeigt eine Vorschau des Gefundenen, lässt Sie eine Zielsammlung wählen und importiert dann.
+- Wählen Sie eine Zielsammlung; der Assistent zeigt eine Vorschau des Gefundenen, Ausleihen und Entleiher eingeschlossen, fragt, was mit Büchern geschehen soll, die Sie schon haben, und importiert dann.
 
 Eine Schritt-für-Schritt-Anleitung finden Sie im Tab **Importleitfaden**.
 
@@ -33,7 +33,7 @@ Um eine Bibliothek geräteübergreifend zu teilen oder PostgreSQL / MySQL zu ver
 
 - **Sammlungen** gruppieren Ihre Bücher (Belletristik, Sachbuch, Comics …). Legen Sie eine beim Hinzufügen fest und ändern Sie sie jederzeit durch Bearbeiten des Buchs.
 - **Bearbeiten** Sie ein Buch, um Angaben, Cover und Mitwirkende anzupassen. Autoren- und andere Mitwirkendennamen greifen beim Tippen auf vorhandene Personen zurück, damit dieselbe Person nicht doppelt angelegt wird.
-- **Suchen und filtern** Sie über die Symbolleiste, um alles zu finden, während Ihre Bibliothek wächst.
+- **Suchen** Sie im Feld über der Buchliste: Es findet Bücher über ihren Titel und Text sowie über die Namen ihrer Autoren und anderer Mitwirkender, ihre Reihe und ihren Verlag. **Filtern** Sie im Bereich links.
 
 ## Wie es weitergeht
 

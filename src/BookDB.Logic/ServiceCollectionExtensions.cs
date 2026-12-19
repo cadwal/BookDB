@@ -1,7 +1,13 @@
 using System;
+using BookDB.Logic.Books;
+using BookDB.Logic.Cataloguing;
+using BookDB.Logic.Companion;
 using BookDB.Logic.Import;
-using BookDB.Logic.Services;
+using BookDB.Logic.Library;
+using BookDB.Logic.Lookups;
+using BookDB.Logic.Output;
 using BookDB.MetadataSources.Registration;
+using BookDB.Models.Configuration;
 using BookDB.MetadataSources.Services;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,11 +51,16 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IMetadataLookupService, FilteringMetadataLookupService>();
         services.AddSingleton<IStatisticsService, StatisticsService>();
         services.AddSingleton<IBackupService, BackupService>();
+        services.AddSingleton<TextNormalizationPass>();
+        services.AddSingleton<LibraryCurrencies>();
         services.AddSingleton<IDatabaseMaintenanceService, DatabaseMaintenanceService>();
         services.AddSingleton<ICsvExportService, CsvExportService>();
         services.AddSingleton<IPrintService, PrintService>();
 
         services.TryAddSingleton(TimeProvider.System);
+        // A host that knows the operating system's culture registers it first; one that does not has no region
+        services.TryAddSingleton(new OperatingSystemRegion(null));
+        services.AddSingleton<IDefaultCurrencyService, DefaultCurrencyService>();
         services.AddSingleton<HeartbeatService>();
         services.AddSingleton<IHeartbeatService>(sp => sp.GetRequiredService<HeartbeatService>());
         services.AddHostedService(sp => sp.GetRequiredService<HeartbeatService>());
@@ -60,7 +71,6 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<ICompanionIntakeService, CompanionIntakeService>();
         services.AddSingleton<ICompanionQueueStatusService, CompanionQueueStatusService>();
-        services.AddSingleton<ICompanionPreviewService, CompanionPreviewService>();
         services.AddSingleton<ICompanionBrowseService, CompanionBrowseService>();
 
         services.AddSingleton<ILibraryMigrationService, LibraryMigrationService>();

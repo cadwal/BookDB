@@ -1,0 +1,105 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:library="using:BookDB.Desktop.Library"
+        xmlns:companion="using:BookDB.Desktop.Companion"
+        xmlns:res="using:BookDB.Desktop.Localization"
+        xmlns:behaviors="using:BookDB.Desktop.Behaviors"
+        xmlns:i="using:Avalonia.Xaml.Interactivity"
+        x:Class="BookDB.Desktop.Library.MaintenanceDialog"
+        x:DataType="library:MaintenanceViewModel"
+        Title="{x:Static res:Resources.Maintenance_WindowTitle}"
+        Width="680" MinWidth="520"
+        Height="880" MinHeight="760"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        CanResize="True">
+
+  <i:Interaction.Behaviors>
+    <behaviors:LinearTabOrderBehavior />
+    <behaviors:HoldWindowOpenBehavior IsHeld="{Binding IsRunning}" />
+  </i:Interaction.Behaviors>
+
+  <DockPanel Margin="0">
+
+    <!-- Title bar -->
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource BrushBackgroundAlt}"
+            Padding="16,12"
+            BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource BrushBorder}">
+      <TextBlock Text="{x:Static res:Resources.Maintenance_WindowTitle}" FontSize="14" FontWeight="SemiBold"/>
+    </Border>
+
+    <!-- Footer -->
+    <Border DockPanel.Dock="Bottom"
+            Padding="16,12"
+            BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource BrushBorder}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="{x:Static res:Resources.Common_Close}"
+                Command="{Binding CloseCommand}"
+                IsEnabled="{Binding !IsRunning}"
+                IsCancel="{Binding !IsRunning}"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Body: integrity, currencies, the cross-engine "Move library" migration, devices and diagnostics. -->
+    <TabControl Margin="8">
+
+      <!-- Tab 1: Database integrity -->
+      <TabItem Header="{x:Static res:Resources.Maintenance_IntegrityHeader}">
+        <Grid Margin="8" RowDefinitions="Auto,Auto,*,Auto">
+          <TextBlock Grid.Row="0"
+                     Text="{x:Static res:Resources.Maintenance_Intro}"
+                     FontSize="12" Opacity="0.8" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+          <TextBlock Grid.Row="1"
+                     Text="{x:Static res:Resources.Maintenance_ResultsHeader}"
+                     FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+
+          <Border Grid.Row="2"
+                  BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="4">
+            <TextBox Text="{Binding LogText}"
+                     IsReadOnly="True" IsTabStop="False" AcceptsReturn="True" TextWrapping="Wrap"
+                     FontFamily="Consolas, monospace" FontSize="11"
+                     BorderThickness="0" Background="Transparent"
+                     VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+          </Border>
+
+          <!-- Action buttons pinned at the bottom of the tab, consistent with the app's other dialogs. -->
+          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+            <Button Content="{x:Static res:Resources.Maintenance_RunCheck}" Command="{Binding RunCheckCommand}"/>
+            <Button Content="{x:Static res:Resources.Maintenance_NormalizeText}" Command="{Binding NormalizeTextCommand}"
+                    ToolTip.Tip="{x:Static res:Resources.Maintenance_NormalizeTextTip}"/>
+            <Button Content="{x:Static res:Resources.Maintenance_Repair}" Classes="accent" Command="{Binding OptimizeAndRepairCommand}"/>
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- Tab 2: the currencies the library's prices carry -->
+      <TabItem Header="{x:Static res:Resources.Maintenance_CurrenciesHeader}">
+        <library:CurrenciesView DataContext="{Binding Currencies}"/>
+      </TabItem>
+
+      <!-- Tab 3: Move library (cross-engine migration) -->
+      <TabItem Header="{x:Static res:Resources.MoveLibrary_Header}">
+        <library:MoveLibraryView DataContext="{Binding MoveLibrary}"/>
+      </TabItem>
+
+      <!-- Tab 4: Devices paired with the companion -->
+      <TabItem Header="{x:Static res:Resources.Maintenance_DevicesHeader}">
+        <companion:DevicesView DataContext="{Binding Devices}"/>
+      </TabItem>
+
+      <!-- Tab 5: the companion's diagnostic log -->
+      <TabItem Header="{x:Static res:Resources.Maintenance_DiagnosticsHeader}">
+        <companion:CompanionDiagnosticsView DataContext="{Binding Diagnostics}"/>
+      </TabItem>
+
+    </TabControl>
+
+  </DockPanel>
+
+</Window>

@@ -1,0 +1,2 @@
+# UTF-16BE without a byte-order mark, as Readerware writes them: never converted.
+* -text

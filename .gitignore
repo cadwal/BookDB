@@ -48,3 +48,8 @@ uv.lock
 
 # Local test/publish output (reproducible build artifacts, not committed)
 publish/
+
+# Test and coverage output. `/coverage/` is root-anchored on purpose: an unanchored
+# `coverage/` would also swallow .planning/coverage/.
+**/TestResults/
+/coverage/

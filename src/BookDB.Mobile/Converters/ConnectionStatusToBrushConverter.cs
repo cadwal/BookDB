@@ -1,8 +1,8 @@
 using System;
 using System.Globalization;
+using BookDB.Mobile.Connection;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
-using BookDB.Mobile.Services;
 
 namespace BookDB.Mobile.Converters;
 

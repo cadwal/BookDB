@@ -71,6 +71,68 @@ public class LibrisKbClientTests
         Assert.Equal(expectedAuthor, Assert.Single(result.Authors));
     }
 
+    // LIBRIS's answer for 9789180580465 as recorded on 2026-11-14: publisher and date arrive as arrays.
+    private const string ListValuedLibrisXsearchJson = @"{""xsearch"":{""from"":1,""to"":1,""records"":1,""list"":[{""identifier"":""http://libris.kb.se/bib/cxqt33jd95hmr0np"",""title"":""Svärdfiskens hemlighet"",""creator"":""Jacobs, Edgar P."",""isbn"":""9789180580465"",""type"":""book"",""publisher"":[""Trosa : Cobolt"",""""],""date"":[""[2025]"",""2025"",""2025""],""language"":""swe""}]}}";
+
+    [Fact]
+    public async Task FetchAsync_FieldsArrivingAsArrays_GiveTheBookFromTheirFirstValue()
+    {
+        var client = CreateClient(ListValuedLibrisXsearchJson);
+
+        var result = await client.FetchAsync("9789180580465", CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal("Svärdfiskens hemlighet", result.Title);
+        Assert.Equal("Edgar P. Jacobs", Assert.Single(result.Authors));
+        Assert.Equal("Cobolt", result.Publisher);
+        Assert.Equal("[2025]", result.PubDate);
+        Assert.Equal("sv", result.Language);
+    }
+
+    [Theory]
+    [InlineData(@"[""Svärdfiskens hemlighet""]")]
+    [InlineData(@"["""", ""Svärdfiskens hemlighet""]")]
+    [InlineData(@"[{""note"": ""x""}, ""Svärdfiskens hemlighet""]")]
+    public async Task FetchAsync_TitleAsArray_TakesItsFirstNonEmptyString(string titleJson)
+    {
+        var json = ListValuedLibrisXsearchJson.Replace(@"""Svärdfiskens hemlighet""", titleJson);
+        var client = CreateClient(json);
+
+        var result = await client.FetchAsync("9789180580465", CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal("Svärdfiskens hemlighet", result.Title);
+    }
+
+    [Theory]
+    [InlineData(@"[""Jacobs, Edgar P., 1904-1987"", ""Sente, Yves""]", new[] { "Edgar P. Jacobs", "Yves Sente" })]
+    [InlineData(@"["""", ""Sente, Yves"", {""note"": ""x""}, ""Sente, Yves, 1964-""]", new[] { "Yves Sente" })]
+    [InlineData(@"{""name"": ""Sente, Yves""}", new string[0])]
+    public async Task FetchAsync_SeveralCreators_AreAllAuthors(string creatorJson, string[] expectedAuthors)
+    {
+        var json = ListValuedLibrisXsearchJson.Replace(@"""Jacobs, Edgar P.""", creatorJson);
+        var client = CreateClient(json);
+
+        var result = await client.FetchAsync("9789180580465", CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal(expectedAuthors, result.Authors);
+    }
+
+    [Fact]
+    public async Task FetchAsync_FieldOfAnotherShape_IsAbsentAndTheRestComesThrough()
+    {
+        var json = ListValuedLibrisXsearchJson.Replace(@"[""[2025]"",""2025"",""2025""]", @"{""year"": 2025}");
+        var client = CreateClient(json);
+
+        var result = await client.FetchAsync("9789180580465", CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Null(result.PubDate);
+        Assert.Equal("Svärdfiskens hemlighet", result.Title);
+        Assert.Equal("Cobolt", result.Publisher);
+    }
+
     [Fact]
     public async Task FetchAsync_EmptyItems_ReturnsNull()
     {

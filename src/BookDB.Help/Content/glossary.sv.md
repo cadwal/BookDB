@@ -38,6 +38,8 @@ Beskrivningar av alla fält i BookDB. Fält markerade som *valfria* behöver int
 | LCCN | Library of Congress kontrollnummer. *Valfri.* |
 | Deweys decimalsystem | Dewey decimalkod. *Valfri.* |
 | Hyllsignatur | Bibliotekssignum för hyllplacering. *Valfri.* |
+| Streckkod | Ditt exemplars streckkod. *Valfri.* |
+| Eget nummer | Ett eget nummer för detta exemplar, till exempel ett inventarie- eller accessionsnummer. *Valfri.* |
 
 ## Serie
 
@@ -52,6 +54,7 @@ Beskrivningar av alla fält i BookDB. Fält markerade som *valfria* behöver int
 |------|-------------|
 | Exemplar | Antal fysiska exemplar du äger. Standard är 1. |
 | Skick | Det fysiska skicket på ditt exemplar: Fint, Mycket bra, Bra, Godtagbart, Dåligt osv. *Valfri.* |
+| Omslagets skick | Skicket på omslaget eller skyddsomslaget, som kan skilja sig från bokens. *Valfri.* |
 | Plats | Hyllan, rummet eller förvaringen där detta exemplar finns. *Valfri.* |
 | Ägare | Vem som äger detta exemplar (användbart för delade samlingar). *Valfri.* |
 | Signerad | Om detta är ett signerat exemplar. |
@@ -67,6 +70,7 @@ Beskrivningar av alla fält i BookDB. Fält markerade som *valfria* behöver int
 | Betyg | Ditt personliga betyg. *Valfri.* |
 | Favorit | Om den här boken är markerad som favorit. |
 | Läsnivå | Avsedd läsnivå (ålder eller klass). *Valfri.* |
+| Lexilenivå | Bokens Lexile-mått, sparat som det skrevs (till exempel "710L" eller "AD590L"). *Valfri.* |
 
 ## Inköp och värde
 
@@ -80,6 +84,13 @@ Beskrivningar av alla fält i BookDB. Fält markerade som *valfria* behöver int
 | Listprisvaluta | Valutan för cirkapriset. *Valfri.* |
 | Artikelvärde | Ditt uppskattade penningvärde på detta exemplar (t.ex. för försäkringsändamål). *Valfri.* |
 | Värderingsdatum | Datumet värderingen gjordes. *Valfri.* |
+| Försäljningspris | Priset du sålde detta exemplar för, med sin valuta. *Valfri.* |
+| Försäljningsdatum | Datumet du sålde detta exemplar. *Valfri.* |
+| Köpare väntar | Om någon väntar på att köpa detta exemplar. |
+| Amazon ny, begagnad, samlare | Amazons pris och antal erbjudanden för ett nytt, begagnat och samlarexemplar, så som en sökning eller importen senast hittade dem. *Valfri.* |
+| Försäljningsranking | Amazons försäljningsranking för boken. *Valfri.* |
+
+Ett pris visas med sin valutas eget antal decimaler: två för SEK, USD eller EUR, inga för JPY, tre för BHD, och två när det saknar valuta. Valutarutan bredvid varje pris tar en ISO 4217-kod, vald ur listan eller inskriven; ett nytt pris får bibliotekets standardvaluta, som ställs in under **Inställningar > Allmänt**.
 
 ## Beskrivning och anteckningar
 
@@ -89,7 +100,7 @@ Beskrivningar av alla fält i BookDB. Fält markerade som *valfria* behöver int
 | Kommentarer | Dina personliga anteckningar om den här boken. *Valfri.* |
 | Bokinfo | En utökad beskrivning eller synopsis. *Valfri.* |
 | Mått | Bokens fysiska mått (t.ex. "24 × 16 × 3 cm"). *Valfri.* |
-| Vikt | Bokens fysiska vikt. *Valfri.* |
+| Vikt | Bokens fysiska vikt, i den enhet som väljs bredvid (uns, pund, gram eller kilogram). *Valfri.* |
 
 ## System- och källfält
 
@@ -97,6 +108,10 @@ Beskrivningar av alla fält i BookDB. Fält markerade som *valfria* behöver int
 |------|-------------|
 | Källa | Varifrån katalogposten kom (t.ex. Importerad, Manuell, ISBN-sökning). *Valfri.* |
 | Medielänk | En URL till relaterade medier eller förlagets sida för denna bok. *Valfri.* |
-| Kategorier | De samlingskategorier den här boken tillhör (t.ex. Skönlitteratur, Serier). Hanteras i filterpanelen. |
+| Kategorier | De kategorier den här boken tillhör (t.ex. Skönlitteratur, Serier), som bockas för på fliken Detaljer. Själva listan hanteras i Hantera listor. |
 | Tillagd | Datum och tid då posten skapades i BookDB. Sätts automatiskt. |
-| Uppdaterad | Datum och tid då posten senast ändrades. Uppdateras automatiskt vid sparande. |
+| Uppdaterad | Datum och tid då posten senast ändrades. Uppdateras automatiskt vid sparande. En importerad bok behåller datumet då Readerware senast uppdaterade den. |
+
+## Innehåll
+
+En boks volymer och kapitel, så som Readerware sparade dem, visas skrivskyddade på fliken **Innehåll** i bokens fönster **Fullständiga detaljer**: varje volyms titel, och varje kapitels titel, personer, betyg, favorit, antal läsningar, kommentarer och länk.

@@ -7,13 +7,12 @@ Docker daemon.
 - **No Docker?** The tests **skip** automatically and the rest of the suite stays green.
 - **This project uses Docker Engine inside WSL, not Docker Desktop.**
 
-Make a local run turnkey:
+With the daemon listening on TCP port 2375 inside WSL:
 
 ```powershell
-./scripts/start-test-databases.ps1
-$env:DOCKER_HOST = 'tcp://localhost:2375'   # the script also sets this for its own session
+$env:DOCKER_HOST = 'tcp://localhost:2375'
 dotnet test BookDB.slnx
 ```
 
-See [docs/testing-with-containers.md](../../docs/testing-with-containers.md) for the full recipe, the
-capability gate, and CI behaviour.
+The daemon must listen on `0.0.0.0` inside WSL: WSL's localhost forwarding does not reach one bound to `127.0.0.1`.
+CI runs these tests on Linux, where Docker is present.

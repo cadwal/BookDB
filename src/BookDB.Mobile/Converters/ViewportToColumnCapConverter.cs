@@ -12,7 +12,7 @@ namespace BookDB.Mobile.Converters;
 /// The test is the <em>smaller</em> of the two sides, not the width: a handset turned on its side is wider
 /// than the cap, and capping it leaves a dead strip down each edge that no thumb can scroll and puts the
 /// scroll bar in the middle of the glass. Android draws the same line in the same place — its own tablet
-/// breakpoint is a smallest width of 600 — so a phone stays a phone in both orientations. Raised in UAT 5b.
+/// breakpoint is a smallest width of 600 — so a phone stays a phone in both orientations.
 /// </para>
 /// </summary>
 public sealed class ViewportToColumnCapConverter : IValueConverter

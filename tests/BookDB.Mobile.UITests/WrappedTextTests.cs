@@ -1,11 +1,8 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
-using Avalonia.Controls;
-using Avalonia.VisualTree;
 using BookDB.Contracts;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
 using BookDB.Mobile.Tests;
 using BookDB.Mobile.ViewModels;
 using BookDB.Mobile.Views;
@@ -46,6 +43,7 @@ public class WrappedTextTests : HeadlessTest
             new FakeBarcodeScanner { Next = ValidCode() },
             new FakePairingCoordinator(),
             new FakeDeviceSettings(),
+            TestDiagnostics.Off(),
             new FakeNavigator());
 
         var window = Phone.Show(new PairingView { DataContext = vm, FontSize = 15 * 1.15 }, Handset);

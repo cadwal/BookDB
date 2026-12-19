@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:import="using:BookDB.Desktop.Import"
+             xmlns:res="using:BookDB.Desktop.Localization"
+             x:Class="BookDB.Desktop.Import.ImportStep4View"
+             x:DataType="import:ImportStep4ViewModel">
+
+    <StackPanel Margin="16" Spacing="16" VerticalAlignment="Center">
+
+        <TextBlock Text="{x:Static res:Resources.Import_Step4_Importing}"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   IsVisible="{Binding !IsCancelling}"/>
+
+        <TextBlock Text="{x:Static res:Resources.Import_Step4_Cancelling}"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   IsVisible="{Binding IsCancelling}"/>
+
+        <ProgressBar Value="{Binding ProgressPercent}"
+                     Minimum="0"
+                     Maximum="100"
+                     IsIndeterminate="False"
+                     Height="20"/>
+
+        <TextBlock Text="{Binding ProgressText}" FontSize="13"/>
+
+        <TextBlock Text="{Binding CurrentTitle}"
+                   FontSize="12"
+                   Opacity="0.7"
+                   TextWrapping="NoWrap"/>
+
+        <Button Content="{x:Static res:Resources.Import_Step4_CancelButton}"
+                IsEnabled="{Binding !IsCancelling}"
+                Command="{Binding CancelImportCommand}"
+                HorizontalAlignment="Left"/>
+
+    </StackPanel>
+</UserControl>

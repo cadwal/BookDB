@@ -12,7 +12,7 @@ namespace BookDB.Data.PostgreSQL;
 public sealed class PostgresIdentitySequenceResync : IIdentitySequenceResync
 {
     // Every table with an auto-increment identity primary key, with its PK column. Tables with composite keys
-    // (BookCategory, CategoryCollection), string keys (Settings), or explicit-value enum keys (BookImageType,
+    // (BookCategory), string keys (Settings), or explicit-value enum keys (BookImageType,
     // BorrowerStatus) have no sequence and are intentionally absent.
     private static readonly (string Table, string Column)[] IdentityTables =
     [
@@ -24,6 +24,7 @@ public sealed class PostgresIdentitySequenceResync : IIdentitySequenceResync
         ("Condition", "ConditionId"), ("SavedSearch", "SavedSearchId"), ("BatchQueueItem", "BatchQueueItemId"),
         ("BookImage", "BookImageId"), ("BookVolume", "BookVolumeId"), ("BookChapter", "BookChapterId"),
         ("Borrower", "BorrowerId"), ("Loan", "LoanId"), ("BookContributor", "BookContributorId"),
+        ("BookChapterContributor", "BookChapterContributorId"),
     ];
 
     public async Task ResyncAsync(BookDbContext context, CancellationToken ct = default)

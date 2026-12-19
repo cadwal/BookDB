@@ -5,17 +5,25 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using BookDB.Data.Interfaces;
-using BookDB.Desktop.Services;
-using BookDB.Desktop.ViewModels;
-using BookDB.Desktop.Views;
-using BookDB.Logic.Import;
-using BookDB.Logic.Services;
+using BookDB.Desktop.Books;
+using BookDB.Desktop.Cataloguing;
+using BookDB.Desktop.Import;
+using BookDB.Desktop.Library;
+using BookDB.Desktop.Loans;
+using BookDB.Desktop.Lookups;
+using BookDB.Desktop.UITests.Harness;
+using BookDB.Desktop.Windows;
+using BookDB.Desktop.Shell;
+using BookDB.Desktop.Statistics;
+using BookDB.Logic.Books;
+using BookDB.Logic.Cataloguing;
 using BookDB.Models.Entities;
 using BookDB.Models.Interfaces;
 using BookDB.Models.Metadata;
 using CommunityToolkit.Mvvm.Messaging;
 using NSubstitute;
 using Xunit;
+using BookDB.TestSupport;
 
 namespace BookDB.Desktop.UITests;
 
@@ -413,7 +421,7 @@ public class DialogKeyboardTests : HeadlessTest
         {
             using var host = TestHost.Create();
             var (main, windowService) = await ShowMainWindowAsync(host);
-            var existing = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "backup.zip");
+            var existing = System.IO.Path.Combine(TestTemp.Root, "backup.zip");
 
             Assert.Equal(BackupConflictChoice.AddSuffix, await WrapperResultAfter(
                 main, () => windowService.ShowBackupConflictAsync(existing), d => d.Press(PhysicalKey.Enter)));
@@ -456,50 +464,6 @@ public class DialogKeyboardTests : HeadlessTest
                 return Task.CompletedTask;
             }));
             Assert.Equal(RestoreTargetChoice.Cancel, await After(d =>
-            {
-                d.Close();
-                return Task.CompletedTask;
-            }));
-            main.Close();
-        });
-    }
-
-    [Fact]
-    public async Task DuplicateResolutionDialog_FiveChoicesByClick_EscAndXSkip_EnterPicksNothing()
-    {
-        await RunUi(async () =>
-        {
-            using var host = TestHost.Create();
-            var (main, windowService) = await ShowMainWindowAsync(host);
-
-            async Task<ImportDuplicateResolution> After(Func<DuplicateResolutionDialog, Task> dismiss)
-            {
-                var task = windowService.ShowDuplicateResolutionAsync("Duplicate ISBN", "A book with this ISBN already exists.");
-                Ui.Pump();
-                var dialog = main.OwnedWindows.OfType<DuplicateResolutionDialog>().Single();
-                await dismiss(dialog);
-                Ui.Pump();
-                return await task;
-            }
-
-            Task Click(DuplicateResolutionDialog d, Func<DuplicateResolutionViewModel, System.Windows.Input.ICommand> command) =>
-                d.ButtonFor(command((DuplicateResolutionViewModel)d.DataContext!)).ClickAsync();
-
-            Assert.Equal(ImportDuplicateResolution.Overwrite, await After(d => Click(d, vm => vm.OverwriteCommand)));
-            Assert.Equal(ImportDuplicateResolution.OverwriteAll, await After(d => Click(d, vm => vm.OverwriteAllCommand)));
-            Assert.Equal(ImportDuplicateResolution.Skip, await After(d => Click(d, vm => vm.SkipCommand)));
-            Assert.Equal(ImportDuplicateResolution.SkipAll, await After(d => Click(d, vm => vm.SkipAllCommand)));
-            Assert.Equal(ImportDuplicateResolution.CancelImport, await After(d => Click(d, vm => vm.CancelImportCommand)));
-
-            // Every choice writes or skips data, so Enter deliberately picks nothing; the dialog stays open.
-            Assert.Equal(ImportDuplicateResolution.Skip, await After(d =>
-            {
-                d.Press(PhysicalKey.Enter);
-                Assert.Single(main.OwnedWindows.OfType<DuplicateResolutionDialog>());
-                d.Press(PhysicalKey.Escape);
-                return Task.CompletedTask;
-            }));
-            Assert.Equal(ImportDuplicateResolution.Skip, await After(d =>
             {
                 d.Close();
                 return Task.CompletedTask;
@@ -767,7 +731,7 @@ public class DialogKeyboardTests : HeadlessTest
         var vm = new BackupFormatDialogViewModel(
             supportsFileBackup: true,
             configDefault: BackupFormatDialogViewModel.SqliteFormat,
-            defaultFolder: System.IO.Path.GetTempPath(),
+            defaultFolder: TestTemp.Root,
             filePicker: picker);
         bool? closed = null;
         vm.CloseDialog = accepted => closed = accepted;

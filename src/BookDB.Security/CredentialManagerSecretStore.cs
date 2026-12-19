@@ -1,5 +1,6 @@
 using System;
 using BookDB.Data.Interfaces;
+using BookDB.Models.Configuration;
 using GitCredentialManager;
 
 namespace BookDB.Security;
@@ -30,7 +31,24 @@ public sealed class CredentialManagerSecretStore : ISecretStore
     // account so credentials stored before this fix (e.g. an existing PostgreSQL password) keep working.
     private static string Encode(string account) => Uri.EscapeDataString(account);
 
-    public string? Get(string account) =>
+    // A password saved before the keys carried an engine prefix sits under the bare key, which a PostgreSQL and a
+    // MySQL configuration of one address share. A hit there is copied under the prefixed key and the bare entry
+    // left, since the other engine may still read it; the copy is what stops either engine from reading the other's
+    // password once the user saves one.
+    public string? Get(string account)
+    {
+        var password = Read(account);
+        if (password is not null)
+            return password;
+
+        var legacyAccount = CredentialAccountKeys.LegacyOf(account);
+        var legacyPassword = legacyAccount is null ? null : Read(legacyAccount);
+        if (legacyPassword is not null)
+            Set(account, legacyPassword);
+        return legacyPassword;
+    }
+
+    private string? Read(string account) =>
         (_store.Get(ServiceName, Encode(account)) ?? _store.Get(ServiceName, account))?.Password;
 
     public void Set(string account, string secret) => _store.AddOrUpdate(ServiceName, Encode(account), secret);

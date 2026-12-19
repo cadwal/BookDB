@@ -3,7 +3,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
-using BookDB.Desktop.Views;
+using BookDB.Desktop.Books;
+using BookDB.Desktop.Cataloguing;
+using BookDB.Desktop.Import;
+using BookDB.Desktop.Library;
+using BookDB.Desktop.Loans;
+using BookDB.Desktop.Lookups;
+using BookDB.Desktop.Shell;
+using BookDB.Desktop.UITests.Harness;
 using Xunit;
 
 namespace BookDB.Desktop.UITests;

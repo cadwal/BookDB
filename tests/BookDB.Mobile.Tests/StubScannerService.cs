@@ -4,7 +4,8 @@ using System.Linq;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 using BookDB.Contracts;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Connection;
+using BookDB.Mobile.Identity;
 using Grpc.Core;
 using ProtoBuf.Grpc;
 
@@ -39,6 +40,9 @@ internal sealed class StubScannerService : IBookScannerService
     /// <summary>Set to have the preview call fail the way an unreachable computer does.</summary>
     public bool PreviewFails { get; set; }
 
+    /// <summary>How a failing preview fails: a computer that cannot be reached unless the test says otherwise.</summary>
+    public StatusCode PreviewFailsWith { get; set; } = StatusCode.Unavailable;
+
     /// <summary>Holds the preview answer until the test lets it go — a computer that is thinking, which is
     /// the state that decides whether the wizard waits for the confidence line or moves on without it.</summary>
     public Task? PreviewGate { get; set; }
@@ -53,7 +57,7 @@ internal sealed class StubScannerService : IBookScannerService
             await PreviewGate.WaitAsync(context.CancellationToken);
 
         return PreviewFails
-            ? throw new RpcException(new Status(StatusCode.Unavailable, "nothing listening"))
+            ? throw new RpcException(new Status(PreviewFailsWith, "the preview failed"))
             : Preview;
     }
 

@@ -6,7 +6,6 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Isbn;
-using BookDB.Models;
 using BookDB.Models.Metadata;
 
 namespace BookDB.MetadataSources.Sources;
@@ -66,19 +65,19 @@ public class GoogleBooksClient : IMetadataSource
         return url;
     }
 
-    private class GoogleBooksResponse
+    private sealed class GoogleBooksResponse
     {
         [JsonPropertyName("items")]
         public List<GoogleBooksItem>? Items { get; set; }
     }
 
-    private class GoogleBooksItem
+    private sealed class GoogleBooksItem
     {
         [JsonPropertyName("volumeInfo")]
         public GoogleBooksVolumeInfo? VolumeInfo { get; set; }
     }
 
-    private class GoogleBooksVolumeInfo
+    private sealed class GoogleBooksVolumeInfo
     {
         [JsonPropertyName("title")]
         public string? Title { get; set; }
@@ -108,7 +107,7 @@ public class GoogleBooksClient : IMetadataSource
         public GoogleBooksImageLinks? ImageLinks { get; set; }
     }
 
-    private class GoogleBooksImageLinks
+    private sealed class GoogleBooksImageLinks
     {
         [JsonPropertyName("thumbnail")]
         public string? Thumbnail { get; set; }

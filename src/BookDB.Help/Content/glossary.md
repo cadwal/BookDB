@@ -38,6 +38,8 @@ Descriptions of all fields in BookDB. Fields marked as *optional* do not need to
 | LCCN | Library of Congress Control Number. *Optional.* |
 | Dewey Decimal | Dewey Decimal Classification code. *Optional.* |
 | Call Number | A library call number for shelf location. *Optional.* |
+| Barcode | The barcode of your copy. *Optional.* |
+| User Number | A number of your own for this copy, such as an inventory or accession number. *Optional.* |
 
 ## Series
 
@@ -52,6 +54,7 @@ Descriptions of all fields in BookDB. Fields marked as *optional* do not need to
 |-------|-------------|
 | Copies | The number of physical copies you own. Defaults to 1. |
 | Condition | The physical condition of your copy: Fine, Very Good, Good, Fair, Poor, etc. *Optional.* |
+| Cover Condition | The condition of the cover or dust jacket, which may differ from the book's. *Optional.* |
 | Location | The shelf, room, or storage location where this copy is kept. *Optional.* |
 | Owner | Who owns this copy (useful for shared collections). *Optional.* |
 | Signed | Whether this is an autographed copy. |
@@ -67,6 +70,7 @@ Descriptions of all fields in BookDB. Fields marked as *optional* do not need to
 | Rating | Your personal rating. *Optional.* |
 | Favorite | Whether this book is marked as a favourite. |
 | Reading Level | The intended reading level (age or grade). *Optional.* |
+| Lexile Level | The book's Lexile measure, kept as written (for example "710L" or "AD590L"). *Optional.* |
 
 ## Purchase & Value
 
@@ -80,6 +84,13 @@ Descriptions of all fields in BookDB. Fields marked as *optional* do not need to
 | List Price Currency | The currency of the list price. *Optional.* |
 | Item Value | Your assessed monetary value of this copy (for insurance purposes, etc.). *Optional.* |
 | Valuation Date | The date the item value was assessed. *Optional.* |
+| Sale Price | The price you sold this copy for, with its currency. *Optional.* |
+| Sale Date | The date you sold this copy. *Optional.* |
+| Buyer Waiting | Whether someone is waiting to buy this copy. |
+| Amazon New, Used, Collectible | Amazon's price and offer count for a new, used and collectible copy, as a lookup or the import last found them. *Optional.* |
+| Sales Rank | Amazon's sales rank for the book. *Optional.* |
+
+A price is shown with its currency's own number of decimals: two for SEK, USD or EUR, none for JPY, three for BHD, and two when it has no currency. The currency box beside each price takes an ISO 4217 code, picked from the list or typed; a new price gets your library's default currency, set in **Settings > General**.
 
 ## Description & Notes
 
@@ -89,7 +100,7 @@ Descriptions of all fields in BookDB. Fields marked as *optional* do not need to
 | Comments | Your personal notes about this book. *Optional.* |
 | Book Info | An extended description or synopsis. *Optional.* |
 | Dimensions | Physical dimensions of the book (e.g. "24 × 16 × 3 cm"). *Optional.* |
-| Weight | The physical weight of the book. *Optional.* |
+| Weight | The physical weight of the book, in the unit chosen beside it (ounces, pounds, grams or kilograms). *Optional.* |
 
 ## System & Source Fields
 
@@ -97,6 +108,10 @@ Descriptions of all fields in BookDB. Fields marked as *optional* do not need to
 |-------|-------------|
 | Source | Where the catalog record originated (e.g. Imported, Manual, ISBN Lookup). *Optional.* |
 | Media Link | A URL to related media or the publisher's page for this book. *Optional.* |
-| Categories | The collection categories this book belongs to (e.g. Fiction, Comics). Managed in the filter panel. |
+| Categories | The categories this book belongs to (e.g. Fiction, Comics), ticked on the Details tab. The list itself is kept in Manage lookups. |
 | Added | The date and time this record was created in BookDB. Set automatically. |
-| Updated | The date and time this record was last modified. Updated automatically on save. |
+| Updated | The date and time this record was last modified. Updated automatically on save. An imported book keeps the date Readerware last updated it. |
+
+## Contents
+
+A book's volumes and chapters, as Readerware kept them, are shown read-only on the **Contents** tab of the book's **Full Details** window: each volume's title, and each chapter's title, people, rating, favourite, read count, comments and link.

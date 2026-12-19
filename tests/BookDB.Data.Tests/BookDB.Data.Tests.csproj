@@ -28,4 +28,10 @@
     <ProjectReference Include="..\..\src\BookDB.Models\BookDB.Models.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\BookDB.TestSupport\EmptyVolumeUpgradeRows.cs" Link="TestSupport\EmptyVolumeUpgradeRows.cs" />
+    <Compile Include="..\BookDB.TestSupport\SqliteTestDatabase.cs" Link="TestSupport\SqliteTestDatabase.cs" />
+    <Compile Include="..\BookDB.TestSupport\TestTemp.cs" Link="TestSupport\TestTemp.cs" />
+  </ItemGroup>
+
 </Project>

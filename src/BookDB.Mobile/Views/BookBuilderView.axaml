@@ -16,7 +16,13 @@
          HubView for what a margin on the grid costs a thumb. -->
     <Grid RowDefinitions="Auto,*,Auto">
 
-      <TextBlock Grid.Row="0" Text="{Binding IsbnLine}" FontSize="16" Opacity="0.8" Margin="24,16,24,0"/>
+      <StackPanel Grid.Row="0" Spacing="4" Margin="24,16,24,0">
+        <TextBlock Text="{Binding IsbnLine}" FontSize="16" Opacity="0.8"/>
+        <TextBlock Name="LookupAnswer"
+                   Text="{Binding LookupAnswer}"
+                   IsVisible="{Binding HasLookupAnswer}"
+                   TextWrapping="Wrap" Opacity="0.9"/>
+      </StackPanel>
 
       <ScrollViewer Grid.Row="1" Padding="24,16,24,0">
         <StackPanel Spacing="12">

@@ -4,9 +4,9 @@ using Xunit;
 
 namespace BookDB.Data.Tests;
 
-public sealed class SeedTests(TestDbFixture fixture) : IClassFixture<TestDbFixture>
+public sealed class SeedTests(SqliteTestDbFixture fixture) : IClassFixture<SqliteTestDbFixture>
 {
-    private readonly TestDbFixture _fixture = fixture;
+    private readonly SqliteTestDbFixture _fixture = fixture;
 
     [Fact]
     public async Task AllLookupTablesSeeded()
@@ -69,28 +69,5 @@ public sealed class SeedTests(TestDbFixture fixture) : IClassFixture<TestDbFixtu
         {
             Assert.Contains(code, foundCodes);
         }
-    }
-
-    [Fact]
-    public async Task CategoryCollectionCrossProductSeeded()
-    {
-        await using var conn = new SqliteConnection(_fixture.ConnectionString);
-        await conn.OpenAsync(TestContext.Current.CancellationToken);
-
-        await using var catCmd = conn.CreateCommand();
-        catCmd.CommandText = "SELECT COUNT(*) FROM Category";
-        var categoryCount = (long)(await catCmd.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
-
-        await using var colCmd = conn.CreateCommand();
-        colCmd.CommandText = "SELECT COUNT(*) FROM Collection";
-        var collectionCount = (long)(await colCmd.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
-
-        await using var ccCmd = conn.CreateCommand();
-        ccCmd.CommandText = "SELECT COUNT(*) FROM CategoryCollection";
-        var crossProductCount = (long)(await ccCmd.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
-
-        Assert.Equal(
-            categoryCount * collectionCount,
-            crossProductCount);
     }
 }

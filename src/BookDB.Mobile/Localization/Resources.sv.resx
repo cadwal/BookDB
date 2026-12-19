@@ -178,6 +178,30 @@
   <data name="Settings_AppVersion" xml:space="preserve">
     <value>Appversion</value>
   </data>
+  <data name="Settings_Diagnostics" xml:space="preserve">
+    <value>Logga hur telefonen hittar och når datorn</value>
+  </data>
+  <data name="Settings_DiagnosticsCaption" xml:space="preserve">
+    <value>Sparar en logg på telefonen över varje sökning efter datorn, svaret eller tystnaden som kom tillbaka och varje anslutning. Böcker, foton, kopplingskoder, certifikat och nycklar loggas aldrig, och loggen lämnar telefonen bara när du delar den.</value>
+  </data>
+  <data name="Settings_DiagnosticsNotSaved" xml:space="preserve">
+    <value>Ändringen kunde inte sparas på den här telefonen.</value>
+  </data>
+  <data name="Settings_DiagnosticsHeading" xml:space="preserve">
+    <value>Diagnostik</value>
+  </data>
+  <data name="Settings_ShareLog" xml:space="preserve">
+    <value>Dela loggen</value>
+  </data>
+  <data name="Settings_ShareLogFailed" xml:space="preserve">
+    <value>Loggen kunde inte delas.</value>
+  </data>
+  <data name="Licenses_Title" xml:space="preserve">
+    <value>Licenser för öppen källkod</value>
+  </data>
+  <data name="Licenses_Missing" xml:space="preserve">
+    <value>Några licensfiler saknas i den här versionen av appen.</value>
+  </data>
   <data name="Settings_CheckConnection" xml:space="preserve">
     <value>Kontrollera anslutningen</value>
   </data>
@@ -223,6 +247,12 @@
   <data name="Scan_NothingRead" xml:space="preserve">
     <value>Ingen streckkod lästes.</value>
   </data>
+  <data name="Scan_ProductCode" xml:space="preserve">
+    <value>Det här är en produktkod, inte ett ISBN. ISBN är streckkoden som börjar med 978 eller 979, oftast på baksidan.</value>
+  </data>
+  <data name="Scan_TypedNotAnIsbn" xml:space="preserve">
+    <value>Det här är inte ett ISBN. Ett ISBN har 13 siffror och börjar med 978 eller 979, eller har 10 tecken. Kontrollera numret du skrev.</value>
+  </data>
   <data name="Scan_Continuing" xml:space="preserve">
     <value>Fortsätter…</value>
   </data>
@@ -236,10 +266,25 @@
     <value>{0} · {1}</value>
   </data>
   <data name="Scan_AlreadyInBatch" xml:space="preserve">
-    <value>Finns redan i batchen – skannar du igen läggs ett andra exemplar till.</value>
+    <value>Finns redan i batchen. Om du inte ångrar läggs ett andra exemplar till.</value>
   </data>
   <data name="Scan_NotChecked" xml:space="preserve">
     <value>Inte kontrollerad – ingen dator att fråga.</value>
+  </data>
+  <data name="Scan_NotFound" xml:space="preserve">
+    <value>Ingen källa hade en träff för detta ISBN</value>
+  </data>
+  <data name="Scan_NoAnswerInTime" xml:space="preserve">
+    <value>Inte kontrollerad – datorn svarade inte i tid.</value>
+  </data>
+  <data name="Scan_Unreachable" xml:space="preserve">
+    <value>Inte kontrollerad – datorn gick inte att nå. Kontrollen fungerar bara på ditt hemnätverk eller genom ett VPN dit.</value>
+  </data>
+  <data name="Scan_KeyboardLetters" xml:space="preserve">
+    <value>ABC</value>
+  </data>
+  <data name="Scan_KeyboardDigits" xml:space="preserve">
+    <value>123</value>
   </data>
   <data name="Scan_UntitledBook" xml:space="preserve">
     <value>den här boken</value>
@@ -261,9 +306,6 @@
   </data>
   <data name="Camera_Torch" xml:space="preserve">
     <value>Blixt</value>
-  </data>
-  <data name="Camera_PermissionRationale" xml:space="preserve">
-    <value>BookDB behöver kameran för att läsa streckkoder.</value>
   </data>
   <data name="Builder_IsbnLabel" xml:space="preserve">
     <value>ISBN {0}</value>
@@ -328,14 +370,11 @@
   <data name="Batch_IsbnTail" xml:space="preserve">
     <value>…{0}</value>
   </data>
-  <data name="Batch_PhotoCount" xml:space="preserve">
+  <data name="Batch_PhotoCount_One" xml:space="preserve">
+    <value>{0} bild</value>
+  </data>
+  <data name="Batch_PhotoCount_Other" xml:space="preserve">
     <value>{0} bilder</value>
-  </data>
-  <data name="Batch_PhotoCountOne" xml:space="preserve">
-    <value>1 bild</value>
-  </data>
-  <data name="Batch_NoPhotos" xml:space="preserve">
-    <value>Inga bilder</value>
   </data>
   <data name="Batch_Edit" xml:space="preserve">
     <value>Redigera</value>
@@ -352,11 +391,14 @@
   <data name="Batch_Cancel" xml:space="preserve">
     <value>Avbryt</value>
   </data>
-  <data name="Batch_Upload" xml:space="preserve">
+  <data name="Batch_Upload_One" xml:space="preserve">
+    <value>Ladda upp {0} post</value>
+  </data>
+  <data name="Batch_Upload_Other" xml:space="preserve">
     <value>Ladda upp {0} poster</value>
   </data>
   <data name="Batch_OfflineReason" xml:space="preserve">
-    <value>Datorn kan inte nås, så inget kan skickas än. Batchen är trygg – den väntar här tills ni är på samma nätverk igen.</value>
+    <value>Datorn kan inte nås, så inget kan skickas än. Att skicka fungerar bara på ditt hemnätverk eller genom ett VPN dit; batchen är trygg och väntar här tills dess.</value>
   </data>
   <data name="Batch_Empty" xml:space="preserve">
     <value>Inget väntar på att skickas</value>
@@ -364,13 +406,19 @@
   <data name="Batch_EmptyHint" xml:space="preserve">
     <value>Skanna din första bok så dyker den upp här.</value>
   </data>
-  <data name="Hub_BatchItems" xml:space="preserve">
+  <data name="Hub_BatchItems_One" xml:space="preserve">
+    <value>Batch · {0} post</value>
+  </data>
+  <data name="Hub_BatchItems_Other" xml:space="preserve">
     <value>Batch · {0} poster</value>
   </data>
   <data name="Upload_Title" xml:space="preserve">
     <value>Skickar</value>
   </data>
-  <data name="Upload_Running" xml:space="preserve">
+  <data name="Upload_Running_One" xml:space="preserve">
+    <value>Skickar {0} bok…</value>
+  </data>
+  <data name="Upload_Running_Other" xml:space="preserve">
     <value>Skickar {0} böcker…</value>
   </data>
   <data name="Upload_Completed" xml:space="preserve">
@@ -380,7 +428,7 @@
     <value>Anslutningen bröts på vägen. Inget gick förlorat – det som inte kom fram ligger kvar i batchen.</value>
   </data>
   <data name="Upload_Offline" xml:space="preserve">
-    <value>Datorn kan inte nås, så inget skickades. Batchen är orörd.</value>
+    <value>Datorn kan inte nås, så inget skickades. Att skicka fungerar bara på ditt hemnätverk eller genom ett VPN dit. Batchen är orörd.</value>
   </data>
   <data name="Upload_NothingStaged" xml:space="preserve">
     <value>Det fanns inget att skicka.</value>
@@ -457,7 +505,10 @@
   <data name="Browse_Untitled" xml:space="preserve">
     <value>Utan titel</value>
   </data>
-  <data name="Browse_ResultCount" xml:space="preserve">
+  <data name="Browse_ResultCount_One" xml:space="preserve">
+    <value>{0} bok</value>
+  </data>
+  <data name="Browse_ResultCount_Other" xml:space="preserve">
     <value>{0} böcker</value>
   </data>
   <data name="Browse_Empty" xml:space="preserve">
@@ -467,7 +518,7 @@
     <value>Prova färre ord, eller en annan samling.</value>
   </data>
   <data name="Browse_Offline" xml:space="preserve">
-    <value>Att bläddra kräver din dator. Kontrollera att den är på och på samma nätverk.</value>
+    <value>Att bläddra kräver din dator, så det fungerar bara på ditt hemnätverk eller genom ett VPN dit. Kontrollera att datorn är på.</value>
   </data>
   <data name="Browse_Retry" xml:space="preserve">
     <value>Försök igen</value>
@@ -486,6 +537,12 @@
   </data>
   <data name="Browse_ClearScan" xml:space="preserve">
     <value>Tillbaka till bläddring</value>
+  </data>
+  <data name="Browse_ByAuthor" xml:space="preserve">
+    <value>Böcker av {0}</value>
+  </data>
+  <data name="Browse_ShowAllBooks" xml:space="preserve">
+    <value>Visa alla böcker</value>
   </data>
   <data name="Browse_NothingRead" xml:space="preserve">
     <value>Ingen streckkod lästes.</value>

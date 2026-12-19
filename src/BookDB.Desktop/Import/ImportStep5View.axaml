@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:import="using:BookDB.Desktop.Import"
+             xmlns:res="using:BookDB.Desktop.Localization"
+             x:Class="BookDB.Desktop.Import.ImportStep5View"
+             x:DataType="import:ImportStep5ViewModel">
+
+    <ScrollViewer Name="Page" HorizontalScrollBarVisibility="Disabled">
+    <import:LeftoverHeightPanel Margin="16" Spacing="12" MinimumFillHeight="240"
+                                ViewportHeight="{Binding #Page.Viewport.Height}">
+
+        <!-- Cancellation notice -->
+        <Border Padding="10"
+                Background="{DynamicResource BrushWarningBackground}"
+                CornerRadius="4"
+                IsVisible="{Binding WasCancelled}">
+            <TextBlock Text="{x:Static res:Resources.Import_Step5_Cancelled}"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Results grid -->
+        <TextBlock Text="{x:Static res:Resources.Import_Step5_Heading}" FontSize="14" FontWeight="SemiBold"/>
+
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="24">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Resources.Import_Step5_Imported}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Imported}"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Resources.Import_Step5_Updated}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Updated}"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Resources.Import_Step5_Skipped}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Skipped}"/>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static res:Resources.Import_Step5_FlaggedNoIsbn}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding FlaggedNoIsbn}"/>
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static res:Resources.Import_Step5_BorrowersAdded}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding BorrowersAdded}"/>
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="{x:Static res:Resources.Import_Step5_BorrowersAlreadyPresent}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding BorrowersAlreadyPresent}"/>
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="{x:Static res:Resources.Import_Step5_LoansAdded}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding LoansAdded}"/>
+
+            <TextBlock Grid.Row="7" Grid.Column="0" Text="{x:Static res:Resources.Import_Step5_LoansAlreadyPresent}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding LoansAlreadyPresent}"/>
+        </Grid>
+
+        <!-- What was filled in the books already in the library -->
+        <Expander import:LeftoverHeightPanel.Fill="True" IsVisible="{Binding HasFills}" Header="{Binding FilledHeader}" HorizontalAlignment="Stretch">
+            <DataGrid ItemsSource="{Binding Fills}"
+                      IsReadOnly="True"
+                      CanUserReorderColumns="False"
+                      CanUserResizeColumns="True"
+                      AutoGenerateColumns="False">
+                <!-- A text column's cell already insets its text by the header's 12; the app-wide cell
+                     padding would double that and clip the narrow columns. -->
+                <DataGrid.Styles>
+                    <Style Selector="DataGridCell">
+                        <Setter Property="Padding" Value="0,8" />
+                    </Style>
+                </DataGrid.Styles>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{x:Static res:Resources.Import_Matched_Column_Book}" Binding="{Binding Book}" Width="2*"/>
+                    <DataGridTextColumn Header="{x:Static res:Resources.Import_Matched_Column_Field}" Binding="{Binding Field}" Width="*"/>
+                    <DataGridTextColumn Header="{x:Static res:Resources.Import_Matched_Column_Value}" Binding="{Binding Value}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Expander>
+
+        <!-- Errors -->
+        <Border IsVisible="{Binding Errors.Count}"
+                Padding="8"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource BrushError}"
+                CornerRadius="4"
+                Margin="0,8,0,0">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{x:Static res:Resources.Import_Step5_ErrorsLabel}" FontWeight="SemiBold" Foreground="{DynamicResource BrushError}"/>
+                <ScrollViewer MaxHeight="150">
+                    <ItemsControl ItemsSource="{Binding Errors}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <SelectableTextBlock Text="{Binding}"
+                                                     FontSize="11"
+                                                     TextWrapping="Wrap"
+                                                     Margin="0,1"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <!-- Notes -->
+        <Border IsVisible="{Binding Notes.Count}"
+                Padding="8"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource BrushBorder}"
+                CornerRadius="4"
+                Margin="0,8,0,0">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{x:Static res:Resources.Import_Step5_NotesLabel}" FontWeight="SemiBold"/>
+                <ScrollViewer MaxHeight="150">
+                    <ItemsControl ItemsSource="{Binding Notes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <SelectableTextBlock Text="{Binding}"
+                                                     FontSize="11"
+                                                     TextWrapping="Wrap"
+                                                     Margin="0,1"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+    </import:LeftoverHeightPanel>
+    </ScrollViewer>
+</UserControl>

@@ -38,6 +38,8 @@ Beschrijvingen van alle velden in BookDB. Velden gemarkeerd als *optioneel* hoev
 | LCCN | Library of Congress-controlenummer. *Optioneel.* |
 | Dewey Decimaalclassificatie | Dewey Decimaalclassificatiecode. *Optioneel.* |
 | Signatuur | Een bibliotheeksignatuur voor plaatsaanduiding. *Optioneel.* |
+| Streepjescode | De streepjescode van je exemplaar. *Optioneel.* |
+| Eigen nummer | Een eigen nummer voor dit exemplaar, zoals een inventaris- of aanwinstnummer. *Optioneel.* |
 
 ## Reeks
 
@@ -52,6 +54,7 @@ Beschrijvingen van alle velden in BookDB. Velden gemarkeerd als *optioneel* hoev
 |------|--------------|
 | Exemplaren | Het aantal fysieke exemplaren dat je bezit. Standaard 1. |
 | Staat | De fysieke staat van je exemplaar: Prima, Zeer goed, Goed, Redelijk, Slecht, enz. *Optioneel.* |
+| Staat van het omslag | De staat van het omslag of de stofomslag, die kan afwijken van die van het boek. *Optioneel.* |
 | Locatie | De plank, kamer of opslaglocatie waar dit exemplaar wordt bewaard. *Optioneel.* |
 | Eigenaar | Wie dit exemplaar bezit (nuttig bij gedeelde collecties). *Optioneel.* |
 | Gesigneerd | Of dit een gesigneerd exemplaar is. |
@@ -67,6 +70,7 @@ Beschrijvingen van alle velden in BookDB. Velden gemarkeerd als *optioneel* hoev
 | Beoordeling | Je persoonlijke beoordeling. *Optioneel.* |
 | Favoriet | Of dit boek als favoriet is gemarkeerd. |
 | Leesniveau | Het beoogde leesniveau (leeftijd of klas). *Optioneel.* |
+| Lexile-niveau | De Lexile-maat van het boek, bewaard zoals die is geschreven (bijvoorbeeld "710L" of "AD590L"). *Optioneel.* |
 
 ## Aankoop en waarde
 
@@ -80,6 +84,13 @@ Beschrijvingen van alle velden in BookDB. Velden gemarkeerd als *optioneel* hoev
 | Lijstprijsvaluta | De valuta van de lijstprijs. *Optioneel.* |
 | Artikelwaarde | Je geschatte geldwaarde van dit exemplaar (bijv. voor verzekeringsdoeleinden). *Optioneel.* |
 | Waarderingsdatum | De datum waarop de waarde is vastgesteld. *Optioneel.* |
+| Verkoopprijs | De prijs waarvoor je dit exemplaar hebt verkocht, met de valuta. *Optioneel.* |
+| Verkoopdatum | De datum waarop je dit exemplaar hebt verkocht. *Optioneel.* |
+| Koper wacht | Of iemand wacht om dit exemplaar te kopen. |
+| Amazon nieuw, gebruikt, verzamelaar | De prijs en het aantal aanbiedingen van Amazon voor een nieuw, gebruikt en verzamelaarsexemplaar, zoals een zoekopdracht of de import ze het laatst vond. *Optioneel.* |
+| Verkoopranglijst | De positie van het boek op de verkoopranglijst van Amazon. *Optioneel.* |
+
+Een prijs wordt getoond met het eigen aantal decimalen van de valuta: twee voor SEK, USD of EUR, geen voor JPY, drie voor BHD, en twee als er geen valuta is. Het valutavak naast elke prijs neemt een ISO 4217-code aan, gekozen uit de lijst of getypt; een nieuwe prijs krijgt de standaardvaluta van je bibliotheek, die je instelt via **Instellingen > Algemeen**.
 
 ## Beschrijving en notities
 
@@ -89,7 +100,7 @@ Beschrijvingen van alle velden in BookDB. Velden gemarkeerd als *optioneel* hoev
 | Opmerkingen | Je persoonlijke notities over dit boek. *Optioneel.* |
 | Boekinfo | Een uitgebreide beschrijving of samenvatting. *Optioneel.* |
 | Afmetingen | Fysieke afmetingen van het boek (bijv. "24 × 16 × 3 cm"). *Optioneel.* |
-| Gewicht | Het fysieke gewicht van het boek. *Optioneel.* |
+| Gewicht | Het fysieke gewicht van het boek, in de eenheid die ernaast is gekozen (ounces, pounds, gram of kilogram). *Optioneel.* |
 
 ## Systeem- en bronvelden
 
@@ -97,6 +108,10 @@ Beschrijvingen van alle velden in BookDB. Velden gemarkeerd als *optioneel* hoev
 |------|--------------|
 | Bron | Waar de catalogusrecord vandaan komt (bijv. Geïmporteerd, Handmatig, ISBN-opzoeken). *Optioneel.* |
 | Medialink | Een URL naar gerelateerde media of de uitgeversspagina voor dit boek. *Optioneel.* |
-| Categorieën | De collectiecategorieën waartoe dit boek behoort (bijv. Fictie, Comics). Beheerd in het filterpaneel. |
+| Categorieën | De categorieën waartoe dit boek behoort (bijv. Fictie, Comics), aangevinkt op het tabblad Details. De lijst zelf wordt bijgehouden in Lijsten beheren. |
 | Toegevoegd | De datum en tijd waarop dit record in BookDB is aangemaakt. Automatisch ingesteld. |
-| Bijgewerkt | De datum en tijd waarop dit record voor het laatst is gewijzigd. Automatisch bijgewerkt bij opslaan. |
+| Bijgewerkt | De datum en tijd waarop dit record voor het laatst is gewijzigd. Automatisch bijgewerkt bij opslaan. Een geïmporteerd boek houdt de datum waarop Readerware het voor het laatst bijwerkte. |
+
+## Inhoud
+
+De delen en hoofdstukken van een boek, zoals Readerware ze bewaarde, worden alleen-lezen getoond op het tabblad **Inhoud** in het venster **Volledige details** van het boek: de titel van elk deel, en de titel, personen, beoordeling, favoriet, aantal keer gelezen, opmerkingen en link van elk hoofdstuk.

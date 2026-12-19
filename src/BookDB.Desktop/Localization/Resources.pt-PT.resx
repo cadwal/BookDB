@@ -145,9 +145,6 @@
   <data name="CollectionSelector_Uncategorized" xml:space="preserve">
     <value>Sem categoria</value>
   </data>
-  <data name="FilterPanel_EmptyState" xml:space="preserve">
-    <value>Não há filtros disponíveis</value>
-  </data>
   <data name="BookList_EmptyState" xml:space="preserve">
     <value>Não há livros para mostrar</value>
   </data>
@@ -223,10 +220,10 @@
   <data name="Toolbar_Search_Clear" xml:space="preserve">
     <value>Limpar pesquisa</value>
   </data>
-  <data name="BookList_NoResults" xml:space="preserve">
-    <value>Nenhum livro corresponde à sua pesquisa. Tente limpar os filtros ou ajustar os termos de pesquisa.</value>
+  <data name="BulkEdit_Apply_Button_One" xml:space="preserve">
+    <value>Aplicar a {0} Livro</value>
   </data>
-  <data name="BulkEdit_Apply_Button" xml:space="preserve">
+  <data name="BulkEdit_Apply_Button_Other" xml:space="preserve">
     <value>Aplicar a {0} Livros</value>
   </data>
   <data name="BulkEdit_Cancel_Button" xml:space="preserve">
@@ -244,9 +241,6 @@
   <data name="Cover_AttachUrl" xml:space="preserve">
     <value>A partir de URL...</value>
   </data>
-  <data name="Cover_NoImage" xml:space="preserve">
-    <value>Sem imagem de capa</value>
-  </data>
   <data name="Tab_BasicInfo" xml:space="preserve">
     <value>Informação Básica</value>
   </data>
@@ -255,9 +249,6 @@
   </data>
   <data name="Tab_Acquisition" xml:space="preserve">
     <value>Aquisição</value>
-  </data>
-  <data name="Tab_Contributors" xml:space="preserve">
-    <value>Contribuidores</value>
   </data>
   <data name="Tab_ContributorsAdmin" xml:space="preserve">
     <value>Contribuidores &amp; Administração</value>
@@ -280,15 +271,6 @@
   <data name="FullDetails_WindowTitle" xml:space="preserve">
     <value>Detalhes do Livro — {0}</value>
   </data>
-  <data name="Error_SaveFailed" xml:space="preserve">
-    <value>Não foi possível guardar as alterações. Verifique se a base de dados está acessível e tente novamente.</value>
-  </data>
-  <data name="Error_CoverLoadFailed" xml:space="preserve">
-    <value>Não foi possível carregar a imagem de capa. Volte a anexar utilizando Procurar ou arrastar e largar.</value>
-  </data>
-  <data name="Error_SearchFailed" xml:space="preserve">
-    <value>Pesquisa falhada. Tente novamente ou reinicie a aplicação.</value>
-  </data>
   <data name="LookupWizard_Title" xml:space="preserve">
     <value>Catalogar por ISBN</value>
   </data>
@@ -304,11 +286,11 @@
   <data name="LookupWizard_BrowseLink" xml:space="preserve">
     <value>Procurar...</value>
   </data>
-  <data name="LookupWizard_IsbnCount" xml:space="preserve">
-    <value>{0} ISBN(s) prontos</value>
+  <data name="LookupWizard_IsbnCount_One" xml:space="preserve">
+    <value>{0} ISBN pronto</value>
   </data>
-  <data name="LookupWizard_NoResults" xml:space="preserve">
-    <value>Não foram encontrados resultados para este ISBN. Verifique o número e tente novamente, ou introduza os detalhes do livro manualmente.</value>
+  <data name="LookupWizard_IsbnCount_Other" xml:space="preserve">
+    <value>{0} ISBNs prontos</value>
   </data>
   <data name="LookupWizard_ManualEntryButton" xml:space="preserve">
     <value>Introduzir Detalhes Manualmente</value>
@@ -382,17 +364,17 @@
   <data name="BatchQueue_CompleteHeader" xml:space="preserve">
     <value>Pesquisa concluída</value>
   </data>
-  <data name="BatchQueue_CurrentItem" xml:space="preserve">
-    <value>A pesquisar: {0}</value>
-  </data>
   <data name="BatchQueue_ProgressCounts" xml:space="preserve">
     <value>{0} de {1}</value>
   </data>
   <data name="BatchQueue_StatusComplete" xml:space="preserve">
     <value>Lote concluído</value>
   </data>
-  <data name="BatchQueue_StatusProcessing" xml:space="preserve">
-    <value>A processar {0} resultado(s) de fonte…</value>
+  <data name="BatchQueue_StatusProcessing_One" xml:space="preserve">
+    <value>A processar {0} resultado de fonte…</value>
+  </data>
+  <data name="BatchQueue_StatusProcessing_Other" xml:space="preserve">
+    <value>A processar {0} resultados de fonte…</value>
   </data>
   <data name="BatchQueue_StatusQuerying" xml:space="preserve">
     <value>A consultar fontes para {0}…</value>
@@ -421,21 +403,6 @@
   <data name="BatchQueue_StartReviewButton" xml:space="preserve">
     <value>Rever Resultados</value>
   </data>
-  <data name="BatchQueue_Summary_Saved" xml:space="preserve">
-    <value>Guardados: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_AutoAccepted" xml:space="preserve">
-    <value>Aceites automaticamente: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_NotFound" xml:space="preserve">
-    <value>Não encontrados: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_PendingReview" xml:space="preserve">
-    <value>Pendentes de revisão: {0}</value>
-  </data>
-  <data name="BatchQueue_Summary_Skipped" xml:space="preserve">
-    <value>Ignorados: {0}</value>
-  </data>
   <data name="BatchQueue_ShutdownWarning_Title" xml:space="preserve">
     <value>Pesquisa em Lote em Curso</value>
   </data>
@@ -457,8 +424,20 @@
   <data name="StatusBar_BatchQueue_ToReview" xml:space="preserve">
     <value>{0} para rever</value>
   </data>
-  <data name="StatusBar_BatchQueue_Failed" xml:space="preserve">
+  <data name="StatusBar_BatchQueue_Failed_One" xml:space="preserve">
     <value>{0} com falha</value>
+  </data>
+  <data name="StatusBar_BatchQueue_Failed_Other" xml:space="preserve">
+    <value>{0} com falha</value>
+  </data>
+  <data name="StatusBar_NotIdentified_One" xml:space="preserve">
+    <value>{0} livro do telemóvel não identificado</value>
+  </data>
+  <data name="StatusBar_NotIdentified_Other" xml:space="preserve">
+    <value>{0} livros do telemóvel não identificados</value>
+  </data>
+  <data name="NotIdentified_Title" xml:space="preserve">
+    <value>Não identificados</value>
   </data>
   <data name="StatusBar_BatchQueue_WithOutcome" xml:space="preserve">
     <value>{0} — {1}</value>
@@ -478,15 +457,6 @@
   <data name="Recatalog_SaveIsbn_Body" xml:space="preserve">
     <value>Guardar o ISBN {0} em «{1}»? Caso contrário, o ISBN é usado apenas nesta pesquisa.</value>
   </data>
-  <data name="EditForm_RecatalogButton" xml:space="preserve">
-    <value>Re-catalogar</value>
-  </data>
-  <data name="CoverPopup_SourceOnly" xml:space="preserve">
-    <value>{0}</value>
-  </data>
-  <data name="CoverPopup_WithMetadata" xml:space="preserve">
-    <value>{0} — {1}×{2} {3}</value>
-  </data>
   <data name="Label_ISSN" xml:space="preserve">
     <value>ISSN</value>
   </data>
@@ -504,6 +474,30 @@
   </data>
   <data name="Label_Weight" xml:space="preserve">
     <value>Peso</value>
+  </data>
+  <data name="WeightUnit_Ounce" xml:space="preserve">
+    <value>onças</value>
+  </data>
+  <data name="WeightUnit_Pound" xml:space="preserve">
+    <value>libras</value>
+  </data>
+  <data name="WeightUnit_Gram" xml:space="preserve">
+    <value>gramas</value>
+  </data>
+  <data name="WeightUnit_Kilogram" xml:space="preserve">
+    <value>quilogramas</value>
+  </data>
+  <data name="WeightUnit_Ounce_Symbol" xml:space="preserve">
+    <value>oz</value>
+  </data>
+  <data name="WeightUnit_Pound_Symbol" xml:space="preserve">
+    <value>lb</value>
+  </data>
+  <data name="WeightUnit_Gram_Symbol" xml:space="preserve">
+    <value>g</value>
+  </data>
+  <data name="WeightUnit_Kilogram_Symbol" xml:space="preserve">
+    <value>kg</value>
   </data>
   <data name="Label_ItemValue" xml:space="preserve">
     <value>Valor do Item</value>
@@ -531,9 +525,6 @@
   </data>
   <data name="ManageLookups_CancelMerge" xml:space="preserve">
     <value>Cancelar fusão</value>
-  </data>
-  <data name="ManageLookups_CannotDelete" xml:space="preserve">
-    <value>Não é possível eliminar — utilizado por {0} livros</value>
   </data>
   <data name="ManageLookups_ConfirmMerge" xml:space="preserve">
     <value>Confirmar Fusão</value>
@@ -607,9 +598,6 @@
   <data name="ManageLookups_Gear_Series" xml:space="preserve">
     <value>Gerir séries</value>
   </data>
-  <data name="ManageLookups_KeepingThis" xml:space="preserve">
-    <value>A manter este ✓</value>
-  </data>
   <data name="ManageLookups_KeepThis" xml:space="preserve">
     <value>Manter este</value>
   </data>
@@ -617,7 +605,7 @@
     <value>Fundir em...</value>
   </data>
   <data name="ManageLookups_MergeConfirmBody" xml:space="preserve">
-    <value>Os livros da pessoa não mantida serão reatribuídos à pessoa mantida.</value>
+    <value>Os livros da pessoa não mantida serão reatribuídos à pessoa mantida. Os detalhes que faltam à pessoa mantida são preenchidos com os da outra.</value>
   </data>
   <data name="ManageLookups_MergePickerConfirmHint" xml:space="preserve">
     <value>'{0}' será fundido em '{1}' e removido.</value>
@@ -634,7 +622,10 @@
   <data name="Person_Cleanup_ViewIgnored" xml:space="preserve">
     <value>Ver ignorados…</value>
   </data>
-  <data name="Person_Cleanup_IgnoredCount" xml:space="preserve">
+  <data name="Person_Cleanup_IgnoredCount_One" xml:space="preserve">
+    <value>{0} ignorado</value>
+  </data>
+  <data name="Person_Cleanup_IgnoredCount_Other" xml:space="preserve">
     <value>{0} ignorados</value>
   </data>
   <data name="Person_Cleanup_IgnoredTitle" xml:space="preserve">
@@ -666,6 +657,9 @@
   </data>
   <data name="Person_Cleanup_ErrorUnignoreFailed" xml:space="preserve">
     <value>Não foi possível restaurar a proposta.</value>
+  </data>
+  <data name="Person_Cleanup_SplitDetailsLost" xml:space="preserve">
+    <value>A divisão elimina os detalhes biográficos guardados de: {0}</value>
   </data>
   <data name="ManageLookups_NoCleanup" xml:space="preserve">
     <value>Não é necessária limpeza.</value>
@@ -718,10 +712,16 @@
   <data name="ManageLookups_Title" xml:space="preserve">
     <value>Gerir Listas de Valores</value>
   </data>
-  <data name="ManageLookups_UsedByBooks" xml:space="preserve">
+  <data name="ManageLookups_UsedByBooks_One" xml:space="preserve">
+    <value>Utilizado por {0} livro</value>
+  </data>
+  <data name="ManageLookups_UsedByBooks_Other" xml:space="preserve">
     <value>Utilizado por {0} livros</value>
   </data>
-  <data name="ManageLookups_UsedInBooks" xml:space="preserve">
+  <data name="ManageLookups_UsedInBooks_One" xml:space="preserve">
+    <value>Utilizado em {0} livro</value>
+  </data>
+  <data name="ManageLookups_UsedInBooks_Other" xml:space="preserve">
     <value>Utilizado em {0} livros</value>
   </data>
   <data name="ManageLookups_UseSuggested" xml:space="preserve">
@@ -816,12 +816,6 @@
   </data>
   <data name="Menu_AdvancedSearch" xml:space="preserve">
     <value>_Pesquisa Avançada...</value>
-  </data>
-  <data name="Menu_BackupCsv" xml:space="preserve">
-    <value>Cópia de Segurança (Arquivo CSV)...</value>
-  </data>
-  <data name="Menu_BackupSqlite" xml:space="preserve">
-    <value>Cópia de Segurança (SQLite)...</value>
   </data>
   <data name="Menu_BulkEdit" xml:space="preserve">
     <value>_Editar Seleção em Massa...</value>
@@ -1042,6 +1036,24 @@
   <data name="BookEditForm_Label_PurchaseDate" xml:space="preserve">
     <value>Data de Compra</value>
   </data>
+  <data name="BookEditForm_Label_Barcode" xml:space="preserve">
+    <value>Código de Barras</value>
+  </data>
+  <data name="BookEditForm_Label_UserNumber" xml:space="preserve">
+    <value>Número Próprio</value>
+  </data>
+  <data name="BookEditForm_Label_CoverCondition" xml:space="preserve">
+    <value>Condição da Capa</value>
+  </data>
+  <data name="BookEditForm_Label_SalePrice" xml:space="preserve">
+    <value>Preço de Venda</value>
+  </data>
+  <data name="BookEditForm_Label_SaleDate" xml:space="preserve">
+    <value>Data de Venda</value>
+  </data>
+  <data name="BookEditForm_Flag_BuyerWaiting" xml:space="preserve">
+    <value>Comprador à Espera</value>
+  </data>
   <data name="BookEditForm_Label_PurchasePlace" xml:space="preserve">
     <value>Local de Compra</value>
   </data>
@@ -1083,9 +1095,6 @@
   </data>
   <data name="BookEditForm_Tab_Images" xml:space="preserve">
     <value>Imagens</value>
-  </data>
-  <data name="BookEditForm_Watermark_Usd" xml:space="preserve">
-    <value>USD</value>
   </data>
   <data name="BookList_AdvancedSearch_Button" xml:space="preserve">
     <value>Pesquisa Avançada</value>
@@ -1279,16 +1288,6 @@
   <data name="BookList_Thumbnail_Badge_Tooltip" xml:space="preserve">
     <value>Tipos de imagem duplicados — consulte o separador Imagens</value>
   </data>
-  <data name="Import_Ask_Body" xml:space="preserve">
-    <value>Já existe um livro com o mesmo ISBN:
-
-"{0}"
-
-Substituir pelos dados de importação?</value>
-  </data>
-  <data name="Import_Ask_Title" xml:space="preserve">
-    <value>Livro Duplicado — Substituir?</value>
-  </data>
   <data name="Import_BackButton" xml:space="preserve">
     <value>Anterior</value>
   </data>
@@ -1340,11 +1339,20 @@ Substituir pelos dados de importação?</value>
   <data name="Import_Step2_Column_Title" xml:space="preserve">
     <value>Título</value>
   </data>
-  <data name="Import_Step2_WarningsHeader" xml:space="preserve">
-    <value>{0} item(ns) assinalado(s) durante a análise — clique para ver detalhes</value>
+  <data name="Import_Step2_WarningsHeader_One" xml:space="preserve">
+    <value>{0} item assinalado durante a análise — clique para ver detalhes</value>
   </data>
-  <data name="Import_Step2_PotentialDuplicates" xml:space="preserve">
-    <value>Duplicados potenciais:</value>
+  <data name="Import_Step2_WarningsHeader_Other" xml:space="preserve">
+    <value>{0} itens assinalados durante a análise — clique para ver detalhes</value>
+  </data>
+  <data name="Import_Step2_AlreadyInLibrary" xml:space="preserve">
+    <value>Já na sua biblioteca:</value>
+  </data>
+  <data name="Import_Step2_Borrowers" xml:space="preserve">
+    <value>Requisitantes:</value>
+  </data>
+  <data name="Import_Step2_Loans" xml:space="preserve">
+    <value>Empréstimos:</value>
   </data>
   <data name="Import_Step2_TotalRecords" xml:space="preserve">
     <value>Total de registos:</value>
@@ -1364,10 +1372,21 @@ Substituir pelos dados de importação?</value>
   <data name="Import_Step3_ReviewLabel" xml:space="preserve">
     <value>Reveja e confirme a sua importação:</value>
   </data>
-  <data name="Import_Step3_Summary" xml:space="preserve">
+  <data name="Import_Step3_Summary_One" xml:space="preserve">
+    <value>Pronto para importar {0} registo
+Com ISBN: {1}  |  Sem ISBN: {2}
+Já na sua biblioteca: {3}  |  Com capas: {4}</value>
+  </data>
+  <data name="Import_Step3_Summary_Other" xml:space="preserve">
     <value>Pronto para importar {0} registos
 Com ISBN: {1}  |  Sem ISBN: {2}
-Duplicados potenciais: {3}  |  Com capas: {4}</value>
+Já na sua biblioteca: {3}  |  Com capas: {4}</value>
+  </data>
+  <data name="Import_Step3_NewBooksHeading" xml:space="preserve">
+    <value>Livros a adicionar: {0}</value>
+  </data>
+  <data name="Import_Step3_NoNewBooks" xml:space="preserve">
+    <value>Nenhum livro novo será adicionado.</value>
   </data>
   <data name="Import_Step4_CancelButton" xml:space="preserve">
     <value>Cancelar Importação</value>
@@ -1378,7 +1397,10 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Import_Step4_Importing" xml:space="preserve">
     <value>A importar registos...</value>
   </data>
-  <data name="Import_Step4_Progress" xml:space="preserve">
+  <data name="Import_Step4_Progress_One" xml:space="preserve">
+    <value>{0} de {1} registo</value>
+  </data>
+  <data name="Import_Step4_Progress_Other" xml:space="preserve">
     <value>{0} de {1} registos</value>
   </data>
   <data name="Import_Step5_Cancelled" xml:space="preserve">
@@ -1387,8 +1409,23 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Import_Step5_ErrorsLabel" xml:space="preserve">
     <value>Erros:</value>
   </data>
+  <data name="Import_Step5_NotesLabel" xml:space="preserve">
+    <value>Observações:</value>
+  </data>
   <data name="Import_Step5_FlaggedNoIsbn" xml:space="preserve">
     <value>Marcados (sem ISBN):</value>
+  </data>
+  <data name="Import_Step5_BorrowersAdded" xml:space="preserve">
+    <value>Requisitantes adicionados:</value>
+  </data>
+  <data name="Import_Step5_BorrowersAlreadyPresent" xml:space="preserve">
+    <value>Requisitantes já existentes:</value>
+  </data>
+  <data name="Import_Step5_LoansAdded" xml:space="preserve">
+    <value>Empréstimos adicionados:</value>
+  </data>
+  <data name="Import_Step5_LoansAlreadyPresent" xml:space="preserve">
+    <value>Empréstimos já existentes:</value>
   </data>
   <data name="Import_Step5_Heading" xml:space="preserve">
     <value>Resultados da Importação</value>
@@ -1688,19 +1725,22 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Print_Footer_PageFormat" xml:space="preserve">
     <value>Página {0} de {1}</value>
   </data>
-  <data name="Print_ScopeSummary_Multiple" xml:space="preserve">
+  <data name="Print_ScopeSummary_Other" xml:space="preserve">
     <value>A imprimir {0} livros do filtro atual.</value>
   </data>
   <data name="Print_ScopeSummary_None" xml:space="preserve">
     <value>Nenhum livro corresponde ao filtro atual. Nada para imprimir.</value>
   </data>
-  <data name="Print_ScopeSummary_Single" xml:space="preserve">
+  <data name="Print_ScopeSummary_One" xml:space="preserve">
     <value>A imprimir {0} livro do filtro atual.</value>
   </data>
   <data name="Print_Status_Querying" xml:space="preserve">
     <value>A consultar livros…</value>
   </data>
-  <data name="Print_Status_GeneratingPdf" xml:space="preserve">
+  <data name="Print_Status_GeneratingPdf_One" xml:space="preserve">
+    <value>A gerar o PDF de {0:N0} livro…</value>
+  </data>
+  <data name="Print_Status_GeneratingPdf_Other" xml:space="preserve">
     <value>A gerar o PDF de {0:N0} livros…</value>
   </data>
   <data name="Print_StandardPresetDisplayName" xml:space="preserve">
@@ -1720,9 +1760,6 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   </data>
   <data name="Settings_Advanced_Browse" xml:space="preserve">
     <value>Procurar…</value>
-  </data>
-  <data name="Settings_Advanced_Logging_Label" xml:space="preserve">
-    <value>Registo</value>
   </data>
   <data name="Settings_Advanced_Logging_Level_Label" xml:space="preserve">
     <value>Nível de registo</value>
@@ -1772,11 +1809,17 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Settings_General_LanguageRestartNote" xml:space="preserve">
     <value>A alteração de idioma entra em vigor no próximo arranque.</value>
   </data>
+  <data name="Settings_General_StoreUpdates" xml:space="preserve">
+    <value>O BookDB é atualizado através da Microsoft Store.</value>
+  </data>
+  <data name="Settings_General_UpdateCheck" xml:space="preserve">
+    <value>Procurar uma nova versão uma vez por semana</value>
+  </data>
+  <data name="Settings_General_UpdateCheckNote" xml:space="preserve">
+    <value>O BookDB pergunta ao GitHub (ou ao winget) qual é o número da versão mais recente. Nada sobre si ou a sua biblioteca é enviado.</value>
+  </data>
   <data name="Settings_General_DefaultCollection" xml:space="preserve">
     <value>Coleção Predefinida</value>
-  </data>
-  <data name="Settings_Import_OverwritePolicy" xml:space="preserve">
-    <value>Política de Substituição</value>
   </data>
   <data name="Settings_Import_ReaderwareToolPath" xml:space="preserve">
     <value>Pasta de ferramentas do Readerware</value>
@@ -1880,9 +1923,6 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Statistics_FullTables" xml:space="preserve">
     <value>Tabelas completas</value>
   </data>
-  <data name="Statistics_Section_Summary" xml:space="preserve">
-    <value>Resumo</value>
-  </data>
   <data name="Statistics_UnknownCategory" xml:space="preserve">
     <value>Desconhecido</value>
   </data>
@@ -1931,7 +1971,10 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="AdvancedSearch_EditTitle" xml:space="preserve">
     <value>Editar pesquisa</value>
   </data>
-  <data name="AdvancedSearch_MatchCountFormat" xml:space="preserve">
+  <data name="AdvancedSearch_MatchCountFormat_One" xml:space="preserve">
+    <value>{0} livro correspondente</value>
+  </data>
+  <data name="AdvancedSearch_MatchCountFormat_Other" xml:space="preserve">
     <value>{0} livros correspondentes</value>
   </data>
   <data name="AdvancedSearch_TestButton" xml:space="preserve">
@@ -1976,13 +2019,19 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="BatchQueue_Resume" xml:space="preserve">
     <value>Retomar</value>
   </data>
-  <data name="BulkEdit_ConfirmSummary" xml:space="preserve">
+  <data name="BulkEdit_ConfirmSummary_One" xml:space="preserve">
+    <value>Alterar {0} para "{1}" em {2} livro.</value>
+  </data>
+  <data name="BulkEdit_ConfirmSummary_Other" xml:space="preserve">
     <value>Alterar {0} para "{1}" em {2} livros.</value>
   </data>
   <data name="BulkEdit_FieldLabel" xml:space="preserve">
     <value>Campo a alterar:</value>
   </data>
-  <data name="BulkEdit_Header" xml:space="preserve">
+  <data name="BulkEdit_Header_One" xml:space="preserve">
+    <value>Edição em massa de {0} livro</value>
+  </data>
+  <data name="BulkEdit_Header_Other" xml:space="preserve">
     <value>Edição em massa de {0} livros</value>
   </data>
   <data name="BulkEdit_ValueLabel" xml:space="preserve">
@@ -2065,6 +2114,9 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   </data>
   <data name="Person_Merge_Heading" xml:space="preserve">
     <value>Fundir pessoas</value>
+  </data>
+  <data name="Person_Merge_DetailsLost" xml:space="preserve">
+    <value>Estes detalhes de {0} são diferentes e serão eliminados:</value>
   </data>
   <data name="Person_Section_Bio" xml:space="preserve">
     <value>Detalhes biográficos</value>
@@ -2330,11 +2382,11 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="DuplicateIsbn_UpdateExisting" xml:space="preserve">
     <value>Atualizar existente</value>
   </data>
-  <data name="DuplicateIsbn_AddAsNew" xml:space="preserve">
-    <value>Adicionar como novo</value>
+  <data name="DuplicateIsbn_AddCopy" xml:space="preserve">
+    <value>Adicionar uma cópia</value>
   </data>
   <data name="DuplicateIsbn_Body" xml:space="preserve">
-    <value>Já existe um livro com o ISBN {0} ({1}). Atualizar o livro existente ou adicionar como novo?</value>
+    <value>Já existe um livro com o ISBN {0} ({1}). Atualizar o livro existente ou adicionar uma cópia?</value>
   </data>
   <data name="Delete_Dialog_Title" xml:space="preserve">
     <value>Confirmar Eliminação</value>
@@ -2345,13 +2397,22 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Recatalog_NoIsbn_LookUp" xml:space="preserve">
     <value>Pesquisar</value>
   </data>
-  <data name="StatusBar_BookCount_All" xml:space="preserve">
+  <data name="StatusBar_BookCount_All_One" xml:space="preserve">
+    <value>{0:N0} livro</value>
+  </data>
+  <data name="StatusBar_BookCount_All_Other" xml:space="preserve">
     <value>{0:N0} livros</value>
   </data>
-  <data name="StatusBar_BookCount_Filtered" xml:space="preserve">
+  <data name="StatusBar_BookCount_Filtered_One" xml:space="preserve">
+    <value>{0:N0} livro (de {1:N0})</value>
+  </data>
+  <data name="StatusBar_BookCount_Filtered_Other" xml:space="preserve">
     <value>{0:N0} livros (de {1:N0})</value>
   </data>
-  <data name="RecatalogAll_Confirm" xml:space="preserve">
+  <data name="RecatalogAll_Confirm_One" xml:space="preserve">
+    <value>Re-catalogar {0} livro? Esta operação pode demorar algum tempo.</value>
+  </data>
+  <data name="RecatalogAll_Confirm_Other" xml:space="preserve">
     <value>Re-catalogar todos os {0} livros? Esta operação pode demorar algum tempo.</value>
   </data>
   <data name="RecatalogAll_ConfirmTitle" xml:space="preserve">
@@ -2483,6 +2544,21 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="LoanHistory_EmptyState" xml:space="preserve">
     <value>Sem histórico de empréstimos para este livro.</value>
   </data>
+  <data name="Tab_Contents" xml:space="preserve">
+    <value>Conteúdo</value>
+  </data>
+  <data name="Contents_EmptyState" xml:space="preserve">
+    <value>Este livro não tem volumes nem capítulos.</value>
+  </data>
+  <data name="Contents_Volume" xml:space="preserve">
+    <value>Volume {0}</value>
+  </data>
+  <data name="Contents_VolumeWithTitle" xml:space="preserve">
+    <value>Volume {0}: {1}</value>
+  </data>
+  <data name="Contents_PersonWithRole" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
   <data name="LoanHistory_Column_Borrower" xml:space="preserve">
     <value>Requisitante</value>
   </data>
@@ -2564,13 +2640,20 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Common_OK" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>; </value>
+    <comment>Between the names of a list inside a sentence.</comment>
+  </data>
   <data name="Export_Header" xml:space="preserve">
     <value>A exportar livros…</value>
   </data>
   <data name="Export_Status_Querying" xml:space="preserve">
     <value>A consultar livros…</value>
   </data>
-  <data name="Export_Status_WritingBooks" xml:space="preserve">
+  <data name="Export_Status_WritingBooks_One" xml:space="preserve">
+    <value>A gravar {0:N0} livro…</value>
+  </data>
+  <data name="Export_Status_WritingBooks_Other" xml:space="preserve">
     <value>A gravar {0:N0} livros…</value>
   </data>
   <data name="Export_Status_WritingRow" xml:space="preserve">
@@ -2673,28 +2756,19 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
     <value>Não foi possível criar a coleção. O nome pode já estar em uso.</value>
   </data>
   <data name="Import_Step1_PreviewFailed" xml:space="preserve">
-    <value>Falha na pré-visualização: {0}</value>
+    <value>Não foi possível ler a cópia de segurança. O ficheiro de registo contém os detalhes.</value>
   </data>
-  <data name="Import_Duplicate_Overwrite" xml:space="preserve">
-    <value>Substituir</value>
-  </data>
-  <data name="Import_Duplicate_OverwriteAll" xml:space="preserve">
-    <value>Substituir tudo</value>
-  </data>
-  <data name="Import_Duplicate_Skip" xml:space="preserve">
-    <value>Ignorar</value>
-  </data>
-  <data name="Import_Duplicate_SkipAll" xml:space="preserve">
-    <value>Ignorar tudo</value>
-  </data>
-  <data name="Import_Duplicate_CancelImport" xml:space="preserve">
-    <value>Cancelar importação</value>
+  <data name="Import_Step1_NoBookFile" xml:space="preserve">
+    <value>Isto não é uma cópia de segurança do Readerware: não tem o ficheiro READERWARE. Escolha o ficheiro zip da cópia ou a pasta para onde foi extraída.</value>
   </data>
   <data name="Settings_Tab_ApplicationAccess" xml:space="preserve">
     <value>Acesso à aplicação</value>
   </data>
   <data name="Settings_AppAccess_Intro" xml:space="preserve">
     <value>Adicione o BookDB ao seu sistema para poder iniciá-lo sem localizar o ficheiro do programa.</value>
+  </data>
+  <data name="Settings_AppAccess_StoreInstall" xml:space="preserve">
+    <value>O BookDB foi instalado a partir da Microsoft Store, que o adicionou ao menu Iniciar e ao ambiente de trabalho. Não há nada a adicionar aqui.</value>
   </data>
   <data name="Settings_AppAccess_StartMenuButton" xml:space="preserve">
     <value>Adicionar ao menu Iniciar</value>
@@ -2794,6 +2868,48 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   </data>
   <data name="Maintenance_TablesOptimized" xml:space="preserve">
     <value>Tabelas otimizadas: {0}</value>
+  </data>
+  <data name="Maintenance_Status_Interrupted" xml:space="preserve">
+    <value>A verificação foi interrompida. Não foram encontrados problemas nas tabelas verificadas até então.</value>
+  </data>
+  <data name="Maintenance_CheckStoppedAtTable" xml:space="preserve">
+    <value>Parou na tabela {0}: demorou mais do que o permitido e foi interrompida, pelo que não foi verificada.</value>
+  </data>
+  <data name="Maintenance_RepairInterrupted" xml:space="preserve">
+    <value>A reparação foi interrompida.</value>
+  </data>
+  <data name="Maintenance_RepairStoppedAtTable" xml:space="preserve">
+    <value>Parou na tabela {0}: demorou mais do que o permitido e foi interrompida. A tabela está intacta.</value>
+  </data>
+  <data name="Maintenance_TablesNotReached" xml:space="preserve">
+    <value>Não alcançadas: {0}</value>
+  </data>
+  <data name="Maintenance_NormalizeText" xml:space="preserve">
+    <value>Normalizar texto</value>
+  </data>
+  <data name="Maintenance_NormalizeTextTip" xml:space="preserve">
+    <value>Guarda as letras acentuadas numa única forma em toda a biblioteca, para que a ordenação e a pesquisa as tratem da mesma maneira. Antes é criada uma cópia de segurança.</value>
+  </data>
+  <data name="Maintenance_Step_NormalizingText" xml:space="preserve">
+    <value>A normalizar o texto…</value>
+  </data>
+  <data name="Maintenance_NormalizeDone" xml:space="preserve">
+    <value>Texto normalizado.</value>
+  </data>
+  <data name="Maintenance_NormalizeNothing" xml:space="preserve">
+    <value>Nenhum texto precisava de ser normalizado.</value>
+  </data>
+  <data name="Maintenance_NormalizeFailed" xml:space="preserve">
+    <value>Falha ao normalizar o texto. Nada foi alterado.</value>
+  </data>
+  <data name="Maintenance_NormalizedRows" xml:space="preserve">
+    <value>Linhas normalizadas, por tabela e coluna:</value>
+  </data>
+  <data name="Maintenance_NormalizeMerged" xml:space="preserve">
+    <value>{0} "{1}": fundido com a entrada com o mesmo nome.</value>
+  </data>
+  <data name="Maintenance_NormalizeLeftAsIs" xml:space="preserve">
+    <value>{0} "{1}": mantido como está, porque outra entrada tem o mesmo nome. Mude o nome ou remova uma delas.</value>
   </data>
   <data name="Settings_Tab_Database" xml:space="preserve">
     <value>Base de dados</value>
@@ -2900,16 +3016,28 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="ConnectDialog_ConnectAnyway_Waiting" xml:space="preserve">
     <value>Ligar mesmo assim ({0})</value>
   </data>
-  <data name="ConnectDialog_Age_Seconds" xml:space="preserve">
+  <data name="ConnectDialog_Age_Seconds_One" xml:space="preserve">
+    <value>há {0} segundo</value>
+  </data>
+  <data name="ConnectDialog_Age_Seconds_Other" xml:space="preserve">
     <value>há {0} segundos</value>
   </data>
-  <data name="ConnectDialog_Age_Minutes" xml:space="preserve">
+  <data name="ConnectDialog_Age_Minutes_One" xml:space="preserve">
+    <value>há {0} minuto</value>
+  </data>
+  <data name="ConnectDialog_Age_Minutes_Other" xml:space="preserve">
     <value>há {0} minutos</value>
   </data>
-  <data name="ConnectDialog_Age_Hours" xml:space="preserve">
+  <data name="ConnectDialog_Age_Hours_One" xml:space="preserve">
+    <value>há {0} hora</value>
+  </data>
+  <data name="ConnectDialog_Age_Hours_Other" xml:space="preserve">
     <value>há {0} horas</value>
   </data>
-  <data name="ConnectDialog_Age_Days" xml:space="preserve">
+  <data name="ConnectDialog_Age_Days_One" xml:space="preserve">
+    <value>há {0} dia</value>
+  </data>
+  <data name="ConnectDialog_Age_Days_Other" xml:space="preserve">
     <value>há {0} dias</value>
   </data>
   <data name="Settings_RestartConfirm_Title" xml:space="preserve">
@@ -2927,13 +3055,19 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Settings_Database_Testing" xml:space="preserve">
     <value>A testar…</value>
   </data>
-  <data name="Settings_Database_TestSuccess" xml:space="preserve">
+  <data name="Settings_Database_TestSuccess_One" xml:space="preserve">
+    <value>Ligado — PostgreSQL {0}, {1} livro.</value>
+  </data>
+  <data name="Settings_Database_TestSuccess_Other" xml:space="preserve">
     <value>Ligado — PostgreSQL {0}, {1} livros.</value>
   </data>
   <data name="Settings_Database_TestSuccessUninitialized" xml:space="preserve">
     <value>Ligado — PostgreSQL {0}. Ainda não foram encontrados dados do BookDB nesta base de dados.</value>
   </data>
-  <data name="Settings_Database_TestSuccess_MySql" xml:space="preserve">
+  <data name="Settings_Database_TestSuccess_MySql_One" xml:space="preserve">
+    <value>Ligado — {0}, {1} livro.</value>
+  </data>
+  <data name="Settings_Database_TestSuccess_MySql_Other" xml:space="preserve">
     <value>Ligado — {0}, {1} livros.</value>
   </data>
   <data name="Settings_Database_TestSuccessUninitialized_MySql" xml:space="preserve">
@@ -3050,7 +3184,10 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="MoveLibrary_Target_Empty" xml:space="preserve">
     <value>O destino está vazio — pronto para receber a biblioteca.</value>
   </data>
-  <data name="MoveLibrary_Target_HasData" xml:space="preserve">
+  <data name="MoveLibrary_Target_HasData_One" xml:space="preserve">
+    <value>⚠ O destino já contém {0} livro — Mover SUBSTITUI todos os dados.</value>
+  </data>
+  <data name="MoveLibrary_Target_HasData_Other" xml:space="preserve">
     <value>⚠ O destino já contém {0} livros — Mover SUBSTITUI todos os dados.</value>
   </data>
   <data name="MoveLibrary_Acknowledge" xml:space="preserve">
@@ -3215,7 +3352,10 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Delete_LoanedOut_Single_Message" xml:space="preserve">
     <value>Eliminar "{0}"? Está emprestado a {1}; o histórico de empréstimos também será removido. Esta ação não pode ser anulada.</value>
   </data>
-  <data name="Delete_LoanedOut_Multiple_Message" xml:space="preserve">
+  <data name="Delete_LoanedOut_Multiple_Message_One" xml:space="preserve">
+    <value>Eliminar {0} livros? {1} está emprestado; o histórico de empréstimos também será removido. Esta ação não pode ser anulada.</value>
+  </data>
+  <data name="Delete_LoanedOut_Multiple_Message_Other" xml:space="preserve">
     <value>Eliminar {0} livros? {1} estão emprestados; o histórico de empréstimos também será removido. Esta ação não pode ser anulada.</value>
   </data>
   <data name="Error_ActionFailed_Title" xml:space="preserve">
@@ -3223,6 +3363,9 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   </data>
   <data name="Error_ActionFailed_Message" xml:space="preserve">
     <value>Não foi possível concluir a ação. Verifique se a base de dados está acessível e tente novamente. Consulte o registo para mais detalhes.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Message" xml:space="preserve">
+    <value>Não foi possível guardar o livro. As suas alterações continuam aqui. Verifique se a base de dados está acessível e tente guardar novamente. Consulte o registo para mais detalhes.</value>
   </data>
   <data name="Statistics_Column_Author" xml:space="preserve">
     <value>Autor</value>
@@ -3308,6 +3451,9 @@ Duplicados potenciais: {3}  |  Com capas: {4}</value>
   <data name="Settings_Companion_FirewallHint" xml:space="preserve">
     <value>O Windows perguntará se deve permitir o BookDB através da firewall — permita em redes privadas para que o seu dispositivo se possa ligar.</value>
   </data>
+  <data name="Settings_Companion_FirewallHintStore" xml:space="preserve">
+    <value>O pacote da Microsoft Store fixa esta porta em {0} e deixa passar o BookDB nela na Firewall do Windows, TCP e UDP.</value>
+  </data>
   <data name="Settings_Companion_FirewallHintMac" xml:space="preserve">
     <value>Se o macOS perguntar se permite ligações de entrada para o BookDB, permita, ou o seu dispositivo não conseguirá ligar-se. A firewall vem desligada por predefinição, por isso poderá não lhe ser perguntado nada — pode verificar em Definições do Sistema › Rede › Firewall.</value>
   </data>
@@ -3353,10 +3499,28 @@ O UDP é como um dispositivo volta a encontrar este computador quando o endereç
   <data name="Maintenance_DevicesHeader" xml:space="preserve">
     <value>Dispositivos</value>
   </data>
+  <data name="Maintenance_DiagnosticsHeader" xml:space="preserve">
+    <value>Diagnóstico</value>
+  </data>
+  <data name="Diagnostics_CompanionSwitch" xml:space="preserve">
+    <value>Registar a deteção e as ligações do complemento</value>
+  </data>
+  <data name="Diagnostics_CompanionDescription" xml:space="preserve">
+    <value>Escreve num registo próprio, ao lado do registo do BookDB, quando um telefone procura este computador, a resposta que recebe, as portas do complemento e cada ligação ao abrir e fechar. Nunca regista livros, fotografias, códigos de emparelhamento, certificados ou chaves.</value>
+  </data>
+  <data name="Diagnostics_OpenLogFolder" xml:space="preserve">
+    <value>Abrir pasta de registos</value>
+  </data>
+  <data name="Diagnostics_OpenLogFolderFailed" xml:space="preserve">
+    <value>Não foi possível abrir a pasta. Os registos estão em {0}</value>
+  </data>
   <data name="Devices_Intro" xml:space="preserve">
     <value>Telefones e tablets emparelhados com este computador.</value>
   </data>
-  <data name="Devices_CountOfMax" xml:space="preserve">
+  <data name="Devices_CountOfMax_One" xml:space="preserve">
+    <value>{0} de {1} dispositivos em uso</value>
+  </data>
+  <data name="Devices_CountOfMax_Other" xml:space="preserve">
     <value>{0} de {1} dispositivos em uso</value>
   </data>
   <data name="Devices_AtLimit" xml:space="preserve">
@@ -3421,5 +3585,367 @@ O UDP é como um dispositivo volta a encontrar este computador quando o endereç
   </data>
   <data name="Pairing_NotRunning" xml:space="preserve">
     <value>O complemento não está em execução, portanto não há código de emparelhamento para mostrar.</value>
+  </data>
+  <data name="Import_Message_VersionFileMissing" xml:space="preserve">
+    <value>O ficheiro DBCATALOG40 não foi encontrado: a cópia de segurança pode não estar no formato Readerware 4.x.</value>
+  </data>
+  <data name="Import_Message_BadCsvData" xml:space="preserve">
+    <value>{0} tem um registo malformado, que pode não ter sido trazido tal como estava escrito: {1}</value>
+  </data>
+  <data name="Import_Message_RowSkipped" xml:space="preserve">
+    <value>{0} (linha {1} do ficheiro de livros da cópia de segurança) não pôde ser lido e foi ignorado. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_ImageDataTooShort" xml:space="preserve">
+    <value>{0}, linha {1}: os dados da imagem são curtos demais, pelo que a imagem foi ignorada.</value>
+  </data>
+  <data name="Import_Message_ImageFormatUnrecognized" xml:space="preserve">
+    <value>{0}, linha {1}: o formato da imagem não é reconhecido, pelo que a imagem foi ignorada.</value>
+  </data>
+  <data name="Import_Message_ImageDataInvalid" xml:space="preserve">
+    <value>{0}, linha {1}: os dados da imagem são inválidos, pelo que a imagem foi ignorada. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_UnmappedValue" xml:space="preserve">
+    <value>{0}: {1} contém «{2}», que a importação não traz.</value>
+  </data>
+  <data name="Import_Message_UnknownColumn" xml:space="preserve">
+    <value>A cópia de segurança tem uma coluna que a importação não conhece, {0}, pelo que os seus valores não foram importados.</value>
+  </data>
+  <data name="Import_Message_UnreadableValue" xml:space="preserve">
+    <value>{0}: {1} contém «{2}», que a importação não consegue ler, pelo que não foi trazido.</value>
+  </data>
+  <data name="Import_Message_BatchFailed" xml:space="preserve">
+    <value>O lote {0} falhou, pelo que alguns dos seus livros podem não ter sido importados. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_VolumesAndChaptersFailed" xml:space="preserve">
+    <value>Os volumes e capítulos não puderam ser importados. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_CoverImageFailed" xml:space="preserve">
+    <value>As capas de '{0}' não puderam ser guardadas. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_ThumbnailImageFailed" xml:space="preserve">
+    <value>As miniaturas de '{0}' não puderam ser guardadas. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_BookFailed" xml:space="preserve">
+    <value>'{0}' não pôde ser importado. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_ImportFailed" xml:space="preserve">
+    <value>A importação foi interrompida por um erro inesperado. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_BorrowerStatusUnknown" xml:space="preserve">
+    <value>{0}: o estado «{1}» não existe no BookDB, pelo que o requisitante foi trazido como ativo.</value>
+  </data>
+  <data name="Import_Message_KeyNamesNothing" xml:space="preserve">
+    <value>{0}: {1} remete para a linha {2}, que a cópia de segurança não tem, pelo que nada foi trazido dela.</value>
+  </data>
+  <data name="Import_Message_LoanBookMissing" xml:space="preserve">
+    <value>O empréstimo de {0} a {1} não foi trazido, porque o livro não foi importado.</value>
+  </data>
+  <data name="Import_Message_LoanBorrowerMissing" xml:space="preserve">
+    <value>O empréstimo de {0} não foi trazido, porque a cópia de segurança não tem nenhum requisitante na linha {1}.</value>
+  </data>
+  <data name="Import_Message_MoreThanOneCopyOut" xml:space="preserve">
+    <value>Há mais de um exemplar de {0} emprestado. Todos os empréstimos foram trazidos.</value>
+  </data>
+  <data name="Import_Message_VolumesKept" xml:space="preserve">
+    <value>{0} já tem volumes e mantém os seus. Os volumes e capítulos da cópia de segurança não foram importados.</value>
+  </data>
+  <data name="Import_Message_IsbnRepeated" xml:space="preserve">
+    <value>{0}: um livro anterior da cópia de segurança tem o mesmo ISBN, {1}. Uma biblioteca tem um livro para cada ISBN, pelo que este não é adicionado como um livro próprio.</value>
+  </data>
+  <data name="Import_Message_FiledUnderLibraryName" xml:space="preserve">
+    <value>"{0}" da cópia de segurança é registado como "{1}", o nome da biblioteca: a base de dados considera os dois o mesmo nome.</value>
+  </data>
+  <data name="Import_Message_BorrowersFailed" xml:space="preserve">
+    <value>Os requisitantes e os seus empréstimos não puderam ser importados. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Import_Message_LoansFailed" xml:space="preserve">
+    <value>Os requisitantes foram importados, mas os empréstimos não puderam ser importados. O ficheiro de registo contém os detalhes.</value>
+  </data>
+  <data name="Startup_UpgradeFailed" xml:space="preserve">
+    <value>O BookDB não conseguiu atualizar a biblioteca para esta versão e tem de ser fechado. Tentará novamente da próxima vez que o BookDB for iniciado.
+
+O que correu mal: {0}</value>
+  </data>
+  <data name="Startup_UpgradeFailedWithCopy" xml:space="preserve">
+    <value>O BookDB não conseguiu atualizar a biblioteca para esta versão e tem de ser fechado. Uma cópia da biblioteca de mesmo antes da atualização está guardada em:
+{0}
+
+O que correu mal: {1}</value>
+  </data>
+  <data name="Startup_UpgradeCopyNotWritten" xml:space="preserve">
+    <value>O BookDB não conseguiu guardar uma cópia da biblioteca antes de a atualizar, pelo que não a atualizou e a biblioteca permanece inalterada. Verifique se é possível escrever nesta pasta e se há espaço livre, e inicie o BookDB novamente:
+{0}
+
+O que correu mal: {1}</value>
+  </data>
+  <data name="Error_UnexpectedFault_Message" xml:space="preserve">
+    <value>A ação falhou devido a um erro inesperado. O BookDB continua em execução. Os detalhes estão no registo:
+{0}</value>
+  </data>
+  <data name="Crash_Note_WithLog" xml:space="preserve">
+    <value>O BookDB encontrou um erro inesperado e tem de ser fechado.
+
+Os detalhes foram escritos no registo:
+{0}
+
+O que correu mal: {1}</value>
+  </data>
+  <data name="Crash_Note_WithoutLog" xml:space="preserve">
+    <value>O BookDB encontrou um erro inesperado e tem de ser fechado.
+
+Não foi possível escrever nenhum registo em:
+{0}
+
+Seguem-se todos os detalhes.
+
+{1}</value>
+  </data>
+  <data name="Automation_RemoveContributor" xml:space="preserve">
+    <value>Remover colaborador</value>
+  </data>
+  <data name="Automation_LoadingMoreBooks" xml:space="preserve">
+    <value>A carregar mais livros</value>
+  </data>
+  <data name="Automation_OpenCollectionFilter" xml:space="preserve">
+    <value>Abrir filtro de coleção</value>
+  </data>
+  <data name="Automation_LookupQueueProgress" xml:space="preserve">
+    <value>Progresso da fila de pesquisa</value>
+  </data>
+  <data name="Automation_StartMergeReview" xml:space="preserve">
+    <value>Iniciar revisão de fusão dos itens pendentes</value>
+  </data>
+  <data name="Automation_IsbnInput" xml:space="preserve">
+    <value>Introdução de ISBN, um por linha</value>
+  </data>
+  <data name="Automation_ToggleDetailPanel" xml:space="preserve">
+    <value>Mostrar ou ocultar o painel de detalhes</value>
+  </data>
+  <data name="Automation_StartupProgress" xml:space="preserve">
+    <value>Progresso do arranque</value>
+  </data>
+  <data name="Settings_General_DefaultCurrency" xml:space="preserve">
+    <value>Moeda predefinida</value>
+  </data>
+  <data name="Import_Step3_CurrenciesHeading" xml:space="preserve">
+    <value>Moedas</value>
+  </data>
+  <data name="Import_Step3_CurrenciesHelp" xml:space="preserve">
+    <value>O Readerware guarda com cada livro um símbolo de moeda, não a moeda em si. Escolha a moeda que cada símbolo representa. Os valores não são alterados.</value>
+  </data>
+  <data name="Import_Step3_CurrencyNoSymbol" xml:space="preserve">
+    <value>(sem símbolo)</value>
+  </data>
+  <data name="Import_Step3_CurrencyBooks_One" xml:space="preserve">
+    <value>{0} livro</value>
+  </data>
+  <data name="Import_Step3_CurrencyBooks_Other" xml:space="preserve">
+    <value>{0} livros</value>
+  </data>
+  <data name="Import_Step3_CurrenciesUnanswered" xml:space="preserve">
+    <value>Escolha uma moeda para cada símbolo antes de importar.</value>
+  </data>
+  <data name="CurrencyBox_For" xml:space="preserve">
+    <value>Moeda para {0}</value>
+  </data>
+  <data name="CurrencyBox_NotACode" xml:space="preserve">
+    <value>Não é um código de moeda ISO 4217</value>
+  </data>
+  <data name="CurrencyBox_StoredNotACode" xml:space="preserve">
+    <value>Mantido como está guardado: não é um código de moeda ISO 4217</value>
+  </data>
+  <data name="Maintenance_CurrenciesHeader" xml:space="preserve">
+    <value>Moedas</value>
+  </data>
+  <data name="Currencies_Intro" xml:space="preserve">
+    <value>Cada moeda que os preços dos seus livros indicam, com quantos livros a indicam. Alterar uma muda-lhe o nome em todos os livros: os montantes não são convertidos. Um valor assinalado como não sendo um código de moeda foi escrito por uma importação anterior; altere-o para o código que representa.</value>
+  </data>
+  <data name="Currencies_Column_Currency" xml:space="preserve">
+    <value>Moeda</value>
+  </data>
+  <data name="Currencies_Column_Books" xml:space="preserve">
+    <value>Livros</value>
+  </data>
+  <data name="Currencies_Column_ChangeTo" xml:space="preserve">
+    <value>Alterar para</value>
+  </data>
+  <data name="Currencies_None" xml:space="preserve">
+    <value>Nenhum preço da biblioteca tem moeda.</value>
+  </data>
+  <data name="Currencies_Change" xml:space="preserve">
+    <value>Alterar</value>
+  </data>
+  <data name="Currencies_ChangeConfirm_One" xml:space="preserve">
+    <value>Alterar {0} para {1} em {2} livro?
+
+Só a moeda muda; o montante não é convertido, por isso 100 {0} passa a 100 {1}. É feita primeiro uma cópia de segurança.</value>
+  </data>
+  <data name="Currencies_ChangeConfirm_Other" xml:space="preserve">
+    <value>Alterar {0} para {1} em {2} livros?
+
+Só a moeda muda; os montantes não são convertidos, por isso 100 {0} passa a 100 {1}. É feita primeiro uma cópia de segurança.</value>
+  </data>
+  <data name="Currencies_Changed_One" xml:space="preserve">
+    <value>{0} alterado para {1} em {2} livro.</value>
+  </data>
+  <data name="Currencies_Changed_Other" xml:space="preserve">
+    <value>{0} alterado para {1} em {2} livros.</value>
+  </data>
+  <data name="Currencies_ChangeFailed" xml:space="preserve">
+    <value>A alteração falhou. Nada foi alterado.</value>
+  </data>
+  <data name="Currencies_ReadFailed" xml:space="preserve">
+    <value>Não foi possível ler as moedas da biblioteca.</value>
+  </data>
+  <data name="Currencies_ZeroPricesHeading" xml:space="preserve">
+    <value>Preços a zero</value>
+  </data>
+  <data name="Currencies_ZeroPrices_None" xml:space="preserve">
+    <value>Nenhum livro tem preço, valor do item ou posição de vendas a zero.</value>
+  </data>
+  <data name="Currencies_ZeroPrices_One" xml:space="preserve">
+    <value>{0} livro tem preço, valor do item ou posição de vendas a zero. O Readerware escrevia um zero onde nada tinha sido preenchido, e uma importação anterior manteve-o.</value>
+  </data>
+  <data name="Currencies_ZeroPrices_Other" xml:space="preserve">
+    <value>{0} livros têm preço, valor do item ou posição de vendas a zero. O Readerware escrevia um zero onde nada tinha sido preenchido, e uma importação anterior manteve-o.</value>
+  </data>
+  <data name="Currencies_ClearZeroPrices" xml:space="preserve">
+    <value>Limpar preços a zero</value>
+  </data>
+  <data name="Currencies_ClearConfirm_One" xml:space="preserve">
+    <value>Limpar os preços a zero de {0} livro?
+
+Um preço de compra ou de tabela, preço da Amazon ou posição de vendas a zero, um preço de venda a zero sem data de venda e um valor do item a zero sem data de avaliação ficam vazios, cada preço com a respetiva moeda. Um zero introduzido de propósito também é limpo. É feita primeiro uma cópia de segurança.</value>
+  </data>
+  <data name="Currencies_ClearConfirm_Other" xml:space="preserve">
+    <value>Limpar os preços a zero de {0} livros?
+
+Um preço de compra ou de tabela, preço da Amazon ou posição de vendas a zero, um preço de venda a zero sem data de venda e um valor do item a zero sem data de avaliação ficam vazios, cada preço com a respetiva moeda. Um zero introduzido de propósito também é limpo. É feita primeiro uma cópia de segurança.</value>
+  </data>
+  <data name="Currencies_Cleared_One" xml:space="preserve">
+    <value>Preços a zero limpos em {0} livro.</value>
+  </data>
+  <data name="Currencies_Cleared_Other" xml:space="preserve">
+    <value>Preços a zero limpos em {0} livros.</value>
+  </data>
+  <data name="ImportFill_Field_AmazonAsin" xml:space="preserve">
+    <value>ASIN</value>
+  </data>
+  <data name="ImportFill_Field_Count" xml:space="preserve">
+    <value>{0}, quantidade</value>
+  </data>
+  <data name="ImportFill_Field_DateLastRead" xml:space="preserve">
+    <value>Última Leitura</value>
+  </data>
+  <data name="ImportFill_Field_Loans" xml:space="preserve">
+    <value>Empréstimos</value>
+  </data>
+  <data name="ImportFill_Field_Volumes" xml:space="preserve">
+    <value>Volumes e capítulos</value>
+  </data>
+  <data name="ImportFill_Value_Contents" xml:space="preserve">
+    <value>Volumes: {0}, capítulos: {1}</value>
+  </data>
+  <data name="ImportFill_Value_Images_One" xml:space="preserve">
+    <value>{0} imagem</value>
+  </data>
+  <data name="ImportFill_Value_Images_Other" xml:space="preserve">
+    <value>{0} imagens</value>
+  </data>
+  <data name="ImportFill_Value_Loan" xml:space="preserve">
+    <value>a {0}, {1}</value>
+  </data>
+  <data name="ImportFill_Value_LoanUndated" xml:space="preserve">
+    <value>a {0}</value>
+  </data>
+  <data name="ImportFill_Value_Yes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="ImportPolicy_AddNewOnly" xml:space="preserve">
+    <value>Adicionar apenas livros novos</value>
+  </data>
+  <data name="ImportPolicy_FillMissing" xml:space="preserve">
+    <value>Preencher o que falta</value>
+  </data>
+  <data name="ImportPolicy_Overwrite" xml:space="preserve">
+    <value>Substituir pelos valores da cópia de segurança</value>
+  </data>
+  <data name="Import_Matched_AddNewOnlyNote" xml:space="preserve">
+    <value>Estes livros ficam como estão. Os seus empréstimos são importados mesmo assim.</value>
+  </data>
+  <data name="Import_Matched_Choice" xml:space="preserve">
+    <value>Para estes livros:</value>
+  </data>
+  <data name="Import_Matched_Column_Book" xml:space="preserve">
+    <value>Livro</value>
+  </data>
+  <data name="Import_Matched_Column_Field" xml:space="preserve">
+    <value>Campo</value>
+  </data>
+  <data name="Import_Matched_Column_Value" xml:space="preserve">
+    <value>Da cópia de segurança</value>
+  </data>
+  <data name="Import_Matched_Heading" xml:space="preserve">
+    <value>Livros já na sua biblioteca: {0}</value>
+  </data>
+  <data name="Import_Matched_NothingToFill" xml:space="preserve">
+    <value>Não falta nada nestes livros.</value>
+  </data>
+  <data name="Import_Matched_OverwriteNote" xml:space="preserve">
+    <value>Nestes livros, cada valor da cópia de segurança substitui o da biblioteca.</value>
+  </data>
+  <data name="Import_Matched_WillBeFilled" xml:space="preserve">
+    <value>Será preenchido:</value>
+  </data>
+  <data name="Import_Step5_Filled" xml:space="preserve">
+    <value>Preenchido a partir da cópia de segurança ({0})</value>
+  </data>
+  <data name="Import_StepTitle_Matched" xml:space="preserve">
+    <value>Livros já na sua biblioteca</value>
+  </data>
+  <data name="NumberBox_NotANumber" xml:space="preserve">
+    <value>Não é um número</value>
+  </data>
+  <data name="BookEdit_SaveRefused_NoTitle" xml:space="preserve">
+    <value>O livro não foi guardado porque não tem título. As suas alterações continuam aqui. Introduza um título e guarde novamente.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_Values" xml:space="preserve">
+    <value>O livro não foi guardado porque estes campos contêm algo que não pode ser armazenado: {0}. As suas alterações continuam aqui. Corrija os campos e guarde novamente.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_ChangedElsewhere" xml:space="preserve">
+    <value>O livro não foi guardado porque foi alterado noutro local depois de ter começado a editá-lo. As suas alterações continuam aqui. Descarte-as para ver o livro como está agora, ou guarde novamente para o substituir pelo que este formulário mostra.</value>
+  </data>
+  <data name="DateBox_NotADate" xml:space="preserve">
+    <value>Não é uma data. Escreva o ano primeiro, por exemplo 2024-05-31</value>
+  </data>
+  <data name="Crash_Note_UnknownCause" xml:space="preserve">
+    <value>(desconhecido)</value>
+  </data>
+  <data name="BatchQueue_StopWarning_Body" xml:space="preserve">
+    <value>Uma pesquisa em lote ainda está em execução e será interrompida. Continuar?</value>
+  </data>
+  <data name="BatchQueue_StopWarning_Stop" xml:space="preserve">
+    <value>Interromper a pesquisa</value>
+  </data>
+  <data name="Settings_Import_ExistingBooks" xml:space="preserve">
+    <value>Livros já na sua biblioteca</value>
+  </data>
+  <data name="Maintenance_CheckFailed" xml:space="preserve">
+    <value>Não foi possível concluir a verificação.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_DuplicateIsbn" xml:space="preserve">
+    <value>O livro não foi guardado porque outro livro da biblioteca tem o ISBN {0}. As suas alterações continuam aqui. Altere ou apague o ISBN e guarde novamente.</value>
+  </data>
+  <data name="BookEdit_SaveRefused_ImageTypes" xml:space="preserve">
+    <value>O livro não foi guardado porque mais do que uma imagem recebeu o tipo {0}. As suas alterações continuam aqui. Dê outro tipo a uma delas ou remova-a e guarde novamente.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Images" xml:space="preserve">
+    <value>O livro foi guardado, mas nem todas as alterações às suas imagens. Elas continuam aqui. Verifique se a base de dados está acessível e tente guardar novamente. Consulte o registo para mais detalhes.</value>
+  </data>
+  <data name="BookEdit_SaveFailed_Partial" xml:space="preserve">
+    <value>Os dados do livro foram guardados, mas não os seus contribuidores nem as suas categorias. As suas alterações continuam aqui. Verifique se a base de dados está acessível e tente guardar novamente. Consulte o registo para mais detalhes.</value>
+  </data>
+  <data name="BookEdit_OpenFailed" xml:space="preserve">
+    <value>Não foi possível abrir o livro para edição. Verifique se a base de dados está acessível e tente novamente. Consulte o registo para mais detalhes.</value>
   </data>
 </root>

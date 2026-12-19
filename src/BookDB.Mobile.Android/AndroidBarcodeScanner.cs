@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Android.Content;
 using BookDB.Mobile.Localization;
-using BookDB.Mobile.Services;
+using BookDB.Mobile.Scanning;
 
 namespace BookDB.Mobile.Android;
 

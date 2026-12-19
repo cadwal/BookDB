@@ -81,7 +81,7 @@ public static class Phone
     /// first one on screen: a TextBox brings its own, and finding that one would let a screen with no scroller
     /// of its own pass this as though it had one.
     /// </summary>
-    public static void ScrollToBottom(this Window window, Control target)
+    public static void ScrollToBottom(this Control target)
     {
         var scroller = target.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault()
             ?? throw new InvalidOperationException("The target is not inside anything that scrolls.");

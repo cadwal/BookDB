@@ -1,6 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
-using BookDB.Models;
+using BookDB.Models.Configuration;
 
 namespace BookDB.Data.Interfaces;
 

@@ -7,6 +7,108 @@ and this project adheres to [Semantic Versioning](https://semver.org/semver-spec
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-19
+
+**BookDB is on the Microsoft Store.** On Windows you can now install it from the [Microsoft Store](https://apps.microsoft.com/detail/9MZHP1JPZT8H), with a Start menu entry, a desktop shortcut and updates from the Store, and no terminal or runtime to install first. The Store version needs Windows 11; on Windows 10, use winget or a zip file. A Store install opens the same library and settings as a winget or zip install, so you can switch between them. Its desktop shortcut has the name the winget and zip builds use, `BookDB.lnk`, so installing from the Store replaces a shortcut made earlier from **Settings → Application access**, and uninstalling the Store app removes it. To get it back for a winget or zip install, use that button again. winget, the zip files, the AppImages and the DMGs are unchanged.
+
+**Readerware's *Full* display, tested at last.** I never used Readerware's *Full* display myself, so the fields that only it shows (subtitle, translator, illustrator, editor, dimensions, reading level and Lexile level) had never been tested against a real Readerware library before this release. 4.2 checks every column of a Readerware backup against a recorded test library, and brings across what earlier versions left behind or lost without a word: barcodes, user numbers, cover condition, sale details, signed copies, weights with their units, Lexile levels such as `710L`, the titles and contents of volumes and chapters, and your borrowers and loans. A value that still cannot be read is now named in the import report instead of disappearing.
+
+**What became of 4.1.** 4.0's notes promised the companion on Google Play in 4.1. 4.1 became an internal engineering release, never published on its own, and its work ships here: the companion is built for Google Play, its listing is approved, and from this release on every version goes to Play's closed test.
+
+**Still wanted: twelve testers, to get the companion onto Google Play.** Google lists an app from a personal developer account only after twelve people have been in its closed test for fourteen days in a row, and nobody has volunteered yet. If you have an Android phone and already run BookDB on a computer, helping is about ten minutes of work and then two weeks of forgetting about it. What it involves, and how to volunteer: [https://github.com/cadwal/BookDB/issues/1](https://github.com/cadwal/BookDB/issues/1)
+
+**The companion from Play or from this page.** The APK on this release and the companion from Play are the same app, signed with the same key. But Play may refuse to update a copy it did not install: if you installed the APK by hand and then join the test, Play may ask you to uninstall it first, which means pairing the phone again. Nothing is wrong if it does.
+
+### Added
+- **The Microsoft Store**, as above. A Store install knows where it came from: it makes no update check of its own, since it is updated through the Microsoft Store, and the companion uses the Store package's port, 7443, which the package opens in the Windows firewall.
+- **Borrowers and loans come across from a Readerware backup**, and the import preview and report count them.
+- **More of a Readerware book comes across:** barcode, user number, cover condition, sale price, sale date and *buyer waiting*, signed copies, the date Readerware last changed the book, weight with its unit, and the Lexile level exactly as Readerware wrote it. The editor has fields for the barcode and user number (*Additional Info*), cover condition (*Details*) and sale (*Acquisition*), and a weight unit beside the weight.
+- **Volumes and chapters keep what Readerware kept for them:** a volume's title, and a chapter's title, people, rating, favourite, read count, comments and link. **Full Details** has a read-only **Contents** tab that shows them.
+- **Every Readerware column is accounted for.** The import knows each column of each Readerware file as brought across or deliberately left out, and names any value it cannot place: an unreadable date, price, number or yes/no; a malformed record in any file; a volume, chapter, image or person row that names no book; a person, publisher, category or other list entry that does not exist in the backup; a column it has never seen.
+- **Re-importing a Readerware backup can fill in what is missing** in books already in your library: empty fields, and the people, categories, images, volumes, chapters and loans a book has none of. Nothing you have filled in or changed is overwritten, and the preview lists what will be filled before anything is written. **This is how the import fixes above reach a library you imported with an earlier version.** A book without an ISBN is recognised by its title and the day it was added, so it is not added twice.
+- **Quick search finds books by their people, series and publisher**, not only by the book's own text: searching for an author's surname finds their books, chapters included, on every database BookDB supports.
+- **Add a copy.** When you add an ISBN that is already in your library, *Add a copy* adds another copy of the book, in place of the old *Add as new*, which could not work.
+- **Tools → Maintenance → Normalize text** brings every text in the library to one Unicode form, so two spellings that look identical are no longer two authors, publishers or titles. It takes a safety backup first and names anything it could not merge.
+- **The person cleanup offers people with exactly the same name** as suspected duplicates.
+- **A batch from the phone names the books no source could identify.** When a batch sent from the phone ends with books it could not identify, the desktop lists them, without taking focus from what you are doing.
+- **A companion log at both ends, off by default.** **Tools → Maintenance → Diagnostics** on the desktop, and **Settings → Diagnostics** on the phone, record how the two find and reach each other, to help when pairing or connecting fails. The phone can share its log. Neither log records your books, a certificate, a key or the pairing code.
+- **On the phone, tap an author** on a book's page to list that person's books.
+- **On the phone, an ABC/123 button** switches the ISBN field between the number pad and the full keyboard, so an ISBN-10 ending in X can be typed.
+- **The phone shows its licence and the open-source notices** under **Settings → Open source licenses**. Every desktop package carries `LICENSE` and the third-party notices too, each licence text once.
+- **The update check can be turned off**, in **Settings → General**.
+- **Prices carry a currency code.** Each price's currency is an ISO 4217 code (SEK, USD, AUD …), typed or picked from a list, and **Settings → General** sets the library's default currency, which a new price takes. **Tools → Maintenance → Currencies** lists every currency your prices carry, changes one to another across the library without converting the amounts, and clears the zero prices, item values and sales ranks an earlier import kept. Each change takes a safety backup first. A price is shown with its currency's own decimals: 12,50 kronor, 1200 yen.
+- **A new icon** on the desktop.
+
+### Changed
+- **An upgrade copies your library first.** Before BookDB upgrades a SQLite library to a new version's format, it copies the library to the `maintenance-backups` folder beside its settings. If an upgrade fails, BookDB says so, names the copy and stops, instead of opening a half-upgraded library. The five latest copies are kept.
+- **The safety backup taken before a repair is kept where it is safe.** **Tools → Maintenance → Optimize & repair** always copies your library first, but that copy used to go into the system's temporary folder, which disk cleaners are entitled to empty, and every repair added another. The copies now go to the same `maintenance-backups` folder, and the five most recent are kept. Copies made by earlier versions stay where they were, in a `bookdb-maintenance` folder in your temporary folder, and can be deleted by hand once you no longer want them.
+- **Manual and automatic backups keep separate folders**, so choosing a folder for one no longer moves the other.
+- **Text is stored in one Unicode form**, whatever produced it, so a search for a name finds it however it was typed or imported. A restored or moved library keeps its text as it was; **Normalize text** brings it to the same form.
+- **Readerware's empty default volumes are gone.** Readerware gave every book a volume whether it had one or not. An upgraded library drops each volume with no title and no chapter that holds anything, and the import no longer creates them. A volume or chapter with anything in it stays.
+- **A book has one main cover**, and duplicating a book copies every field, and its volumes and chapters, except what makes the original itself (its identifiers, its history and the stored lookup record).
+- **Messages read naturally in every language.** Counts take the language's plural form (*1 book*, *2 books*, and each language's own rules), the import's warnings and errors are translated, and the desktop's screen-reader names are translated too.
+- **Lookups name BookDB.** Requests to Google Books, Open Library, LIBRIS and isbnsearch.org, and the update check, identify themselves as BookDB with a link to its home page. They send nothing about you or your library.
+- **The phone tells its four answers apart:** *not checked*, *not found*, *no answer in time* and *computer unreachable*, and the lookup's answer stays on the book's page while you photograph it.
+- **The phone works on your home network, or through a VPN into it**, and its help and messages now say so.
+- **Every photo the phone sends is fitted to one frame first**, so a large photo no longer stops its book from being sent.
+
+### Fixed
+- A crash on the desktop's user-interface thread no longer leaves the app running without a log. BookDB keeps running if it can, says where the log is, and the crash note is in your language; a crash during startup ends the process instead of leaving a window-less BookDB behind.
+- A failed startup or upgrade no longer leaves a BookDB process running that stops the next start.
+- A restart from Settings now closes the library in order, as quitting does. Like quitting, it asks about unsaved edits and a running batch, which it used to drop without a word; so do a restore and a library move, before they begin.
+- **Overwrite** works when a backup of the same name exists: it always failed. And a backup that fails or is cut short no longer leaves a broken file that looks like a backup.
+- The safety copy BookDB takes before a repair, a restore or a library move no longer counts as your backup: the automatic backup when you quit could be skipped after one.
+- A failed save no longer closes **Full Details**, and no longer lets the detail panel go on to the next book: your edits stay, with a message saying what happened.
+- When a book cannot be saved because another book has its ISBN, or because two of its images were given one type, the message says so. *Discard* after a failed save goes back to the book as it is in the library, and not to the edits that were never saved.
+- Editing a book in the detail panel shows its format, language, condition, status, owner and every other choice from a list. When the book shared a value with the last one you edited there, that box was blank, though **Full Details** showed it and saving kept it. A purchase place no longer goes blank when **Manage Lookups** changes a list during an edit.
+- The book editor no longer opens when the lists it needs cannot be read from the database. It opened without them, and saving then removed the book's categories.
+- Saving a book no longer rewrites its series number: `01` became 1 and `(2)` became -2, and a book with a very large number could not be opened in **Full Details**.
+- On a PostgreSQL or MySQL library, books that share the value the list is sorted by, such as one title or one author, no longer show up twice in the book list while others are left out.
+- In the book list, a book with several authors sorts by the first of them and lists them in their order.
+- Merging a category into one that holds very many books no longer fails.
+- Clicking quickly from book to book, or from field to field in the bulk edit, always shows the last one chosen. On a slow connection an earlier one could arrive late and take its place. A bulk edit that fails now says so.
+- In the book editor, a date that cannot be read no longer erases the stored date, and a number that cannot be read is no longer dropped without a word: the box says so, and the book is saved once it is corrected. Dates are written year first, as they are shown (`2024-05-31`), and `12,5` typed in English is no longer taken for 125.
+- Replacing a book's cover replaces the cover you see. With several images on a book, it could delete another picture, or fail to save; and the old cover is no longer lost when you give it another type and add a new cover in the same edit.
+- Saving a book no longer moves its credit to another person with exactly the same name.
+- On SQLite, a new book by someone whose name has a capital such as Å, Ö or É is credited to the person already in your library. Every such book used to add the person again, and **Data Cleanup** offers the people it doubled as suspected duplicates. The borrower search finds these names too.
+- In the person cleanup, a name that holds several people is split as a whole or not at all. Unchecking one of them used to delete that person's credit from every book.
+- Merging two people keeps more: the biography, dates, places and website the kept person lacks are filled in from the other, where they used to be deleted, and the panel shows each differing value that will go. The person cleanup says when a split deletes such details.
+- A person merge or cleanup that fails says so in its panel, where nothing was shown, and the list shows what was changed before it failed.
+- On MySQL and MariaDB, a price or weight keeps all its decimals, where a price was rounded to two and a weight to three.
+- **Tools → Maintenance** runs one action at a time, whichever tab it is on, and stays open until it ends.
+- A book left open for editing no longer undoes a merge, a person cleanup, **Normalize text** or a currency change when it is saved. BookDB asks about unsaved edits and closes the book editors first; if you choose to keep editing, the change is not made.
+- Moving a library back to this computer says so when the local library cannot be read. It used to be taken for empty, and replaced without a question or a backup of its own.
+- Deleting books works in a library on PostgreSQL, MySQL or MariaDB, where it failed every time.
+- Adding a book by its ISBN no longer opens the batch review on the same book beside its own dialog.
+- One book that cannot be reviewed or looked up no longer stops the rest of the batch.
+- **Re-catalog All** re-catalogs every book in the view, not only the ones scrolled into sight.
+- Merging or deleting a person, publisher, series or other list entry no longer leaves the filter on a name that is gone: after a merge the filter moves to the name you kept. The book list shows the books and names as they are after a merge, a rename or a cleanup.
+- A collection created while importing from Readerware is listed and selected in the main window, so the imported books show at once. A new library used to say that it was empty after such an import, until the next start.
+- Changing the language from Swedish no longer hides the books that are in no collection.
+- **Move to Collection** lists the collections as they are after a change in **Manage Lookups**, where one merged or deleted stayed until the next start. It no longer shows a check mark on a collection the books were not moved to.
+- A book's number in the list no longer turns to 0 when the book is changed.
+- When BookDB asks two things in a row, such as about unsaved edits in the detail panel and in **Full Details**, the second question stays in front. It could end up behind another window, and BookDB seemed to have stopped.
+- The loans list sorts by *Loaned to*, and lists a book with two copies out on loan instead of failing.
+- The Readerware import preview counts what the import will match, and lists what it will add.
+- The Readerware import brings each book across whole or not at all. A book that failed partway could stay in the library without its categories or covers, while the report said it had failed.
+- A Readerware backup with the same ISBN on two books names the second in the preview and the report. A library holds one book for each ISBN, and the second used to disappear without a word.
+- On MySQL and MariaDB, the Readerware import no longer fails books whose publisher, series or other list name differs from another only in its accents.
+- On a computer set to Portuguese, BookDB starts in Portuguese the first time, Brazilian or European, where it started in English. And when BookDB has taken its language from the computer, saving the settings no longer turns it to English at the next start.
+- Each database engine keeps its own stored password, so a PostgreSQL and a MySQL server with the same user and host no longer overwrite each other's.
+- On MySQL and MariaDB, maintenance checks and repairs one table at a time, and tells a check cut off by its time limit apart from a damaged table.
+- LIBRIS records whose publisher, date or authors arrive as a list are read instead of failing, with every author.
+- The Readerware import no longer marks every price as US dollars ([#2](https://github.com/cadwal/BookDB/issues/2)). Readerware stores a symbol such as `$`, which stands for many currencies, so the import asks what each symbol in your backup means, and answers on its own only when the symbol is a code or your default currency's own symbol. A price Readerware wrote as 0.00 comes across as no price, and so does a zero item value, Amazon price or sales rank. A library imported before 4.2 is fixed in **Tools → Maintenance → Currencies**: change `USD` to the currency you used, and clear the zero prices.
+- On the phone: a product barcode (UPC, or an EAN that is not an ISBN) is refused instead of taken for an ISBN, and a typed number that cannot be one is told what an ISBN looks like; the keyboard follows the ISBN field's ABC/123 switch and comes up on the pairing page; a pairing attempt to a computer that never answers ends within seconds; a working connection no longer flickers to *Reconnecting* every 20 seconds; and the phone waits long enough for the computer's lookup.
+- The phone's barcode scanner, Google's ML Kit, can no longer send its usage statistics to Google: the phone has nowhere to send them, so they stay on the phone. The scanner that photographs covers is part of Google Play services, where BookDB cannot do the same; the privacy policy now says what it may report. Your photos are not part of it.
+- **Opening the phone app from its icon while it was already running could crash it**, losing a book you were still adding. It now returns to the screen you left.
+
+### Behind the scenes
+- **The code was reorganised by what it does.** Four major versions had grown on a layout drawn for the first, so every project was regrouped into folders by feature (library, cataloguing, import, loans, lookups, settings, the companion and the rest), large files holding many types were split, and the tests now mirror the code they test. Tests guard the new shape: each file's place matches its name, and a file holds what its name says. Code that nothing used any more was removed along the way. Nothing about how BookDB works changed; it is easier to find one's way around, for the next fix and for anyone who wants to contribute.
+- **Old notes mined for bugs.** Every earlier version's working notes and debugging records were re-read, item by item, for anything noticed and never fixed. Several of the fixes above were found that way.
+- **A recorded Readerware library.** The import is tested against a Readerware backup with borrowers, loans, volumes, chapters and images, and against a list of every column of every Readerware file, so a column the import does not handle fails a test.
+- **Every release goes to the Microsoft Store** from the same build that makes the other packages, as the companion already goes to Google Play.
+- **The database tests run against real PostgreSQL, MySQL and MariaDB servers**, faster than before, so a change that works on SQLite and breaks on a server is caught before release.
+
 ## [4.0.1] - 2026-09-06
 
 **Twelve testers wanted — to get the BookDB companion app onto Google Play.** Google will not let a personal developer account list an app until twelve people have been opted into a closed test for fourteen straight days. If you have an Android phone and already run BookDB on a computer, helping is about ten minutes of work and then two weeks of forgetting about it. The app is already released and installable as an APK, and will stay that way — this is a distribution formality, not a beta of something unfinished. What it involves, and how to volunteer: [https://github.com/cadwal/BookDB/issues/1](https://github.com/cadwal/BookDB/issues/1)
@@ -174,7 +276,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/semver-spec
 - Multi-language UI: EN, SV, DE, ES, FR, NL, IT, PT-BR, PT-PT
 - Help system with per-screen contextual help
 
-[Unreleased]: https://github.com/cadwal/BookDB/compare/v4.0.1...HEAD
+[Unreleased]: https://github.com/cadwal/BookDB/compare/v4.2.0...HEAD
 [2.1.0]: https://github.com/cadwal/BookDB/releases/tag/v2.1.0
 [1.1.0]: https://github.com/cadwal/BookDB/releases/tag/v1.1.0
 [1.0.0]: https://github.com/cadwal/BookDB/releases/tag/v1.0.0
@@ -187,3 +289,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/semver-spec
 [3.1.0]: https://github.com/cadwal/BookDB/releases/tag/v3.1.0
 [4.0.0]: https://github.com/cadwal/BookDB/releases/tag/v4.0.0
 [4.0.1]: https://github.com/cadwal/BookDB/releases/tag/v4.0.1
+[4.2.0]: https://github.com/cadwal/BookDB/releases/tag/v4.2.0

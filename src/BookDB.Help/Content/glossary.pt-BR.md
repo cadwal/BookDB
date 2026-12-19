@@ -38,6 +38,8 @@ Descrições de todos os campos no BookDB. Os campos marcados como *opcionais* n
 | LCCN | Número de controle da Biblioteca do Congresso. *Opcional.* |
 | Classificação decimal de Dewey | Código de classificação decimal de Dewey. *Opcional.* |
 | Número de chamada | Um número de chamada de biblioteca para localização na estante. *Opcional.* |
+| Código de barras | O código de barras do seu exemplar. *Opcional.* |
+| Número próprio | Um número seu para este exemplar, como um número de inventário ou de registro. *Opcional.* |
 
 ## Série
 
@@ -52,6 +54,7 @@ Descrições de todos os campos no BookDB. Os campos marcados como *opcionais* n
 |-------|-----------|
 | Cópias | O número de cópias físicas que você possui. O padrão é 1. |
 | Condição | A condição física do seu exemplar: Ótimo, Muito bom, Bom, Regular, Ruim, etc. *Opcional.* |
+| Estado da capa | O estado da capa ou da sobrecapa, que pode ser diferente do estado do livro. *Opcional.* |
 | Localização | A prateleira, sala ou local de armazenamento onde este exemplar está guardado. *Opcional.* |
 | Proprietário | Quem possui este exemplar (útil para coleções compartilhadas). *Opcional.* |
 | Autografado | Se este é um exemplar autografado. |
@@ -67,6 +70,7 @@ Descrições de todos os campos no BookDB. Os campos marcados como *opcionais* n
 | Avaliação | Sua avaliação pessoal. *Opcional.* |
 | Favorito | Se este livro está marcado como favorito. |
 | Nível de leitura | O nível de leitura pretendido (idade ou série). *Opcional.* |
+| Nível Lexile | A medida Lexile do livro, mantida como foi escrita (por exemplo "710L" ou "AD590L"). *Opcional.* |
 
 ## Compra e valor
 
@@ -80,6 +84,13 @@ Descrições de todos os campos no BookDB. Os campos marcados como *opcionais* n
 | Moeda do preço de tabela | A moeda do preço de tabela. *Opcional.* |
 | Valor do exemplar | O valor monetário estimado deste exemplar (ex.: para fins de seguro). *Opcional.* |
 | Data de avaliação | A data em que o valor foi estimado. *Opcional.* |
+| Preço de venda | O preço pelo qual você vendeu este exemplar, com sua moeda. *Opcional.* |
+| Data de venda | A data em que você vendeu este exemplar. *Opcional.* |
+| Comprador aguardando | Se alguém está esperando para comprar este exemplar. |
+| Amazon novo, usado, colecionável | O preço e o número de ofertas da Amazon para um exemplar novo, usado e colecionável, como uma pesquisa ou a importação os encontrou por último. *Opcional.* |
+| Classificação de vendas | A posição do livro no ranking de vendas da Amazon. *Opcional.* |
+
+Um preço é mostrado com o número de casas decimais da sua moeda: duas para SEK, USD ou EUR, nenhuma para JPY, três para BHD, e duas quando não tem moeda. O campo de moeda ao lado de cada preço aceita um código ISO 4217, escolhido na lista ou digitado; um preço novo recebe a moeda padrão da sua biblioteca, que você define em **Configurações > Geral**.
 
 ## Descrição e notas
 
@@ -89,7 +100,7 @@ Descrições de todos os campos no BookDB. Os campos marcados como *opcionais* n
 | Comentários | Suas anotações pessoais sobre este livro. *Opcional.* |
 | Informações do livro | Uma descrição estendida ou sinopse. *Opcional.* |
 | Dimensões | Dimensões físicas do livro (ex.: "24 × 16 × 3 cm"). *Opcional.* |
-| Peso | O peso físico do livro. *Opcional.* |
+| Peso | O peso físico do livro, na unidade escolhida ao lado (onças, libras, gramas ou quilogramas). *Opcional.* |
 
 ## Campos de sistema e origem
 
@@ -97,6 +108,10 @@ Descrições de todos os campos no BookDB. Os campos marcados como *opcionais* n
 |-------|-----------|
 | Fonte | A origem do registro de catálogo (ex.: Importado, Manual, Pesquisa por ISBN). *Opcional.* |
 | Link de mídia | Uma URL para mídias relacionadas ou a página da editora para este livro. *Opcional.* |
-| Categorias | As categorias da coleção às quais este livro pertence (ex.: Ficção, Quadrinhos). Gerenciado no painel de filtros. |
+| Categorias | As categorias às quais este livro pertence (ex.: Ficção, Quadrinhos), marcadas na aba Detalhes. A própria lista é mantida em Gerenciar Listas. |
 | Adicionado | A data e hora em que este registro foi criado no BookDB. Definido automaticamente. |
-| Atualizado | A data e hora da última modificação. Atualizado automaticamente ao salvar. |
+| Atualizado | A data e hora da última modificação. Atualizado automaticamente ao salvar. Um livro importado mantém a data em que o Readerware o atualizou pela última vez. |
+
+## Conteúdo
+
+Os volumes e capítulos de um livro, como o Readerware os guardou, são mostrados somente para leitura na aba **Conteúdo** da janela **Detalhes Completos** do livro: o título de cada volume, e o título, as pessoas, a avaliação, o favorito, o número de leituras, os comentários e o link de cada capítulo.

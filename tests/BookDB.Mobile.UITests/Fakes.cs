@@ -2,7 +2,11 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using BookDB.Contracts;
-using BookDB.Mobile.Services;
+using Avalonia.Controls;
+using BookDB.Mobile.Connection;
+using BookDB.Mobile.Platform;
+using BookDB.Mobile.Scanning;
+using BookDB.Mobile.Upload;
 using SkiaSharp;
 
 namespace BookDB.Mobile.UITests;
@@ -27,6 +31,39 @@ internal sealed class StubUploadService : IUploadService
         onStatus(new BatchItemStatus { ClientItemId = "a1", State = BatchItemState.Saved });
         return Task.FromResult(UploadResult.Completed);
     }
+}
+
+/// <summary>Counts the keyboard requests a view makes of the head, installed as <see cref="App.Platform"/> for the
+/// length of one test. The rest is the head's own and no view under test reaches it.</summary>
+internal sealed class KeyboardRecordingPlatform : IMobilePlatform, IDisposable
+{
+    private readonly IMobilePlatform? _previous;
+
+    public KeyboardRecordingPlatform()
+    {
+        _previous = App.Platform;
+        App.Platform = this;
+    }
+
+    public int KeyboardRequests { get; private set; }
+
+    public void ShowKeyboard(TopLevel topLevel) => KeyboardRequests++;
+
+    public void Dispose() => App.Platform = _previous;
+
+    public string AppDataDirectory => throw new NotSupportedException();
+
+    public IFileSharer CreateFileSharer() => throw new NotSupportedException();
+
+    public IPackagedFiles CreatePackagedFiles() => throw new NotSupportedException();
+
+    public IBarcodeScanner CreateBarcodeScanner() => throw new NotSupportedException();
+
+    public IDocumentScanner CreateDocumentScanner() => throw new NotSupportedException();
+
+    public ICaptureAvailabilityProbe CreateCaptureAvailabilityProbe() => throw new NotSupportedException();
+
+    public IDeviceSettings CreateDeviceSettings() => throw new NotSupportedException();
 }
 
 internal static class TestJpeg
